@@ -66,6 +66,7 @@ import {
 import { cn, formatDate } from "@/lib/utils";
 import { isKnownUserRole, TNVR_ROLES } from "@/lib/constants";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { useColumnLayout } from "@/hooks/use-column-layout";
 import type {
   VolunteerApplication,
   VolunteerApplicationStaffNote,
@@ -115,9 +116,136 @@ import {
   Pencil,
   GitMerge,
   Info,
+  Columns3,
 } from "lucide-react";
 
 const TNVR_FIELD_INTEREST_FILTER = "tnvr_field";
+const VOLUNTEER_APPLICATIONS_TABLE_ID = "volunteer-applications";
+
+function latestAdminNotePreview(
+  app: VolunteerApplication,
+  notesByApplicationId: Record<string, VolunteerApplicationStaffNote[]>
+): string | null {
+  const thread = notesByApplicationId[app.id] ?? [];
+  const latestThreadNote = [...thread].sort(
+    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  )[0];
+  const text = (latestThreadNote?.body ?? app.admin_notes ?? "").trim();
+  return text || null;
+}
+
+function ApplicationColumnsMenu({
+  columns,
+  orderedColumnIds,
+  hiddenColumnIds,
+  setColumnHidden,
+  showAllColumns,
+}: {
+  columns: DataTableColumn<VolunteerApplication>[];
+  orderedColumnIds: string[];
+  hiddenColumnIds: string[];
+  setColumnHidden: (columnId: string, hidden: boolean) => void;
+  showAllColumns: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const hiddenSet = useMemo(() => new Set(hiddenColumnIds), [hiddenColumnIds]);
+  const columnById = useMemo(
+    () => new Map(columns.map((column) => [column.id, column])),
+    [columns]
+  );
+  const visibleCount = orderedColumnIds.filter((id) => !hiddenSet.has(id)).length;
+
+  useEffect(() => {
+    if (!open) return;
+
+    function onPointer(event: MouseEvent) {
+      if (!menuRef.current?.contains(event.target as Node)) setOpen(false);
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+
+    document.addEventListener("mousedown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div className="relative" ref={menuRef}>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="h-9"
+        onClick={() => setOpen((current) => !current)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label="Columns"
+      >
+        <Columns3 className="h-4 w-4 mr-1" />
+        Columns
+      </Button>
+      {open ? (
+        <div
+          role="menu"
+          className="absolute right-0 z-30 mt-2 w-72 max-h-80 overflow-y-auto rounded-md border bg-popover p-3 text-popover-foreground shadow-md"
+        >
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              Show columns
+            </p>
+            {hiddenColumnIds.length > 0 ? (
+              <button
+                type="button"
+                className="text-xs text-primary hover:underline"
+                onClick={showAllColumns}
+              >
+                Show all
+              </button>
+            ) : null}
+          </div>
+          <div className="space-y-2">
+            {orderedColumnIds.map((columnId) => {
+              const column = columnById.get(columnId);
+              if (!column) return null;
+              const hideable = column.hideable !== false;
+              const checked = !hiddenSet.has(column.id);
+              const onlyVisible = checked && visibleCount === 1;
+              const label =
+                column.labelText?.trim() ||
+                (typeof column.label === "string" ? column.label : column.id);
+              return (
+                <div key={column.id} className="flex items-center gap-2">
+                  <Checkbox
+                    id={`volunteer-apps-col-${column.id}`}
+                    checked={checked}
+                    disabled={!hideable || onlyVisible}
+                    onCheckedChange={(value) =>
+                      setColumnHidden(column.id, value !== true)
+                    }
+                  />
+                  <Label
+                    htmlFor={`volunteer-apps-col-${column.id}`}
+                    className="font-normal"
+                  >
+                    {label}
+                  </Label>
+                </div>
+              );
+            })}
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Applies to both card and table views.
+          </p>
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 function StatusFilterInfoTip({ filter }: { filter: ApplicationStatusFilter }) {
   const [open, setOpen] = useState(false);
@@ -2182,10 +2310,26 @@ export function VolunteersManager({
         },
       },
       {
+        id: "admin_notes",
+        label: "Admin notes",
+        defaultWidth: 240,
+        defaultHidden: true,
+        wrap: true,
+        sortValue: (app) => latestAdminNotePreview(app, staffNotes) ?? "",
+        render: (app) => {
+          const note = latestAdminNotePreview(app, staffNotes);
+          if (!note) {
+            return <span className="text-muted-foreground">—</span>;
+          }
+          return <p className="line-clamp-3 whitespace-pre-wrap text-sm">{note}</p>;
+        },
+      },
+      {
         id: "actions",
         label: "Actions",
         defaultWidth: 110,
         minWidth: 96,
+        hideable: false,
         headerClassName: "text-right",
         cellClassName: "text-right",
         render: (app) => {
@@ -2207,7 +2351,26 @@ export function VolunteersManager({
         },
       },
     ];
-  }, [profilesByEmail, roleCatalog, roleRequests, duplicateApplicationIds]);
+  }, [profilesByEmail, roleCatalog, roleRequests, duplicateApplicationIds, staffNotes]);
+
+  const applicationColumnDefinitions = useMemo(
+    () =>
+      applicationTableColumns.map((column) => ({
+        id: column.id,
+        defaultWidth: column.defaultWidth,
+        minWidth: column.minWidth,
+        defaultHidden: column.defaultHidden,
+      })),
+    [applicationTableColumns]
+  );
+
+  const applicationColumnLayout = useColumnLayout(
+    VOLUNTEER_APPLICATIONS_TABLE_ID,
+    applicationColumnDefinitions
+  );
+  const showAdminNotesColumn = !applicationColumnLayout.hiddenColumnIds.includes(
+    "admin_notes"
+  );
 
   return (
     <div className="space-y-6">
@@ -2381,6 +2544,13 @@ export function VolunteersManager({
                 Review duplicates
               </Button>
             ) : null}
+            <ApplicationColumnsMenu
+              columns={applicationTableColumns}
+              orderedColumnIds={applicationColumnLayout.orderedColumnIds}
+              hiddenColumnIds={applicationColumnLayout.hiddenColumnIds}
+              setColumnHidden={applicationColumnLayout.setColumnHidden}
+              showAllColumns={applicationColumnLayout.showAllColumns}
+            />
             <div className="flex h-9 items-center gap-0.5 rounded-md border bg-background p-0.5">
               <Button
                 type="button"
@@ -2423,6 +2593,9 @@ export function VolunteersManager({
       {viewMode === "cards" && filtered.map((app) => {
         const context = getReviewContext(app);
         const isPossibleDuplicate = duplicateApplicationIds.has(app.id);
+        const adminNote = showAdminNotesColumn
+          ? latestAdminNotePreview(app, staffNotes)
+          : null;
 
         return (
           <Card
@@ -2437,6 +2610,16 @@ export function VolunteersManager({
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-2 min-w-0 flex-1">
                   {renderApplicationSummary(app, context)}
+                  {showAdminNotesColumn ? (
+                    <div className="rounded-md border bg-muted/30 px-3 py-2">
+                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                        Admin notes
+                      </p>
+                      <p className="mt-1 whitespace-pre-wrap text-sm text-foreground">
+                        {adminNote ?? "—"}
+                      </p>
+                    </div>
+                  ) : null}
                 </div>
                 <div className="flex flex-col items-end gap-2 shrink-0">
                   {(() => {
@@ -2509,11 +2692,13 @@ export function VolunteersManager({
 
       {viewMode === "table" && filtered.length > 0 && (
         <DataTable
-          tableId="volunteer-applications"
+          tableId={VOLUNTEER_APPLICATIONS_TABLE_ID}
           columns={applicationTableColumns}
           rows={filtered}
           getRowKey={(app) => app.id}
           enableSearch={false}
+          enableColumnVisibility={false}
+          columnLayout={applicationColumnLayout}
           getRowClassName={(app) => {
             const context = getReviewContext(app);
             if (duplicateApplicationIds.has(app.id)) return "bg-amber-50/60";

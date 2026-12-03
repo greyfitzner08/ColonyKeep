@@ -65,6 +65,20 @@ export interface DataTableProps<T> {
    * search/filters instead of a second bar.
    */
   renderToolbar?: (parts: { columnMenu: ReactNode }) => ReactNode;
+  /**
+   * Shared column layout (order, widths, visibility). When provided, the table
+   * uses this instead of its own localStorage-backed layout — useful when cards
+   * and table views share the same Columns menu.
+   */
+  columnLayout?: {
+    orderedColumnIds: string[];
+    columnWidths: Record<string, number>;
+    hiddenColumnIds: string[];
+    setColumnWidth: (columnId: string, width: number) => void;
+    moveColumn: (sourceId: string, targetId: string) => void;
+    setColumnHidden: (columnId: string, hidden: boolean) => void;
+    showAllColumns: () => void;
+  };
 }
 
 function columnMenuLabel<T>(column: DataTableColumn<T>): string {
@@ -95,6 +109,7 @@ export function DataTable<T>({
   getSearchText,
   onRowClick,
   renderToolbar,
+  columnLayout: sharedColumnLayout,
 }: DataTableProps<T>) {
   const isFixedSizing = columnSizing === "fixed";
   const [sort, setSort] = useState<{ columnId: string; direction: SortDirection } | null>(
@@ -116,6 +131,12 @@ export function DataTable<T>({
     [columns]
   );
 
+  // When a shared layout is provided, keep an unused local hook instance so hooks stay
+  // stable, but write to a separate storage key so it cannot overwrite the shared layout.
+  const localColumnLayout = useColumnLayout(
+    sharedColumnLayout ? `${tableId}__local_unused` : tableId,
+    columnDefinitions
+  );
   const {
     orderedColumnIds,
     columnWidths,
@@ -124,7 +145,7 @@ export function DataTable<T>({
     moveColumn,
     setColumnHidden,
     showAllColumns,
-  } = useColumnLayout(tableId, columnDefinitions);
+  } = sharedColumnLayout ?? localColumnLayout;
 
   const hiddenSet = useMemo(() => new Set(hiddenColumnIds), [hiddenColumnIds]);
 
