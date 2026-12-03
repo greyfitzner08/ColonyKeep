@@ -68,5 +68,22 @@ export async function POST(request: NextRequest) {
     .eq("id", applicationId);
 
   const note = normalizeVolunteerStaffNote(inserted);
+  if (!note) {
+    return NextResponse.json(
+      {
+        note: {
+          id: String(inserted.id),
+          application_id: applicationId,
+          body: text,
+          author_id: profile!.id ?? null,
+          author_email: authorEmail,
+          author_name: authorName,
+          created_at: now,
+        },
+      },
+      { status: 200 }
+    );
+  }
+
   return NextResponse.json({ note });
 }

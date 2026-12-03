@@ -330,7 +330,22 @@ export function VolunteersManager({
   const [staffNotes, setStaffNotes] = useState(staffNotesByApplicationId);
 
   useEffect(() => {
-    setStaffNotes(staffNotesByApplicationId);
+    setStaffNotes((prev) => {
+      const merged: Record<string, VolunteerApplicationStaffNote[]> = {
+        ...staffNotesByApplicationId,
+      };
+      for (const [applicationId, localNotes] of Object.entries(prev)) {
+        const serverNotes = merged[applicationId] ?? [];
+        const serverIds = new Set(serverNotes.map((note) => note.id));
+        const pendingLocal = localNotes.filter(
+          (note) => note.id.startsWith("optimistic-") || !serverIds.has(note.id)
+        );
+        if (pendingLocal.length > 0) {
+          merged[applicationId] = [...serverNotes, ...pendingLocal];
+        }
+      }
+      return merged;
+    });
   }, [staffNotesByApplicationId]);
   const [applicationPatches, setApplicationPatches] = useState<
     Record<string, Partial<VolunteerApplication>>
@@ -1558,18 +1573,14 @@ export function VolunteersManager({
             notes={staffNotes[app.id] ?? []}
             authorName={currentUserName}
             authorEmail={currentUserEmail}
-            onNoteAdded={(note) => {
-              setStaffNotes((current) => ({
-                ...current,
-                [app.id]: [...(current[app.id] ?? []), note],
-              }));
-              setApplicationPatches((current) => ({
-                ...current,
-                [app.id]: {
-                  ...current[app.id],
-                  admin_notes: note.body,
-                },
-              }));
+            onNotesChange={(applicationId, updater) => {
+              setStaffNotes((current) => {
+                const nextNotes = updater(current[applicationId] ?? []);
+                return {
+                  ...current,
+                  [applicationId]: nextNotes,
+                };
+              });
             }}
           />
         </ReviewSection>
@@ -1801,19 +1812,6 @@ export function VolunteersManager({
                 : "Approve, reject, or move this application. Use Admin notes above for ongoing comments."
             }
           >
-            <div className="space-y-2">
-              <Label htmlFor={`notes-${app.id}`}>Decision reason (optional)</Label>
-              <Textarea
-                id={`notes-${app.id}`}
-                placeholder="Optional reason included when you mark follow-up or reject…"
-                value={notesForApp(app)}
-                onChange={(event) =>
-                  setActionNotes((prev) => ({ ...prev, [app.id]: event.target.value }))
-                }
-                rows={2}
-              />
-            </div>
-
             {!isRoleExpansion && reviewActions ? <div>{reviewActions}</div> : null}
             {actionError && reviewingApplication?.id === app.id && (
               <p
