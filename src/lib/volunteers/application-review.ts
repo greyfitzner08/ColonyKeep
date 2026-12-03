@@ -21,6 +21,27 @@ export type ApplicationStatusFilter =
 
 export type ApplicationViewMode = "cards" | "table";
 
+/** Short help copy for the volunteers status filter dropdown. */
+export const APPLICATION_STATUS_FILTER_HELP: Record<ApplicationStatusFilter, string> = {
+  needs_attention:
+    "Work queue for applications that still need an admin action: pending apps, follow-ups, rejected apps that can be reopened, approved volunteers with incomplete training, and role expansions.",
+  possible_duplicates:
+    "Applications that look like they may already exist under another record, so you can review and merge or keep both.",
+  all: "Every volunteer application, regardless of status.",
+  pending: "New applications waiting for first review and approval.",
+  needs_followup:
+    "Applications marked for follow-up before a final approve/reject decision.",
+  approved: "Applications that have already been approved.",
+  inactive: "Volunteers whose login is blocked until an admin re-approves them.",
+  rejected: "Applications that were rejected. They can still be reopened or re-approved.",
+};
+
+export function applicationStatusFilterHelp(
+  filter: ApplicationStatusFilter
+): string {
+  return APPLICATION_STATUS_FILTER_HELP[filter];
+}
+
 const REVIEWABLE_STATUSES = new Set([
   "pending",
   "needs_followup",

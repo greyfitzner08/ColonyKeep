@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -42,6 +42,7 @@ import { canAssignVolunteerToTeam, getTeamEligibleVolunteers, hasTrapTeamMemberR
 import { findTrapTeamForZip } from "@/lib/cases/assign-team-by-zip";
 import {
   applicationMatchesFilter,
+  applicationStatusFilterHelp,
   attentionPriority,
   countApplicationsNeedingAttention,
   getApplicationReviewContext,
@@ -102,9 +103,76 @@ import {
   UserMinus,
   Pencil,
   GitMerge,
+  Info,
 } from "lucide-react";
 
 const TNVR_FIELD_INTEREST_FILTER = "tnvr_field";
+
+function StatusFilterInfoTip({ filter }: { filter: ApplicationStatusFilter }) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const hoverCapableRef = useRef(false);
+  const panelId = useId();
+  const help = applicationStatusFilterHelp(filter);
+
+  useEffect(() => {
+    hoverCapableRef.current = window.matchMedia(
+      "(hover: hover) and (pointer: fine)"
+    ).matches;
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+
+    function onPointer(event: MouseEvent) {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    }
+
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onPointer);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={rootRef}
+      className="relative shrink-0"
+      onMouseEnter={() => {
+        if (hoverCapableRef.current) setOpen(true);
+      }}
+      onMouseLeave={() => {
+        if (hoverCapableRef.current) setOpen(false);
+      }}
+    >
+      <button
+        type="button"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+        aria-label="About this status filter"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((current) => !current)}
+      >
+        <Info className="h-4 w-4" aria-hidden />
+      </button>
+      {open ? (
+        <p
+          id={panelId}
+          role="note"
+          className="absolute left-0 top-full z-30 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-md border bg-popover px-3 py-2 text-sm font-normal leading-relaxed text-popover-foreground shadow-md sm:left-auto sm:right-0"
+        >
+          {help}
+        </p>
+      ) : null}
+    </div>
+  );
+}
 
 function uniqueVolunteerContacts(
   applications: VolunteerApplication[],
@@ -2181,26 +2249,29 @@ export function VolunteersManager({
         }
         filters={
           <>
-            <Select value={filter} onValueChange={(value) => setFilter(value as ApplicationStatusFilter)}>
-              <SelectTrigger className="h-9 w-full sm:w-[240px]">
-                <SelectValue placeholder="Status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="needs_attention">
-                  Needs attention{attentionCount > 0 ? ` (${attentionCount})` : ""}
-                </SelectItem>
-                <SelectItem value="possible_duplicates">
-                  Possible duplicates
-                  {duplicateApplicationCount > 0 ? ` (${duplicateApplicationCount})` : ""}
-                </SelectItem>
-                <SelectItem value="all">All statuses</SelectItem>
-                <SelectItem value="pending">Pending</SelectItem>
-                <SelectItem value="needs_followup">Needs follow-up</SelectItem>
-                <SelectItem value="approved">Approved</SelectItem>
-                <SelectItem value="inactive">Inactive</SelectItem>
-                <SelectItem value="rejected">Rejected</SelectItem>
-              </SelectContent>
-            </Select>
+            <div className="flex w-full items-center gap-1 sm:w-auto">
+              <Select value={filter} onValueChange={(value) => setFilter(value as ApplicationStatusFilter)}>
+                <SelectTrigger className="h-9 w-full sm:w-[240px]">
+                  <SelectValue placeholder="Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="needs_attention">
+                    Needs attention{attentionCount > 0 ? ` (${attentionCount})` : ""}
+                  </SelectItem>
+                  <SelectItem value="possible_duplicates">
+                    Possible duplicates
+                    {duplicateApplicationCount > 0 ? ` (${duplicateApplicationCount})` : ""}
+                  </SelectItem>
+                  <SelectItem value="all">All statuses</SelectItem>
+                  <SelectItem value="pending">Pending</SelectItem>
+                  <SelectItem value="needs_followup">Needs follow-up</SelectItem>
+                  <SelectItem value="approved">Approved</SelectItem>
+                  <SelectItem value="inactive">Inactive</SelectItem>
+                  <SelectItem value="rejected">Rejected</SelectItem>
+                </SelectContent>
+              </Select>
+              <StatusFilterInfoTip filter={filter} />
+            </div>
 
             <Select value={interestFilter} onValueChange={setInterestFilter}>
               <SelectTrigger className="h-9 w-full sm:w-[240px]">
