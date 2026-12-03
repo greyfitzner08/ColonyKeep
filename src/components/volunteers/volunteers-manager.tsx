@@ -57,6 +57,7 @@ import { isKnownUserRole, TNVR_ROLES } from "@/lib/constants";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import type {
   VolunteerApplication,
+  VolunteerApplicationStaffNote,
   VolunteerApplicationStatus,
   TrapTeam,
   VolunteerRole,
@@ -71,6 +72,7 @@ import { VolunteerContactFieldsForm,
   type VolunteerContactFormValues,
 } from "@/components/volunteers/volunteer-contact-fields-form";
 import { VolunteerRoleCheckboxList } from "@/components/volunteers/volunteer-role-checkbox-list";
+import { VolunteerStaffNotes } from "@/components/volunteers/volunteer-staff-notes";
 import { volunteerContactFromApplication } from "@/lib/volunteers/contact-fields";
 import {
   applicationDuplicateReasonLabels,
@@ -139,7 +141,10 @@ interface VolunteersManagerProps {
   profilesByEmail: Record<string, Profile>;
   roleRequests?: VolunteerRoleRequest[];
   roleDescriptions?: RoleDescription[];
+  staffNotesByApplicationId?: Record<string, VolunteerApplicationStaffNote[]>;
   currentUserId?: string;
+  currentUserName?: string;
+  currentUserEmail?: string;
   /** Sorted `idA:idB` keys for application pairs already marked keep-both. */
   dismissedApplicationPairKeys?: string[];
   /** Sorted `idA:idB` keys for profile pairs already marked keep-both. */
@@ -313,12 +318,20 @@ export function VolunteersManager({
   profilesByEmail,
   roleRequests = [],
   roleDescriptions = [],
+  staffNotesByApplicationId = {},
   currentUserId = "",
+  currentUserName = "Admin",
+  currentUserEmail = "",
   dismissedApplicationPairKeys = [],
   dismissedProfilePairKeys = [],
 }: VolunteersManagerProps) {
   const router = useRouter();
   const [reviewingApplicationId, setReviewingApplicationId] = useState<string | null>(null);
+  const [staffNotes, setStaffNotes] = useState(staffNotesByApplicationId);
+
+  useEffect(() => {
+    setStaffNotes(staffNotesByApplicationId);
+  }, [staffNotesByApplicationId]);
   const [applicationPatches, setApplicationPatches] = useState<
     Record<string, Partial<VolunteerApplication>>
   >({});
@@ -620,7 +633,7 @@ export function VolunteersManager({
   );
 
   function notesForApp(app: VolunteerApplication) {
-    return actionNotes[app.id] ?? app.admin_notes ?? "";
+    return actionNotes[app.id] ?? "";
   }
 
   function emailForApp(app: VolunteerApplication, linkedProfile?: Profile) {
@@ -709,11 +722,6 @@ export function VolunteersManager({
       homeZip: contact.home_zip.trim() || null,
       homeCounty: contact.home_county.trim() || null,
     };
-
-    const notes = notesForApp(app);
-    if (notes !== (app.admin_notes ?? "")) {
-      payload.adminNotes = notes;
-    }
 
     const isApprovedWithProfile = app.status === "approved" && Boolean(linkedProfile);
     if (!isApprovedWithProfile) {
@@ -1114,23 +1122,6 @@ export function VolunteersManager({
     setSavingEmailId(null);
     if (!response.ok) {
       showActionError(getApiErrorMessage(result, "Unable to update email"));
-      return;
-    }
-    router.refresh();
-  }
-
-  async function saveFollowUpNotes(applicationId: string, adminNotes: string) {
-    clearActionError();
-    setSavingEmailId(applicationId);
-    const response = await fetch("/api/volunteers/update-details", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ applicationId, adminNotes }),
-    });
-    const result = await response.json().catch(() => null);
-    setSavingEmailId(null);
-    if (!response.ok) {
-      showActionError(getApiErrorMessage(result, "Unable to save follow-up notes"));
       return;
     }
     router.refresh();
@@ -1558,12 +1549,30 @@ export function VolunteersManager({
           )}
         </ReviewSection>
 
-        {app.admin_notes && (
-          <div className="rounded-md border bg-muted/40 p-3 text-sm">
-            <p className="font-medium">Saved follow-up notes</p>
-            <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{app.admin_notes}</p>
-          </div>
-        )}
+        <ReviewSection
+          title="Admin notes"
+          description="Shared onboarding notes for all admins. Add a comment whenever you talk with the volunteer or verify something."
+        >
+          <VolunteerStaffNotes
+            applicationId={app.id}
+            notes={staffNotes[app.id] ?? []}
+            authorName={currentUserName}
+            authorEmail={currentUserEmail}
+            onNoteAdded={(note) => {
+              setStaffNotes((current) => ({
+                ...current,
+                [app.id]: [...(current[app.id] ?? []), note],
+              }));
+              setApplicationPatches((current) => ({
+                ...current,
+                [app.id]: {
+                  ...current[app.id],
+                  admin_notes: note.body,
+                },
+              }));
+            }}
+          />
+        </ReviewSection>
 
         {showApprovedVolunteerManagement && (
           <ReviewCollapsibleSection
@@ -1789,34 +1798,20 @@ export function VolunteersManager({
             description={
               isRoleExpansion
                 ? "Approve or reject the requested role expansion after verifying training."
-                : "Record follow-up notes and approve, reject, or move this application."
+                : "Approve, reject, or move this application. Use Admin notes above for ongoing comments."
             }
           >
             <div className="space-y-2">
-              <Label htmlFor={`notes-${app.id}`}>
-                {app.status === "needs_followup" ? "Follow-up notes" : "Follow-up notes (optional)"}
-              </Label>
+              <Label htmlFor={`notes-${app.id}`}>Decision reason (optional)</Label>
               <Textarea
                 id={`notes-${app.id}`}
-                placeholder="Why does this volunteer need follow-up?"
+                placeholder="Optional reason included when you mark follow-up or reject…"
                 value={notesForApp(app)}
                 onChange={(event) =>
                   setActionNotes((prev) => ({ ...prev, [app.id]: event.target.value }))
                 }
-                rows={3}
+                rows={2}
               />
-              {app.status === "needs_followup" && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={
-                    savingEmailId === app.id || notesForApp(app) === (app.admin_notes ?? "")
-                  }
-                  onClick={() => saveFollowUpNotes(app.id, notesForApp(app))}
-                >
-                  {savingEmailId === app.id ? "Saving..." : "Save Notes"}
-                </Button>
-              )}
             </div>
 
             {!isRoleExpansion && reviewActions ? <div>{reviewActions}</div> : null}

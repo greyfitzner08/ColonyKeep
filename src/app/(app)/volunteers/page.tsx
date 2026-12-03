@@ -4,6 +4,10 @@ import { VolunteerApplicationsSeenTracker } from "@/components/layout/volunteer-
 import { VolunteersManager } from "@/components/volunteers/volunteers-manager";
 import { fetchVolunteerRoleCatalogInputs } from "@/lib/volunteers/load-role-catalog";
 import { rowsToDismissedPairKeySet } from "@/lib/admin/dismissed-duplicates";
+import {
+  groupVolunteerStaffNotesByApplication,
+  normalizeVolunteerStaffNotes,
+} from "@/lib/volunteers/staff-notes";
 import type { VolunteerApplication, TrapTeam, VolunteerRoleRequest, Profile } from "@/lib/types";
 
 interface VolunteersPageProps {
@@ -30,6 +34,7 @@ export default async function VolunteersPage({ searchParams }: VolunteersPagePro
     { data: profiles },
     { catalog },
     { data: dismissedPairs },
+    { data: staffNoteRows },
   ] = await Promise.all([
     query,
     supabase.from("trap_teams").select("*").eq("is_active", true),
@@ -37,10 +42,17 @@ export default async function VolunteersPage({ searchParams }: VolunteersPagePro
     supabase.from("profiles").select("*"),
     fetchVolunteerRoleCatalogInputs(supabase),
     supabase.from("dismissed_duplicate_pairs").select("entity_type, left_id, right_id"),
+    supabase
+      .from("volunteer_application_staff_notes")
+      .select("*")
+      .order("created_at", { ascending: true }),
   ]);
 
   const profilesByEmail = Object.fromEntries(
     (profiles ?? []).map((entry) => [entry.email.toLowerCase(), entry as Profile])
+  );
+  const staffNotesByApplicationId = groupVolunteerStaffNotesByApplication(
+    normalizeVolunteerStaffNotes(staffNoteRows ?? [])
   );
 
   const dismissedApplicationPairKeys = Array.from(
@@ -67,7 +79,10 @@ export default async function VolunteersPage({ searchParams }: VolunteersPagePro
         profilesByEmail={profilesByEmail}
         roleRequests={(roleRequests ?? []) as VolunteerRoleRequest[]}
         roleDescriptions={catalog}
+        staffNotesByApplicationId={staffNotesByApplicationId}
         currentUserId={profile?.id ?? ""}
+        currentUserName={profile?.full_name ?? profile?.email ?? "Admin"}
+        currentUserEmail={profile?.email ?? ""}
         dismissedApplicationPairKeys={dismissedApplicationPairKeys}
         dismissedProfilePairKeys={dismissedProfilePairKeys}
       />

@@ -467,6 +467,17 @@ export interface VolunteerApplication {
   updated_at: string;
 }
 
+/** Admin-only append-only onboarding notes for a volunteer application. */
+export interface VolunteerApplicationStaffNote {
+  id: string;
+  application_id: string;
+  body: string;
+  author_id: string | null;
+  author_email: string | null;
+  author_name: string | null;
+  created_at: string;
+}
+
 export interface Shift {
   id: string;
   event_name: string;

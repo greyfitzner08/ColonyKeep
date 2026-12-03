@@ -63,13 +63,15 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  const now = new Date().toISOString();
+  const trimmedNotes = adminNotes?.trim() || null;
   const updates: Record<string, string | null> = {
     status,
     reviewed_by: profile.email,
-    reviewed_at: new Date().toISOString(),
+    reviewed_at: now,
   };
   if (adminNotes !== undefined) {
-    updates.admin_notes = adminNotes?.trim() || null;
+    updates.admin_notes = trimmedNotes;
   }
 
   const { error } = await service
@@ -79,6 +81,18 @@ export async function POST(request: NextRequest) {
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 400 });
+  }
+
+  if (trimmedNotes) {
+    const authorName = (profile.full_name ?? profile.email ?? "Admin").trim() || "Admin";
+    await service.from("volunteer_application_staff_notes").insert({
+      application_id: applicationId,
+      body: trimmedNotes,
+      author_id: profile.id ?? null,
+      author_email: profile.email ?? null,
+      author_name: authorName,
+      created_at: now,
+    });
   }
 
   return NextResponse.json({ success: true });
