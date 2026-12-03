@@ -1,7 +1,18 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
+import { Z_INDEX } from "@/lib/z-index";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -110,7 +121,10 @@ const TNVR_FIELD_INTEREST_FILTER = "tnvr_field";
 
 function StatusFilterInfoTip({ filter }: { filter: ApplicationStatusFilter }) {
   const [open, setOpen] = useState(false);
+  const [panelStyle, setPanelStyle] = useState<CSSProperties | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLParagraphElement>(null);
   const hoverCapableRef = useRef(false);
   const panelId = useId();
   const help = applicationStatusFilterHelp(filter);
@@ -121,6 +135,39 @@ function StatusFilterInfoTip({ filter }: { filter: ApplicationStatusFilter }) {
     ).matches;
   }, []);
 
+  useLayoutEffect(() => {
+    if (!open || !buttonRef.current) {
+      setPanelStyle(null);
+      return;
+    }
+
+    function updatePosition() {
+      const button = buttonRef.current;
+      if (!button) return;
+      const rect = button.getBoundingClientRect();
+      const width = Math.min(22 * 16, window.innerWidth - 16);
+      const left = Math.min(
+        Math.max(8, rect.right - width),
+        window.innerWidth - width - 8
+      );
+      setPanelStyle({
+        position: "fixed",
+        top: rect.bottom + 8,
+        left,
+        width,
+        zIndex: Z_INDEX.helpTip,
+      });
+    }
+
+    updatePosition();
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
+    return () => {
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
+    };
+  }, [open, filter]);
+
   useEffect(() => {
     if (!open) return;
 
@@ -129,7 +176,11 @@ function StatusFilterInfoTip({ filter }: { filter: ApplicationStatusFilter }) {
     }
 
     function onPointer(event: MouseEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target as Node;
+      if (rootRef.current?.contains(target) || panelRef.current?.contains(target)) {
+        return;
+      }
+      setOpen(false);
     }
 
     document.addEventListener("keydown", onKey);
@@ -152,6 +203,7 @@ function StatusFilterInfoTip({ filter }: { filter: ApplicationStatusFilter }) {
       }}
     >
       <button
+        ref={buttonRef}
         type="button"
         className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
         aria-label="About this status filter"
@@ -161,15 +213,26 @@ function StatusFilterInfoTip({ filter }: { filter: ApplicationStatusFilter }) {
       >
         <Info className="h-4 w-4" aria-hidden />
       </button>
-      {open ? (
-        <p
-          id={panelId}
-          role="note"
-          className="absolute left-0 top-full z-30 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-md border bg-popover px-3 py-2 text-sm font-normal leading-relaxed text-popover-foreground shadow-md sm:left-auto sm:right-0"
-        >
-          {help}
-        </p>
-      ) : null}
+      {open && panelStyle && typeof document !== "undefined"
+        ? createPortal(
+            <p
+              ref={panelRef}
+              id={panelId}
+              role="note"
+              style={panelStyle}
+              className="rounded-md border bg-popover px-3 py-2 text-sm font-normal leading-relaxed text-popover-foreground shadow-md"
+              onMouseEnter={() => {
+                if (hoverCapableRef.current) setOpen(true);
+              }}
+              onMouseLeave={() => {
+                if (hoverCapableRef.current) setOpen(false);
+              }}
+            >
+              {help}
+            </p>,
+            document.body
+          )
+        : null}
     </div>
   );
 }

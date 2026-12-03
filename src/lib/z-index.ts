@@ -2,6 +2,8 @@
 export const Z_INDEX = {
   sidebar: 30,
   previewBanner: 35,
+  /** Inline help tips / filter explanations above page chrome and the sidebar. */
+  helpTip: 40,
   /** Leaflet map panes default to 200–700; keep app chrome above them on mobile. */
   mobileNavBackdrop: 1000,
   mobileNavPanel: 1010,
