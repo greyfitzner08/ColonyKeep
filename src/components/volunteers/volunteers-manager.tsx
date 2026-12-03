@@ -1498,9 +1498,10 @@ export function VolunteersManager({
           )}
         </ReviewSection>
 
-        <ReviewSection
+        <ReviewCollapsibleSection
           title="Contact & address"
           description="Update contact info, birthday, and address. Save changes when done."
+          defaultOpen={false}
         >
           <VolunteerContactFieldsForm
             values={contactValues}
@@ -1521,7 +1522,7 @@ export function VolunteersManager({
               </span>
             </p>
           )}
-        </ReviewSection>
+        </ReviewCollapsibleSection>
 
         <ReviewSection
           title="Trap team"
@@ -1561,27 +1562,6 @@ export function VolunteersManager({
               Suggested from home ZIP. Save changes to assign them to this team.
             </p>
           )}
-        </ReviewSection>
-
-        <ReviewSection
-          title="Admin notes"
-          description="Shared onboarding notes for all admins. Add a comment whenever you talk with the volunteer or verify something."
-        >
-          <VolunteerStaffNotes
-            applicationId={app.id}
-            notes={staffNotes[app.id] ?? []}
-            authorName={currentUserName}
-            authorEmail={currentUserEmail}
-            onNotesChange={(applicationId, updater) => {
-              setStaffNotes((current) => {
-                const nextNotes = updater(current[applicationId] ?? []);
-                return {
-                  ...current,
-                  [applicationId]: nextNotes,
-                };
-              });
-            }}
-          />
         </ReviewSection>
 
         {showApprovedVolunteerManagement && (
@@ -1671,9 +1651,10 @@ export function VolunteersManager({
         )}
 
         {showApplicationRoleEditor && !isRoleExpansion && (
-          <ReviewSection
+          <ReviewCollapsibleSection
             title="Volunteer interests"
             description={`Select or adjust volunteer interests for this application${app.birthday ? " (filtered by age)" : ""}.`}
+            defaultOpen={false}
           >
             <VolunteerRoleCheckboxList
               entries={selectableApprovalRoles}
@@ -1733,13 +1714,14 @@ export function VolunteersManager({
                 Role changes are saved with Save changes at the bottom.
               </p>
             )}
-          </ReviewSection>
+          </ReviewCollapsibleSection>
         )}
 
         {showTrainingManagement && (
-          <ReviewSection
+          <ReviewCollapsibleSection
             title="Training & requirements"
             description="Volunteers normally complete liability and policy at sign-in. Admins can verify or override those here, and check off training after verification."
+            defaultOpen={false}
           >
             <div className="flex flex-wrap gap-4">
               {ADMIN_CHECKBOX_FIELDS.filter(({ key }) =>
@@ -1779,7 +1761,7 @@ export function VolunteersManager({
             {isRoleExpansion && context.pendingRoleRequests.length === 0 && (
               <p className="text-xs text-muted-foreground">
                 Check off any requirements here, then approve the role expansion above or under
-                Decision.
+                Admin notes & decision.
               </p>
             )}
             {showCertificatePanel && (
@@ -1799,36 +1781,54 @@ export function VolunteersManager({
                 }}
               />
             )}
-          </ReviewSection>
+          </ReviewCollapsibleSection>
         )}
 
-        {showReviewActions && (
-          <ReviewSection
-            title="Decision"
-            description={
-              isRoleExpansion
-                ? "Approve or reject the requested role expansion after verifying training."
-                : "Approve, reject, or move this application. Use Admin notes above for ongoing comments."
-            }
-          >
-            {!isRoleExpansion && reviewActions ? <div>{reviewActions}</div> : null}
-            {actionError && reviewingApplication?.id === app.id && (
-              <p
-                className={`text-sm ${
-                  actionError.startsWith("Volunteer approved") ||
-                  actionError.includes("Temporary password") ||
-                  actionError.includes("Password reset") ||
-                  actionError.startsWith("Removed role")
-                    ? "text-orange-700"
-                    : "text-destructive"
-                }`}
-                role="alert"
-              >
-                {actionError}
-              </p>
-            )}
-          </ReviewSection>
-        )}
+        <ReviewCollapsibleSection
+          title="Admin notes & decision"
+          description={
+            showReviewActions
+              ? isRoleExpansion
+                ? "Shared admin notes plus approve or reject for this role expansion."
+                : "Shared admin notes plus approve, reject, or move this application."
+              : "Shared onboarding notes for all admins."
+          }
+          defaultOpen
+        >
+          <VolunteerStaffNotes
+            applicationId={app.id}
+            notes={staffNotes[app.id] ?? []}
+            authorName={currentUserName}
+            authorEmail={currentUserEmail}
+            onNotesChange={(applicationId, updater) => {
+              setStaffNotes((current) => {
+                const nextNotes = updater(current[applicationId] ?? []);
+                return {
+                  ...current,
+                  [applicationId]: nextNotes,
+                };
+              });
+            }}
+          />
+          {showReviewActions && !isRoleExpansion && reviewActions ? (
+            <div className="border-t pt-4">{reviewActions}</div>
+          ) : null}
+          {actionError && reviewingApplication?.id === app.id && (
+            <p
+              className={`text-sm ${
+                actionError.startsWith("Volunteer approved") ||
+                actionError.includes("Temporary password") ||
+                actionError.includes("Password reset") ||
+                actionError.startsWith("Removed role")
+                  ? "text-orange-700"
+                  : "text-destructive"
+              }`}
+              role="alert"
+            >
+              {actionError}
+            </p>
+          )}
+        </ReviewCollapsibleSection>
 
         {app.status === "approved" && !linkedProfile && (
           <div className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
