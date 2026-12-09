@@ -1,6 +1,6 @@
 export type UserRole =
   | "admin"
-  | "trap_team_lead"
+  | "tnvr_team"
   | "volunteer";
 
 export type HelpRequestStatus =

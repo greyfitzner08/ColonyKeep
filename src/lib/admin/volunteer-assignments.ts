@@ -220,7 +220,7 @@ export async function previewVolunteerAssignments(
 
   if ((teamsAsLead.data ?? []).length > 0) {
     groups.push({
-      key: "trap_team_lead",
+      key: "tnvr_team",
       label: "Trap team lead",
       description: "Trap teams where this volunteer is the listed lead.",
       unassignOutcome: "Another volunteer must be chosen as the new team lead.",
@@ -646,7 +646,7 @@ export async function applyVolunteerAssignmentDecisions(
         }
         break;
       }
-      case "trap_team_lead": {
+      case "tnvr_team": {
         await service
           .from("trap_teams")
           .update({ lead_email: target!.email })

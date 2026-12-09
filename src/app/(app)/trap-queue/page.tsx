@@ -46,7 +46,7 @@ export default async function TrapQueuePage({ searchParams }: TrapQueuePageProps
   const params = await searchParams;
   const supabase = await createClient();
   const profile = await getAppProfile();
-  const isTrapRole = profile?.role === "admin" || profile?.role === "trap_team_lead";
+  const isTrapRole = profile?.role === "admin" || profile?.role === "tnvr_team";
   const isAdmin = profile?.role === "admin";
   const assignedOnly = isTrapQueueAssignedOnly(profile);
   const actorEmail = profile?.email ?? "";

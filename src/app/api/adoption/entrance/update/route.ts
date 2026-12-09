@@ -11,7 +11,7 @@ function sexFromGender(gender: string | undefined): AdoptableCatSex | null {
 }
 
 export async function POST(request: NextRequest) {
-  const { profile, response } = await requireApiRole(["admin", "volunteer", "trap_team_lead"]);
+  const { profile, response } = await requireApiRole(["admin", "volunteer", "tnvr_team"]);
   if (response) return response;
   if (!canAccessAdoptions(profile)) {
     return NextResponse.json({ error: "Adoption access required" }, { status: 403 });

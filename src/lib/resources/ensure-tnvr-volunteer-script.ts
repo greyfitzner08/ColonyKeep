@@ -45,7 +45,7 @@ export async function ensureTnvrVolunteerScriptDocument(): Promise<void> {
     description: DESCRIPTION,
     file_url: "",
     section: SECTION,
-    view_roles: ["admin", "trap_team_lead", "volunteer"],
+    view_roles: ["admin", "tnvr_team", "volunteer"],
     is_active: true,
     body_markdown: TNVR_VOLUNTEER_SCRIPT_MARKDOWN,
   });

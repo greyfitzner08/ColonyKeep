@@ -14,5 +14,5 @@ export function canShowIntakeClaimActions(
   role: UserRole | null | undefined,
   _status: HelpRequestStatus
 ): boolean {
-  return role === "admin" || role === "trap_team_lead";
+  return role === "admin" || role === "tnvr_team";
 }

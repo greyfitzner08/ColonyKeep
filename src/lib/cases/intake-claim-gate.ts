@@ -2,7 +2,7 @@ import type { HelpRequestStatus, UserRole } from "@/lib/types";
 
 /** Roles that must hold a case claim before editing. Admins are exempt. */
 export function isClaimRestrictedRole(role: UserRole | null | undefined): boolean {
-  return role === "trap_team_lead" || role === "volunteer";
+  return role === "tnvr_team" || role === "volunteer";
 }
 
 /** @deprecated Prefer isClaimRestrictedRole. */

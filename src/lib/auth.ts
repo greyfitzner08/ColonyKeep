@@ -28,9 +28,9 @@ export async function getCurrentProfile(): Promise<Profile | null> {
   if (!data) return null;
 
   const profile = data as Profile;
-  // Retired platform role — treat as TNVR until DB migration remaps rows.
-  if ((profile.role as string) === "inquiry_team") {
-    return { ...profile, role: "trap_team_lead" };
+  // Retired / renamed platform roles — normalize until all rows are remapped.
+  if ((profile.role as string) === "inquiry_team" || (profile.role as string) === "trap_team_lead") {
+    return { ...profile, role: "tnvr_team" };
   }
   return profile;
 }

@@ -194,7 +194,7 @@ export default async function CasePage({ params }: CasePageProps) {
         clinicFixes={(clinicFixes ?? []) as ClinicFix[]}
         teams={teams ?? []}
         userRole={profile?.role ?? null}
-        canReviewMedical={(profile?.role === "admin" || profile?.role === "trap_team_lead") && canWorkCase}
+        canReviewMedical={(profile?.role === "admin" || profile?.role === "tnvr_team") && canWorkCase}
         canAddHistoryNote={canAddCaseHistoryNote(profile) && canWorkCase}
         canLogClinicFix={canManageAppointments(profile) && canWorkCase}
         userName={profile?.full_name ?? profile?.email ?? "Team member"}

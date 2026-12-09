@@ -7,7 +7,7 @@ import type { UserRole, VolunteerRole } from "@/lib/types";
 
 const MAP_PROFILE_ROLES: UserRole[] = [
   "admin",
-  "trap_team_lead",
+  "tnvr_team",
   "volunteer",
 ];
 

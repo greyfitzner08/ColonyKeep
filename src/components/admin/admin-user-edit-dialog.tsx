@@ -117,7 +117,7 @@ export function AdminUserEditDialog({
     setPlatformRole(nextRole);
     // Promoting to TNVR Team with no team yet → prefill ZIP match (admin can still override).
     if (
-      nextRole === "trap_team_lead" &&
+      nextRole === "tnvr_team" &&
       teamId === "none" &&
       !user?.team_id &&
       suggestedTeam
@@ -207,7 +207,7 @@ export function AdminUserEditDialog({
       payload.teamId = nextTeamId;
     }
 
-    const nextAssignedOnly = nextPlatformRole === "trap_team_lead" ? assignedOnly : false;
+    const nextAssignedOnly = nextPlatformRole === "tnvr_team" ? assignedOnly : false;
     if (nextAssignedOnly !== Boolean(user.trap_queue_assigned_only)) {
       payload.trapQueueAssignedOnly = nextAssignedOnly;
     }
@@ -330,17 +330,17 @@ export function AdminUserEditDialog({
                   ))}
                 </SelectContent>
               </Select>
-              {platformRole === "trap_team_lead" && teamId !== "none" && suggestedTeam?.id === teamId && (
+              {platformRole === "tnvr_team" && teamId !== "none" && suggestedTeam?.id === teamId && (
                 <p className="text-xs text-muted-foreground">
                   Prefills from home ZIP. Change the team anytime to override.
                 </p>
               )}
-              {platformRole === "trap_team_lead" && teamId === "none" && !suggestedTeam && (
+              {platformRole === "tnvr_team" && teamId === "none" && !suggestedTeam && (
                 <p className="text-xs text-amber-800">
                   No trap team matches this home ZIP. Pick a team manually or update their address.
                 </p>
               )}
-              {platformRole !== "none" && platformRole !== "trap_team_lead" && !teamEligible && (
+              {platformRole !== "none" && platformRole !== "tnvr_team" && !teamEligible && (
                 <p className="text-xs text-amber-800">
                   Application approval or training is still incomplete. Admins can assign a team
                   here anyway.
@@ -349,7 +349,7 @@ export function AdminUserEditDialog({
             </div>
           </div>
 
-          {platformRole === "trap_team_lead" ? (
+          {platformRole === "tnvr_team" ? (
             <div className="flex items-start gap-3 rounded-lg border p-3">
               <Checkbox
                 id={`assigned-only-${user.id}`}

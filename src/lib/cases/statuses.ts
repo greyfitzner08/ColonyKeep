@@ -196,7 +196,7 @@ export function inquiryTeamManagesStatus(status: HelpRequestStatus) {
 export function getStatusOptionsForRole(role: UserRole | null | undefined) {
   const deprecated = new Set(DEPRECATED_HELP_REQUEST_STATUSES);
 
-  if (role === "trap_team_lead" || role === "volunteer") {
+  if (role === "tnvr_team" || role === "volunteer") {
     return filterStatusOptions(TRAP_EDITABLE_STATUSES);
   }
   return CASE_STATUSES.filter((entry) => !deprecated.has(entry.value));

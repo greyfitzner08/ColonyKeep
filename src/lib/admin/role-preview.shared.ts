@@ -4,11 +4,11 @@ import type { Profile, UserRole, VolunteerRole } from "@/lib/types";
 export const ROLE_PREVIEW_COOKIE = "tnvr_admin_role_preview";
 
 /** Cookie / API key for assigned-cases-only TNVR preview. */
-export const TNVR_ASSIGNED_ONLY_PREVIEW_KEY = "trap_team_lead_assigned_only";
+export const TNVR_ASSIGNED_ONLY_PREVIEW_KEY = "tnvr_team_assigned_only";
 
 /** Platform roles admins can preview (interests are not access tiers). */
 export const PLATFORM_ROLE_PREVIEW_OPTIONS: { key: string; label: string }[] = [
-  { key: "trap_team_lead", label: "TNVR team" },
+  { key: "tnvr_team", label: "TNVR team" },
   {
     key: TNVR_ASSIGNED_ONLY_PREVIEW_KEY,
     label: "TNVR team (assigned cases only)",
@@ -17,7 +17,7 @@ export const PLATFORM_ROLE_PREVIEW_OPTIONS: { key: string; label: string }[] = [
 ];
 
 /** @deprecated Use PLATFORM_ROLE_PREVIEW_OPTIONS */
-export const PREVIEWABLE_PLATFORM_ROLES: UserRole[] = ["trap_team_lead", "volunteer"];
+export const PREVIEWABLE_PLATFORM_ROLES: UserRole[] = ["tnvr_team", "volunteer"];
 
 /** @deprecated Interests no longer change page access; kept for cookie compatibility. */
 export const VOLUNTEER_ROLES_EXCLUDED_FROM_PREVIEW: VolunteerRole[] = [];
@@ -38,20 +38,21 @@ export function parseRolePreviewCookie(
 
   // Retired Inquiry Team preview → TNVR team tools.
   if (value === "inquiry_team") {
-    return { userRole: "trap_team_lead", volunteerRoles: [], trapQueueAssignedOnly: false };
+    return { userRole: "tnvr_team", volunteerRoles: [], trapQueueAssignedOnly: false };
   }
 
-  if (value === TNVR_ASSIGNED_ONLY_PREVIEW_KEY) {
+  // Legacy cookie keys from before trap_team_lead → tnvr_team rename.
+  if (value === "trap_team_lead_assigned_only" || value === TNVR_ASSIGNED_ONLY_PREVIEW_KEY) {
     return {
-      userRole: "trap_team_lead",
+      userRole: "tnvr_team",
       volunteerRoles: [],
       trapQueueAssignedOnly: true,
     };
   }
 
-  if (value === "trap_team_lead" || value === "volunteer") {
+  if (value === "trap_team_lead" || value === "tnvr_team" || value === "volunteer") {
     return {
-      userRole: value,
+      userRole: value === "trap_team_lead" ? "tnvr_team" : value,
       volunteerRoles: [],
       trapQueueAssignedOnly: false,
     };
@@ -69,7 +70,7 @@ export function rolePreviewLabel(previewKey: string | null): string | null {
   if (!parsed) return null;
 
   if (parsed.trapQueueAssignedOnly) return "TNVR team (assigned cases only)";
-  if (parsed.userRole === "trap_team_lead") return "TNVR team";
+  if (parsed.userRole === "tnvr_team") return "TNVR team";
   if (parsed.userRole === "volunteer") return "Volunteer";
 
   return ROLE_PERMISSIONS[parsed.userRole]?.label ?? null;
@@ -87,7 +88,7 @@ export function applyRolePreview(
     ...profile,
     role: preview.userRole,
     volunteer_roles: preview.volunteerRoles,
-    team_id: preview.userRole === "trap_team_lead" ? profile.team_id : null,
+    team_id: preview.userRole === "tnvr_team" ? profile.team_id : null,
     trap_queue_assigned_only: preview.trapQueueAssignedOnly,
   };
 }

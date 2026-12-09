@@ -152,7 +152,7 @@ const ADMIN_TRACK: AdvancedTutorialTrack = {
 };
 
 const TRAP_LEAD_TRACK: AdvancedTutorialTrack = {
-  id: "trap_team_lead",
+  id: "tnvr_team",
   title: "Trap team lead workflow",
   summary: "How field cases connect to equipment, clinic events, and teammates.",
   roleLabel: "TNVR Team",
@@ -568,7 +568,7 @@ export function advancedTrackForProfile(profile: Profile | null): AdvancedTutori
 
   if (role === "admin") {
     track = ADMIN_TRACK;
-  } else if (role === "trap_team_lead") {
+  } else if (role === "tnvr_team") {
     track = TRAP_LEAD_TRACK;
   } else {
     // All volunteers (and any residual clinic interests) use the event/community track.

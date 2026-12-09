@@ -60,7 +60,7 @@ export function AdminPanel({
         const profile = users.find(
           (user) => user.email.trim().toLowerCase() === contact.email.toLowerCase()
         );
-        return profile?.role === "trap_team_lead";
+        return profile?.role === "tnvr_team";
       }),
     [allUserContacts, users]
   );

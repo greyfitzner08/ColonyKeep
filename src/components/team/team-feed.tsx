@@ -55,7 +55,7 @@ const FEED_PAGE_SIZE = 25;
 
 const PLATFORM_ROLES: { value: UserRole; label: string }[] = [
   { value: "admin", label: "Administrators" },
-  { value: "trap_team_lead", label: "Trap Team Leads" },
+  { value: "tnvr_team", label: "TNVR Team" },
   { value: "volunteer", label: "Volunteers (platform role)" },
 ];
 

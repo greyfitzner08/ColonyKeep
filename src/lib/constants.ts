@@ -136,7 +136,7 @@ export const ROLE_PERMISSIONS: Record<
       "/resources",
     ],
   },
-  trap_team_lead: {
+  tnvr_team: {
     label: "TNVR Team",
     routes: [
       "/",

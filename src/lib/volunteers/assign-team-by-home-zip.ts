@@ -33,7 +33,7 @@ export function isEligibleForTrapTeamAutoAssign(
   options?: { platformRole?: UserRole | string | null }
 ): boolean {
   // Platform TNVR Team / admin access is enough — do not wait on volunteer-interest training gates.
-  if (options?.platformRole === "trap_team_lead" || options?.platformRole === "admin") {
+  if (options?.platformRole === "tnvr_team" || options?.platformRole === "admin") {
     return true;
   }
 

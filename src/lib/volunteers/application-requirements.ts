@@ -10,7 +10,7 @@ import {
 
 /** Platform roles that do not require a volunteer application on file. */
 export const STAFF_ROLES_EXEMPT_FROM_APPLICATION: UserRole[] = [
-  "trap_team_lead",
+  "tnvr_team",
 ];
 
 /** Requirement fields volunteers can complete themselves at login (before using the portal). */

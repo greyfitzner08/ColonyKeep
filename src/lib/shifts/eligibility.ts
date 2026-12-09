@@ -90,7 +90,7 @@ export function volunteerMeetsShiftRequirement(
   if (!profile) return false;
 
   // Platform admins and TNVR team leads can staff any slot.
-  if (profile.role === "admin" || profile.role === "trap_team_lead") return true;
+  if (profile.role === "admin" || profile.role === "tnvr_team") return true;
 
   const roles = (profile.volunteer_roles ?? []) as VolunteerRole[];
 

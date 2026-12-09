@@ -6,7 +6,7 @@ export async function POST() {
   const { profile, response } = await requireApiRole([
     "admin",
     "volunteer",
-    "trap_team_lead",
+    "tnvr_team",
   ]);
   if (response) return response;
 

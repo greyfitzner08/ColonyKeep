@@ -49,7 +49,7 @@ export default async function DashboardPage() {
   const email = profile.email ?? "";
   const today = todayIsoDate();
   const caseWorker = isCaseWorker(profile);
-  const trapWorker = profile.role === "admin" || profile.role === "trap_team_lead";
+  const trapWorker = profile.role === "admin" || profile.role === "tnvr_team";
   const assignedOnly = isTrapQueueAssignedOnly(profile);
   const intakeWorker = false;
   const showShifts = SHIFT_SIGNUPS_UI_ENABLED && canClaimShifts(profile);

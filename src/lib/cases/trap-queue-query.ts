@@ -47,7 +47,7 @@ export function defaultTrapQueueTeamScope(options: {
   role?: string | null;
   teamId?: string | null;
 }): TrapQueueTeamScope {
-  if (options.role === "trap_team_lead" && options.teamId) {
+  if (options.role === "tnvr_team" && options.teamId) {
     return "mine";
   }
   return "all";

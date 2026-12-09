@@ -5,7 +5,7 @@ export function isTnvrVolunteerProfile(profile: {
   role?: string | null;
   volunteer_roles?: VolunteerRole[] | null;
 }): boolean {
-  return profile.role === "trap_team_lead" || profile.role === "admin";
+  return profile.role === "tnvr_team" || profile.role === "admin";
 }
 
 export function buildVolunteerOptions(

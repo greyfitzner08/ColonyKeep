@@ -5,7 +5,7 @@ import { geocodeStreetAddress } from "@/lib/geocode";
 export async function POST(request: NextRequest) {
   const { response } = await requireApiRole([
     "admin",
-    "trap_team_lead",
+    "tnvr_team",
     "volunteer",
   ]);
   if (response) return response;

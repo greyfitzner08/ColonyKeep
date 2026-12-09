@@ -60,7 +60,7 @@ const emptyForm = {
   body_markdown: "",
   section: "General",
   new_section: "",
-  view_roles: ["admin", "trap_team_lead", "volunteer"] as UserRole[],
+  view_roles: ["admin", "tnvr_team", "volunteer"] as UserRole[],
 };
 
 export function LibraryManager({ documents: initial, isAdmin }: LibraryManagerProps) {

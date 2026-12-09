@@ -40,7 +40,7 @@ export async function ensureTnvrVideoTutorialScriptDocument(): Promise<void> {
     description: DESCRIPTION,
     file_url: "",
     section: SECTION,
-    view_roles: ["admin", "trap_team_lead", "volunteer"],
+    view_roles: ["admin", "tnvr_team", "volunteer"],
     is_active: true,
     body_markdown: TNVR_VIDEO_TUTORIAL_SCRIPT_MARKDOWN,
   });

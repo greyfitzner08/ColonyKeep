@@ -57,7 +57,7 @@ export async function ensurePlatformUserFlowsDocument(): Promise<void> {
       "Start-to-finish guide by platform role: Administrator, TNVR, and Volunteer.",
     file_url: "",
     section: SECTION,
-    view_roles: ["admin", "trap_team_lead", "volunteer"],
+    view_roles: ["admin", "tnvr_team", "volunteer"],
     is_active: true,
     body_markdown: PLATFORM_USER_FLOWS_MARKDOWN,
   });

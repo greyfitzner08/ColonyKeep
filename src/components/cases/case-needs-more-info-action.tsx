@@ -19,7 +19,7 @@ export function CaseNeedsMoreInfoAction({
 }: CaseNeedsMoreInfoActionProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const canMark = userRole === "admin" || userRole === "trap_team_lead";
+  const canMark = userRole === "admin" || userRole === "tnvr_team";
   const showButton =
     canMark &&
     (status === "routed_to_trap_team" ||

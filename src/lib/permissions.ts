@@ -5,7 +5,7 @@ import type { Profile, UserRole } from "@/lib/types";
 /**
  * Access tiers are driven by platform role only:
  * - admin
- * - trap_team_lead (TNVR)
+ * - tnvr_team (TNVR)
  * - volunteer (same tools for every volunteer interest)
  *
  * Volunteer interests (trapper, event volunteer, etc.) are for staffing/labeling.
@@ -50,7 +50,7 @@ export function canManageCommunityPartners(profile: Profile | null): boolean {
 /** TNVR field tooling (equipment, etc.) — platform TNVR team or admin. */
 export function hasTnvrVolunteerRole(profile: Profile | null): boolean {
   if (!profile?.role) return false;
-  return profile.role === "admin" || profile.role === "trap_team_lead";
+  return profile.role === "admin" || profile.role === "tnvr_team";
 }
 
 export function canManageTrapEquipment(profile: Profile | null): boolean {
@@ -60,7 +60,7 @@ export function canManageTrapEquipment(profile: Profile | null): boolean {
 /** Case queues — admin or TNVR platform roles only. */
 export function isCaseWorker(profile: Profile | null): boolean {
   if (!profile?.role) return false;
-  return profile.role === "admin" || profile.role === "trap_team_lead";
+  return profile.role === "admin" || profile.role === "tnvr_team";
 }
 
 /**
@@ -69,19 +69,19 @@ export function isCaseWorker(profile: Profile | null): boolean {
  * or claim unassigned work from the queue.
  */
 export function isTrapQueueAssignedOnly(profile: Profile | null): boolean {
-  if (!profile || profile.role !== "trap_team_lead") return false;
+  if (!profile || profile.role !== "tnvr_team") return false;
   return Boolean(profile.trap_queue_assigned_only);
 }
 
 export function canManageAppointments(profile: Profile | null): boolean {
   if (!profile?.role) return false;
-  return profile.role === "admin" || profile.role === "trap_team_lead";
+  return profile.role === "admin" || profile.role === "tnvr_team";
 }
 
 export function canViewTrapTeamSection(profile: Profile | null): boolean {
   if (!profile?.role) return false;
   if (profile.role === "admin") return true;
-  if (profile.role !== "trap_team_lead") return false;
+  if (profile.role !== "tnvr_team") return false;
   // Assigned-only helpers stay on their own cases even when rostered on a trap team.
   if (isTrapQueueAssignedOnly(profile)) return false;
   return Boolean(profile.team_id);
@@ -171,7 +171,7 @@ export function getProfilePermissions(profile: Profile | null): ProfilePermissio
     routes.add("/adoption");
   }
 
-  if (role === "trap_team_lead") {
+  if (role === "tnvr_team") {
     routes.add("/trap-queue");
     routes.add("/hotspots");
     routes.add("/clinics");
@@ -183,7 +183,7 @@ export function getProfilePermissions(profile: Profile | null): ProfilePermissio
 
   const labels: Record<UserRole, string> = {
     admin: "Administrator",
-    trap_team_lead: "TNVR Team",
+    tnvr_team: "TNVR Team",
     volunteer: "Volunteer",
   };
 

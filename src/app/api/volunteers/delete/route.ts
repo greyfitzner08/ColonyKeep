@@ -54,11 +54,11 @@ export async function POST(request: NextRequest) {
     const preview = await previewVolunteerAssignments(service, target);
     const decisions = defaultAssignmentDecisions(preview);
 
-    if (preview.groups.some((group) => group.key === "trap_team_lead")) {
+    if (preview.groups.some((group) => group.key === "tnvr_team")) {
       return NextResponse.json(
         {
           error:
-            "This volunteer is a trap team lead. Remove them from Admin → Users and reassign the team lead first.",
+            "This volunteer leads a trap team. Remove them from Admin → Users and reassign the team lead first.",
         },
         { status: 400 }
       );

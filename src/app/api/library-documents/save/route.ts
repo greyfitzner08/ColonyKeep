@@ -5,7 +5,7 @@ import type { UserRole } from "@/lib/types";
 
 const VALID_ROLES = new Set<UserRole>([
   "admin",
-  "trap_team_lead",
+  "tnvr_team",
   "volunteer",
 ]);
 
