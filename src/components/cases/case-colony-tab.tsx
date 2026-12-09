@@ -149,7 +149,7 @@ export function CaseColonyTab({
             {!readOnly && (
               <>
                 {" "}
-                Use <span className="font-medium">Add cats</span> to get started.
+                Use <span className="font-medium">Log Cat(s)</span> to get started.
               </>
             )}
           </p>
