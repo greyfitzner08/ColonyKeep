@@ -18,7 +18,6 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/layout/page-header";
-import { PivotReportBuilder } from "@/components/reports/pivot-report-builder";
 import { ReportRowSourcesDialog } from "@/components/reports/report-row-sources-dialog";
 import { TableExportPanel } from "@/components/reports/table-export-panel";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
@@ -462,27 +461,15 @@ export function ReportsDashboard({
       <div className="print:hidden">
         <PageHeader
           title="Reports"
-          description="Run a quick report with criteria, or open the pivot builder for a custom table."
+          description="Run a quick report with criteria, or export raw tables."
         />
       </div>
 
       <Tabs defaultValue="quick" className="space-y-4 print:block">
-        <TabsList className="print:hidden grid h-auto w-full grid-cols-1 gap-1 sm:grid-cols-3">
+        <TabsList className="print:hidden grid h-auto w-full grid-cols-1 gap-1 sm:grid-cols-2">
           <TabsTrigger value="quick">Quick reports</TabsTrigger>
-          <TabsTrigger value="pivot">Pivot builder</TabsTrigger>
           <TabsTrigger value="table-export">Table export</TabsTrigger>
         </TabsList>
-
-        <TabsContent value="pivot" className="mt-0 space-y-4">
-          <PivotReportBuilder
-            helpRequests={helpRequests}
-            cats={cats}
-            clinicFixes={clinicFixes}
-            appointments={appointments}
-            teams={teams}
-            clinics={clinics}
-          />
-        </TabsContent>
 
         <TabsContent value="table-export" className="mt-0 space-y-4 print:hidden">
           <TableExportPanel />

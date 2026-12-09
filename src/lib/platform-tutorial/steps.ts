@@ -163,7 +163,7 @@ export const PLATFORM_TUTORIAL_STEPS: PlatformTutorialStep[] = [
   {
     id: "reports",
     title: "Reports",
-    description: "Build pivot tables, save custom reports, and export or print operational data.",
+    description: "Run quick reports, break down operational data, and export CSV or raw tables.",
     icon: BarChart3,
     navHref: "/reports",
     visible: (p) => p.canViewReports,

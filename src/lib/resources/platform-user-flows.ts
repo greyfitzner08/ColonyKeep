@@ -65,7 +65,7 @@ Public / community inquiry form (/request)
 
 **Closing as duplicate:** Cases closed with outcome **Duplicate** stay visible for audit but are **excluded from Reports** (and related cat counts) so cats are not counted twice. Keep real work on the keeper case.
 
-**Closed Referred Elsewhere:** Those cases stay in Reports for case volume, but their intake **cats reported** no longer count toward report totals (quick reports and pivot “cats/adults/kittens reported” measures). Partial TNVR closed cases still count reported cats.
+**Closed Referred Elsewhere:** Those cases stay in Reports for case volume, but their intake **cats reported** no longer count toward report totals (cats/adults/kittens reported measures). Partial TNVR closed cases still count reported cats.
 
 ---
 

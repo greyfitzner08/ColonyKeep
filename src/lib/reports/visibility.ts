@@ -3,7 +3,6 @@ import { APPOINTMENTS_UI_ENABLED } from "@/lib/features";
 import type { HelpRequestStatus } from "@/lib/types";
 import type { ExportableTableId } from "@/lib/admin/table-export-catalog";
 import type { ReportType } from "@/lib/reports/aggregations";
-import type { PivotDataset } from "@/lib/reports/pivot";
 
 const APPOINTMENT_CASE_STATUSES = new Set<HelpRequestStatus>([
   "appointment_needed",
@@ -18,10 +17,6 @@ export function reportCaseStatuses() {
 
 export function isAppointmentTiedReportType(type: ReportType): boolean {
   return type === "clinic_usage";
-}
-
-export function isAppointmentTiedPivotDataset(dataset: PivotDataset): boolean {
-  return dataset === "appointments";
 }
 
 export function isAppointmentTiedExportTable(id: ExportableTableId): boolean {
