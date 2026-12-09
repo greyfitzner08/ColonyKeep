@@ -127,7 +127,7 @@ export function CaseColonyTab({
             {readOnly ? null : (
               <Button size="sm" onClick={() => setAddCatOpen(true)}>
                 <Plus className="h-4 w-4 mr-1" />
-                Add cats
+                Log Cat(s)
               </Button>
             )}
           </div>
