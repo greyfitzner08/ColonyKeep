@@ -20,6 +20,14 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { PageHeader } from "@/components/layout/page-header";
 import { ControlSearch, PageControlBar } from "@/components/layout/page-control-bar";
 import {
@@ -117,6 +125,7 @@ import {
   GitMerge,
   Info,
   Columns3,
+  MoreHorizontal,
 } from "lucide-react";
 
 const TNVR_FIELD_INTEREST_FILTER = "tnvr_field";
@@ -1563,66 +1572,100 @@ export function VolunteersManager({
     const emailInvalid = Boolean(getEmailValidationError(emailValue));
     const suggestedEmail = parsePrimaryEmail(emailValue);
 
+    const approveLabel = actingId === app.id
+      ? "Working..."
+      : app.status === "inactive"
+        ? "Re-approve"
+        : rolesReady
+          ? context.canApproveWithPendingTraining && !context.allRequirementsMet
+            ? isRoleExpansion
+              ? "Approve role expansion"
+              : "Approve with pending training"
+            : isRoleExpansion
+              ? "Approve role expansion"
+              : "Approve"
+          : selectedApprovalRoles.length === 0
+            ? "Select at least one role"
+            : "Complete requirements first";
+
+    const followUpLabel =
+      app.status === "needs_followup"
+        ? "Update follow-up"
+        : app.status === "rejected"
+          ? "Move to follow-up"
+          : "Mark for follow-up";
+
+    const moreDecisionItems = [
+      !isRoleExpansion
+        ? {
+            key: "followup",
+            label: followUpLabel,
+            icon: <MessageCircle className="h-4 w-4" />,
+            onSelect: () => void handleAction(app.id, "followup", notesForApp(app)),
+          }
+        : null,
+      app.status !== "rejected"
+        ? {
+            key: "reject",
+            label: isRoleExpansion ? "Reject expansion" : "Reject application",
+            icon: <X className="h-4 w-4" />,
+            destructive: true,
+            onSelect: () => void handleRejectApplication(app, context),
+          }
+        : {
+            key: "pending",
+            label: "Move to pending",
+            icon: <Pencil className="h-4 w-4" />,
+            onSelect: () => void handleStatusChange(app, "pending"),
+          },
+    ].filter(Boolean) as {
+      key: string;
+      label: string;
+      icon: ReactNode;
+      destructive?: boolean;
+      onSelect: () => void;
+    }[];
+
     const reviewActions = showReviewActions ? (
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Button
           size="sm"
           disabled={actingId === app.id || emailInvalid || !rolesReady || !teamAssignReady}
           onClick={() => handleApproveApplication(app, context, emailValue)}
         >
           <Check className="h-4 w-4 mr-1" />
-          {actingId === app.id
-            ? "Working..."
-            : app.status === "inactive"
-              ? "Re-approve"
-              : rolesReady
-              ? context.canApproveWithPendingTraining && !context.allRequirementsMet
-                ? isRoleExpansion
-                  ? "Approve role expansion"
-                  : "Approve with pending training"
-                : isRoleExpansion
-                  ? "Approve role expansion"
-                  : "Approve"
-              : selectedApprovalRoles.length === 0
-                ? "Select at least one role"
-                : "Complete requirements first"}
+          {approveLabel}
         </Button>
-        {!isRoleExpansion && (
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => handleAction(app.id, "followup", notesForApp(app))}
-            disabled={actingId === app.id}
-          >
-            <MessageCircle className="h-4 w-4 mr-1" />
-            {app.status === "needs_followup"
-              ? "Update Follow-up"
-              : app.status === "rejected"
-                ? "Move to follow-up"
-                : "Follow-up"}
-          </Button>
-        )}
-        {app.status !== "rejected" && (
-          <Button
-            size="sm"
-            variant="destructive"
-            onClick={() => handleRejectApplication(app, context)}
-            disabled={actingId === app.id}
-          >
-            <X className="h-4 w-4 mr-1" />
-            {isRoleExpansion ? "Reject expansion" : "Reject"}
-          </Button>
-        )}
-        {app.status === "rejected" && (
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => void handleStatusChange(app, "pending")}
-            disabled={actingId === app.id}
-          >
-            Move to pending
-          </Button>
-        )}
+        {moreDecisionItems.length > 0 ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={actingId === app.id}
+              >
+                More
+                <ChevronDown className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-56">
+              <DropdownMenuLabel>Decision options</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {moreDecisionItems.map((item) => (
+                <DropdownMenuItem
+                  key={item.key}
+                  disabled={actingId === app.id}
+                  className={item.destructive ? "text-destructive focus:text-destructive" : undefined}
+                  onSelect={item.onSelect}
+                >
+                  {item.icon}
+                  {item.label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : null}
       </div>
     ) : null;
 
@@ -1656,8 +1699,8 @@ export function VolunteersManager({
           <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-950">
             <p className="font-medium">Rejected application</p>
             <p className="mt-1">
-              This is not a dead end. Use the status menu or the buttons below to reopen as pending,
-              move to follow-up, mark inactive, or re-approve.
+              This is not a dead end. Use the status menu, Approve, or More to reopen as pending,
+              move to follow-up, or re-approve.
             </p>
           </div>
         )}
@@ -2098,63 +2141,78 @@ export function VolunteersManager({
           </div>
         )}
 
-        <ReviewSection
+        <ReviewCollapsibleSection
           title="Account & login"
           description={
             app.status === "approved" && linkedProfile
               ? linkedProfile.must_change_password
-                ? "Reset to the temporary password if they cannot sign in. They are already flagged to change their password on next sign-in."
-                : "Manage their login access, or remove them from the platform entirely."
+                ? "Reset password, mark inactive, or remove this volunteer from the platform."
+                : "Manage login access, mark inactive, or remove this volunteer."
               : "Remove this person from the platform if the application should not remain."
           }
+          defaultOpen={false}
         >
-          <div className="flex flex-wrap gap-2">
-            {app.status === "approved" && linkedProfile ? (
-              <>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={resettingPasswordId === app.id || actingId === app.id}
-                  onClick={() => resetTemporaryPassword(app.id, app.full_name)}
-                >
-                  <KeyRound className="h-4 w-4 mr-1" />
-                  {resettingPasswordId === app.id ? "Resetting…" : "Reset to temporary password"}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={actingId === app.id}
-                  onClick={() => {
-                    if (
-                      !window.confirm(
-                        `Mark ${app.full_name} as inactive? They will not be able to log in until re-approved.`
-                      )
-                    ) {
-                      return;
-                    }
-                    void handleAction(app.id, "inactive");
-                  }}
-                >
-                  <UserMinus className="h-4 w-4 mr-1" />
-                  {actingId === app.id ? "Working..." : "Mark inactive"}
-                </Button>
-              </>
-            ) : null}
-            <Button
-              size="sm"
-              variant="destructive"
-              onClick={() => deleteApplication(app.id, app.full_name)}
-              disabled={actingId === app.id}
-            >
-              <Trash2 className="h-4 w-4 mr-1" />
-              {actingId === app.id ? "Removing..." : "Remove volunteer"}
-            </Button>
-          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={actingId === app.id || resettingPasswordId === app.id}
+              >
+                <MoreHorizontal className="h-4 w-4" />
+                Account actions
+                <ChevronDown className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-64">
+              <DropdownMenuLabel>Account & login</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {app.status === "approved" && linkedProfile ? (
+                <>
+                  <DropdownMenuItem
+                    disabled={resettingPasswordId === app.id || actingId === app.id}
+                    onSelect={() => void resetTemporaryPassword(app.id, app.full_name)}
+                  >
+                    <KeyRound className="h-4 w-4" />
+                    {resettingPasswordId === app.id
+                      ? "Resetting…"
+                      : "Reset to temporary password"}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    disabled={actingId === app.id}
+                    onSelect={() => {
+                      if (
+                        !window.confirm(
+                          `Mark ${app.full_name} as inactive? They will not be able to log in until re-approved.`
+                        )
+                      ) {
+                        return;
+                      }
+                      void handleAction(app.id, "inactive");
+                    }}
+                  >
+                    <UserMinus className="h-4 w-4" />
+                    Mark inactive
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                </>
+              ) : null}
+              <DropdownMenuItem
+                disabled={actingId === app.id}
+                className="text-destructive focus:text-destructive"
+                onSelect={() => void deleteApplication(app.id, app.full_name)}
+              >
+                <Trash2 className="h-4 w-4" />
+                {actingId === app.id ? "Removing..." : "Remove volunteer"}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <p className="text-xs text-muted-foreground">
             Remove deletes their application/login and clears live assignments. This cannot be
             undone.
           </p>
-        </ReviewSection>
+        </ReviewCollapsibleSection>
       </div>
     );
   }
