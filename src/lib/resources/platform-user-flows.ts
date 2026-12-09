@@ -7,7 +7,7 @@ export const PLATFORM_USER_FLOWS_MARKDOWN = `<!-- flows-doc-version: ${PLATFORM_
 This guide explains how access works in the app. **Page access is controlled by platform role**, with one interest-based exception:
 
 - **Administrator**
-- **TNVR Team** (`tnvr_team`)
+- **TNVR Team** (role key: tnvr_team)
 - **Volunteer** (every volunteer sees the same core tools)
 
 **Volunteer interests** (trapper, event volunteer, clinic coordination, etc.) are for staffing, labeling, and matching people to work. **Exception:** **Adoption Specialist** unlocks the **Adoption** nav (adoptable cats and adoption applications) after **adoption training** is verified and the interest is granted.

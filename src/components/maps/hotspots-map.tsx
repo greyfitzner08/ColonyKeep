@@ -186,6 +186,7 @@ export function HotspotsMap({
   const [trapTeamsLoading, setTrapTeamsLoading] = useState(false);
   const [trapTeamsError, setTrapTeamsError] = useState<string | null>(null);
   const clinicsLayerInitialized = useRef(clinics.length > 0);
+  const volunteersLayerInitialized = useRef(volunteers.length > 0);
 
   useEffect(() => {
     setMounted(true);
@@ -218,6 +219,14 @@ export function HotspotsMap({
     clinicsLayerInitialized.current = true;
     setLayers((current) => (current.clinics ? current : { ...current, clinics: true }));
   }, [clinics.length]);
+
+  useEffect(() => {
+    if (volunteersLayerInitialized.current || volunteers.length === 0) return;
+    volunteersLayerInitialized.current = true;
+    setLayers((current) =>
+      current.volunteers ? current : { ...current, volunteers: true }
+    );
+  }, [volunteers.length]);
 
   useEffect(() => {
     if (!layers.trapTeams || trapTeamAreas) return;
