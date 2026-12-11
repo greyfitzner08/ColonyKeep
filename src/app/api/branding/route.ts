@@ -5,10 +5,12 @@ import {
   DEFAULT_SIDEBAR_COLOR,
   isValidHexColor,
   DEFAULT_INTAKE_ABOUT_MESSAGE,
+  normalizeBrandColors,
   normalizeBrandFontUrl,
   normalizeFontLibrary,
   normalizeGoogleCalendarEmbedUrl,
   normalizeHexColor,
+  normalizeOptionalHexColor,
   normalizePlatformBranding,
   normalizePublicHttpsUrl,
   type PlatformBranding,
@@ -55,7 +57,7 @@ function validateThemeColor(value: unknown, fallback: string): string | null {
 }
 
 const BRANDING_SELECT =
-  "app_name, logo_url, logo_light_url, font_url, font_heading_url, font_subheading_url, font_library, primary_color, sidebar_color, google_calendar_embed_url, intake_about_message, intake_donate_url, intake_donate_text, intake_help_funnel_rules, volunteer_signup_steps, adoption_entrance_about_message, adoption_entrance_button_text, adoption_entrance_button_url, adoption_entrance_links" as const;
+  "app_name, logo_url, logo_light_url, font_url, font_heading_url, font_subheading_url, font_library, primary_color, sidebar_color, accent_color, secondary_color, brand_colors, google_calendar_embed_url, intake_about_message, intake_donate_url, intake_donate_text, intake_help_funnel_rules, volunteer_signup_steps, adoption_entrance_about_message, adoption_entrance_button_text, adoption_entrance_button_url, adoption_entrance_links" as const;
 
 export async function GET() {
   try {
@@ -272,6 +274,50 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const accentRaw = (body as { accent_color?: unknown }).accent_color;
+  const accentColor =
+    accentRaw === undefined
+      ? undefined
+      : normalizeOptionalHexColor(
+          typeof accentRaw === "string" || accentRaw === null ? accentRaw : undefined
+        );
+  if (
+    accentRaw !== undefined &&
+    accentRaw !== null &&
+    typeof accentRaw === "string" &&
+    accentRaw.trim() &&
+    accentColor === null
+  ) {
+    return NextResponse.json(
+      { error: "Accent color must be a hex value like #21966B." },
+      { status: 400 }
+    );
+  }
+
+  const secondaryRaw = (body as { secondary_color?: unknown }).secondary_color;
+  const secondaryColor =
+    secondaryRaw === undefined
+      ? undefined
+      : normalizeOptionalHexColor(
+          typeof secondaryRaw === "string" || secondaryRaw === null ? secondaryRaw : undefined
+        );
+  if (
+    secondaryRaw !== undefined &&
+    secondaryRaw !== null &&
+    typeof secondaryRaw === "string" &&
+    secondaryRaw.trim() &&
+    secondaryColor === null
+  ) {
+    return NextResponse.json(
+      { error: "Secondary color must be a hex value like #21966B." },
+      { status: 400 }
+    );
+  }
+
+  const brandColorsRaw = (body as { brand_colors?: unknown }).brand_colors;
+  const brandColors =
+    brandColorsRaw === undefined ? undefined : normalizeBrandColors(brandColorsRaw);
+
   const calendarRaw = (body as { google_calendar_embed_url?: unknown }).google_calendar_embed_url;
   if (typeof calendarRaw === "string" && calendarRaw.length > MAX_CALENDAR_EMBED_LENGTH) {
     return NextResponse.json(
@@ -309,6 +355,9 @@ export async function POST(request: NextRequest) {
     ...(fontLibrary !== undefined ? { font_library: fontLibrary } : {}),
     primary_color: primaryColor,
     sidebar_color: sidebarColor,
+    ...(accentRaw !== undefined ? { accent_color: accentColor } : {}),
+    ...(secondaryRaw !== undefined ? { secondary_color: secondaryColor } : {}),
+    ...(brandColors !== undefined ? { brand_colors: brandColors } : {}),
     google_calendar_embed_url: calendarEmbed,
     updated_by: profile!.id,
   };

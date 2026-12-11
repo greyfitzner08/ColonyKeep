@@ -7,6 +7,7 @@ import {
   brandingThemeStyle,
   defaultPlatformBranding,
   type BrandingFonts,
+  type BrandingThemeColors,
   type PlatformBranding,
 } from "@/lib/branding";
 
@@ -55,7 +56,7 @@ export function useAppName(): string {
 }
 
 export function brandingStyleProps(
-  branding: Pick<PlatformBranding, "primary_color" | "sidebar_color"> & BrandingFonts
+  branding: BrandingThemeColors & BrandingFonts
 ): CSSProperties {
   return brandingThemeStyle(branding) as CSSProperties;
 }

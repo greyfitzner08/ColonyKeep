@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, ImagePlus, RotateCcw, Trash2, Type } from "lucide-react";
+import { ChevronDown, ImagePlus, Plus, RotateCcw, Trash2, Type } from "lucide-react";
 import { BrandMark } from "@/components/branding/brand-mark";
 import { brandingStyleProps } from "@/components/branding/branding-provider";
 import { Button } from "@/components/ui/button";
@@ -23,13 +23,17 @@ import {
   brandFontExtension,
   brandingFontFaceCss,
   brandingStoragePathFromUrl,
+  createBrandColorSwatch,
   createBrandFontAsset,
   isAllowedBrandFontFile,
   isValidHexColor,
+  normalizeBrandColors,
   normalizeFontLibrary,
   normalizeHexColor,
+  normalizeOptionalHexColor,
   removeFontLibraryAsset,
   upsertFontLibraryAsset,
+  type BrandColorSwatch,
   type BrandFontAsset,
   type BrandFontRole,
   type PlatformBranding,
@@ -50,6 +54,9 @@ type BrandingPayload = {
   font_library: BrandFontAsset[];
   primary_color: string;
   sidebar_color: string;
+  accent_color: string | null;
+  secondary_color: string | null;
+  brand_colors: BrandColorSwatch[];
   google_calendar_embed_url: string | null;
 };
 
@@ -126,18 +133,29 @@ function ColorField({
   description,
   value,
   onChange,
+  onClear,
+  clearLabel = "Use auto",
 }: {
   id: string;
   label: string;
   description: string;
   value: string;
   onChange: (next: string) => void;
+  onClear?: () => void;
+  clearLabel?: string;
 }) {
   const hexValue = isValidHexColor(value) ? normalizeHexColor(value, value) : value;
 
   return (
     <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
+      <div className="flex items-center justify-between gap-2">
+        <Label htmlFor={id}>{label}</Label>
+        {onClear ? (
+          <Button type="button" variant="ghost" size="sm" className="h-7 px-2" onClick={onClear}>
+            {clearLabel}
+          </Button>
+        ) : null}
+      </div>
       <div className="flex items-center gap-3">
         <input
           id={`${id}-swatch`}
@@ -177,6 +195,9 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
   const [fontLibrary, setFontLibrary] = useState<BrandFontAsset[]>(branding.font_library);
   const [primaryColor, setPrimaryColor] = useState(branding.primary_color);
   const [sidebarColor, setSidebarColor] = useState(branding.sidebar_color);
+  const [accentColor, setAccentColor] = useState(branding.accent_color ?? "");
+  const [secondaryColor, setSecondaryColor] = useState(branding.secondary_color ?? "");
+  const [brandColors, setBrandColors] = useState<BrandColorSwatch[]>(branding.brand_colors);
   const [calendarEmbedUrl, setCalendarEmbedUrl] = useState(
     branding.google_calendar_embed_url ?? ""
   );
@@ -217,9 +238,15 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
     font_heading_url: fontHeadingUrl,
     font_subheading_url: fontSubheadingUrl,
   };
+  const draftAccent = normalizeOptionalHexColor(accentColor);
+  const draftSecondary = normalizeOptionalHexColor(secondaryColor);
+  const draftBrandColors = normalizeBrandColors(brandColors);
   const previewStyle = brandingStyleProps({
     primary_color: draftPrimary,
     sidebar_color: draftSidebar,
+    accent_color: draftAccent,
+    secondary_color: draftSecondary,
+    brand_colors: draftBrandColors,
     ...fontDraft,
   });
   const previewFontFace = brandingFontFaceCss(fontDraft);
@@ -264,6 +291,9 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
       setFontLibrary(saved.font_library);
       setPrimaryColor(saved.primary_color);
       setSidebarColor(saved.sidebar_color);
+      setAccentColor(saved.accent_color ?? "");
+      setSecondaryColor(saved.secondary_color ?? "");
+      setBrandColors(saved.brand_colors);
       setCalendarEmbedUrl(saved.google_calendar_embed_url ?? "");
     }
     setSavedMessage("Branding saved. Theme colors and fonts apply across the app after refresh.");
@@ -274,6 +304,8 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
   function currentPayload(overrides: Partial<BrandingPayload> = {}): BrandingPayload | null {
     if (!appName.trim()) return null;
     if (!isValidHexColor(primaryColor) || !isValidHexColor(sidebarColor)) return null;
+    if (accentColor.trim() && !isValidHexColor(accentColor)) return null;
+    if (secondaryColor.trim() && !isValidHexColor(secondaryColor)) return null;
     return {
       app_name: appName.trim(),
       logo_url: logoUrl,
@@ -288,6 +320,9 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
       ]),
       primary_color: normalizeHexColor(primaryColor, DEFAULT_PRIMARY_COLOR),
       sidebar_color: normalizeHexColor(sidebarColor, DEFAULT_SIDEBAR_COLOR),
+      accent_color: normalizeOptionalHexColor(accentColor),
+      secondary_color: normalizeOptionalHexColor(secondaryColor),
+      brand_colors: normalizeBrandColors(brandColors),
       google_calendar_embed_url: calendarEmbedUrl.trim() || null,
       ...overrides,
     };
@@ -295,7 +330,15 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
 
   async function handleSave() {
     if (!isValidHexColor(primaryColor) || !isValidHexColor(sidebarColor)) {
-      setError("Theme colors must be hex values like #21966B.");
+      setError("Primary and sidebar colors must be hex values like #21966B.");
+      return;
+    }
+    if (accentColor.trim() && !isValidHexColor(accentColor)) {
+      setError("Accent color must be a hex value like #21966B.");
+      return;
+    }
+    if (secondaryColor.trim() && !isValidHexColor(secondaryColor)) {
+      setError("Secondary color must be a hex value like #21966B.");
       return;
     }
     const payload = currentPayload();
@@ -480,6 +523,31 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
   function resetThemeColors() {
     setPrimaryColor(DEFAULT_PRIMARY_COLOR);
     setSidebarColor(DEFAULT_SIDEBAR_COLOR);
+    setAccentColor("");
+    setSecondaryColor("");
+  }
+
+  function addBrandColor() {
+    if (brandColors.length >= 12) {
+      setError("You can save up to 12 extra brand colors.");
+      return;
+    }
+    const swatch = createBrandColorSwatch({
+      name: `Color ${brandColors.length + 1}`,
+      color: primaryColor && isValidHexColor(primaryColor) ? primaryColor : DEFAULT_PRIMARY_COLOR,
+    });
+    if (!swatch) return;
+    setBrandColors((current) => [...current, swatch]);
+  }
+
+  function updateBrandColor(id: string, patch: Partial<Pick<BrandColorSwatch, "name" | "color">>) {
+    setBrandColors((current) =>
+      current.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry))
+    );
+  }
+
+  function removeBrandColor(id: string) {
+    setBrandColors((current) => current.filter((entry) => entry.id !== id));
   }
 
   const busy = saving || uploadingSlot != null;
@@ -709,7 +777,7 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
 
       <CollapsibleCard
         title="Theme colors"
-        description="Primary drives buttons and links. Sidebar sets the navigation background."
+        description="Set core theme colors, then add extra named brand colors for your palette."
       >
             <div className="flex justify-end">
               <Button
@@ -738,6 +806,117 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
                 value={sidebarColor}
                 onChange={setSidebarColor}
               />
+              <ColorField
+                id="branding-accent"
+                label="Accent"
+                description="Highlighted surfaces. Leave blank to auto-match primary."
+                value={accentColor || draftPrimary}
+                onChange={setAccentColor}
+                onClear={() => setAccentColor("")}
+              />
+              <ColorField
+                id="branding-secondary"
+                label="Secondary"
+                description="Secondary buttons and soft fills. Leave blank to auto-match primary."
+                value={secondaryColor || "#F3F7F5"}
+                onChange={setSecondaryColor}
+                onClear={() => setSecondaryColor("")}
+              />
+            </div>
+
+            <div className="space-y-3 rounded-lg border p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="text-sm font-medium">Extra brand colors</p>
+                  <p className="text-xs text-muted-foreground">
+                    Add named colors for your brand palette. They are available as CSS variables
+                    like --brand-coral.
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={busy || brandColors.length >= 12}
+                  onClick={addBrandColor}
+                >
+                  <Plus className="h-4 w-4" />
+                  Add color
+                </Button>
+              </div>
+              {brandColors.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No extra brand colors yet.</p>
+              ) : (
+                <ul className="space-y-3">
+                  {brandColors.map((swatch) => (
+                    <li
+                      key={swatch.id}
+                      className="grid gap-3 rounded-md border bg-muted/30 p-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]"
+                    >
+                      <Input
+                        value={swatch.name}
+                        onChange={(event) =>
+                          updateBrandColor(swatch.id, { name: event.target.value })
+                        }
+                        placeholder="Color name"
+                        maxLength={40}
+                      />
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="color"
+                          value={
+                            isValidHexColor(swatch.color)
+                              ? normalizeHexColor(swatch.color, swatch.color)
+                              : "#000000"
+                          }
+                          onChange={(event) =>
+                            updateBrandColor(swatch.id, {
+                              color: event.target.value.toUpperCase(),
+                            })
+                          }
+                          className="h-10 w-12 cursor-pointer rounded border bg-transparent p-1"
+                          aria-label={`${swatch.name || "Brand"} color picker`}
+                        />
+                        <Input
+                          value={swatch.color}
+                          onChange={(event) =>
+                            updateBrandColor(swatch.id, { color: event.target.value })
+                          }
+                          className="w-28 font-mono uppercase"
+                          maxLength={7}
+                        />
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={busy}
+                        onClick={() => removeBrandColor(swatch.id)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                        Remove
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {draftBrandColors.length > 0 ? (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {draftBrandColors.map((swatch) => (
+                    <span
+                      key={`preview-${swatch.id}`}
+                      className="inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs"
+                    >
+                      <span
+                        className="h-3.5 w-3.5 rounded-full border"
+                        style={{ backgroundColor: swatch.color }}
+                        aria-hidden
+                      />
+                      {swatch.name}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
             </div>
       </CollapsibleCard>
 
@@ -775,7 +954,9 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
               busy ||
               !appName.trim() ||
               !isValidHexColor(primaryColor) ||
-              !isValidHexColor(sidebarColor)
+              !isValidHexColor(sidebarColor) ||
+              Boolean(accentColor.trim() && !isValidHexColor(accentColor)) ||
+              Boolean(secondaryColor.trim() && !isValidHexColor(secondaryColor))
             }
             onClick={() => void handleSave()}
           >
@@ -812,7 +993,27 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
               <Button size="sm" type="button" variant="secondary">
                 Secondary
               </Button>
+              <Button size="sm" type="button" variant="outline" className="bg-accent text-accent-foreground">
+                Accent
+              </Button>
             </div>
+            {draftBrandColors.length > 0 ? (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {draftBrandColors.map((swatch) => (
+                  <span
+                    key={`dark-swatch-${swatch.id}`}
+                    className="inline-flex items-center gap-2 rounded-full border border-sidebar-border px-2.5 py-1 text-xs text-sidebar-foreground"
+                  >
+                    <span
+                      className="h-3.5 w-3.5 rounded-full border border-sidebar-border"
+                      style={{ backgroundColor: swatch.color }}
+                      aria-hidden
+                    />
+                    {swatch.name}
+                  </span>
+                ))}
+              </div>
+            ) : null}
           </div>
           <div className="rounded-lg border bg-background p-4" style={previewStyle}>
             <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">

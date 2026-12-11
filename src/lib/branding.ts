@@ -30,6 +30,12 @@ export interface PlatformBranding {
   font_library: BrandFontAsset[];
   primary_color: string;
   sidebar_color: string;
+  /** Optional accent theme color. Null derives accent from primary. */
+  accent_color: string | null;
+  /** Optional secondary theme color. Null derives secondary from primary. */
+  secondary_color: string | null;
+  /** Extra named brand colors exposed as --brand-* CSS variables. */
+  brand_colors: BrandColorSwatch[];
   /** Public Google Calendar iframe embed URL shown on Events. */
   google_calendar_embed_url: string | null;
   /** Intro shown before the public colony request form. */
@@ -61,8 +67,17 @@ export interface BrandFontAsset {
   created_at: string;
 }
 
+/** Extra named brand color kept in the palette. */
+export interface BrandColorSwatch {
+  id: string;
+  name: string;
+  color: string;
+}
+
 const MAX_FONT_LIBRARY = 40;
 const MAX_FONT_NAME = 80;
+const MAX_BRAND_COLORS = 12;
+const MAX_BRAND_COLOR_NAME = 40;
 
 export const DEFAULT_ENTRANCE_ABOUT_MESSAGE = `<p>Friends of Feral Felines is a 100% volunteer-run nonprofit serving Mecklenburg County. We do not have paid employees.</p><p>This rescue application is for a cat joining the adoption program. An adoption specialist reviews the information and approves or declines entry. Approved cats are added to Adoptable Cats. It is separate from the adoption application, which is for a person who wants to adopt a cat.</p><p>By submitting this rescue application, you agree to receive occasional communications from Friends of Feral Felines via email.</p>`;
 
@@ -88,6 +103,9 @@ export function defaultPlatformBranding(): PlatformBranding {
     font_library: [],
     primary_color: DEFAULT_PRIMARY_COLOR,
     sidebar_color: DEFAULT_SIDEBAR_COLOR,
+    accent_color: null,
+    secondary_color: null,
+    brand_colors: [],
     google_calendar_embed_url: null,
     intake_about_message: DEFAULT_INTAKE_ABOUT_MESSAGE,
     intake_donate_url: DEFAULT_INTAKE_DONATE_URL,
@@ -132,6 +150,69 @@ export function normalizeHexColor(
 ): string {
   if (!isValidHexColor(value)) return fallback;
   return `#${value.trim().slice(1).toUpperCase()}`;
+}
+
+/** Null/empty clears optional colors. Invalid values are treated as unset. */
+export function normalizeOptionalHexColor(
+  value: string | null | undefined
+): string | null {
+  if (value === null || value === undefined) return null;
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const withHash = trimmed.startsWith("#") ? trimmed : `#${trimmed}`;
+  if (!isValidHexColor(withHash)) return null;
+  return normalizeHexColor(withHash, withHash);
+}
+
+export function brandColorSlug(name: string): string {
+  const slug = name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 32);
+  return slug || "color";
+}
+
+export function createBrandColorSwatch(input: {
+  id?: string;
+  name?: string | null;
+  color: string;
+}): BrandColorSwatch | null {
+  const color = normalizeOptionalHexColor(input.color);
+  if (!color) return null;
+  const name = (input.name?.trim() || color).slice(0, MAX_BRAND_COLOR_NAME);
+  return {
+    id: input.id?.trim() || `color_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`,
+    name,
+    color,
+  };
+}
+
+export function normalizeBrandColors(value: unknown): BrandColorSwatch[] {
+  if (!Array.isArray(value)) return [];
+  const colors: BrandColorSwatch[] = [];
+  const seenSlugs = new Set<string>();
+  for (const entry of value) {
+    if (!entry || typeof entry !== "object") continue;
+    const swatch = createBrandColorSwatch({
+      id: "id" in entry && typeof entry.id === "string" ? entry.id : undefined,
+      name: "name" in entry && typeof entry.name === "string" ? entry.name : undefined,
+      color: "color" in entry && typeof entry.color === "string" ? entry.color : "",
+    });
+    if (!swatch) continue;
+    let slug = brandColorSlug(swatch.name);
+    let suffix = 2;
+    while (seenSlugs.has(slug)) {
+      slug = `${brandColorSlug(swatch.name)}-${suffix}`;
+      suffix += 1;
+    }
+    seenSlugs.add(slug);
+    colors.push(swatch);
+    if (colors.length >= MAX_BRAND_COLORS) break;
+  }
+  return colors;
 }
 
 /**
@@ -194,6 +275,9 @@ export function normalizePlatformBranding(
         font_library?: unknown;
         primary_color?: string | null;
         sidebar_color?: string | null;
+        accent_color?: string | null;
+        secondary_color?: string | null;
+        brand_colors?: unknown;
         google_calendar_embed_url?: string | null;
         intake_about_message?: string | null;
         intake_donate_url?: string | null;
@@ -238,6 +322,9 @@ export function normalizePlatformBranding(
     ]),
     primary_color: normalizeHexColor(row?.primary_color, DEFAULT_PRIMARY_COLOR),
     sidebar_color: normalizeHexColor(row?.sidebar_color, DEFAULT_SIDEBAR_COLOR),
+    accent_color: normalizeOptionalHexColor(row?.accent_color),
+    secondary_color: normalizeOptionalHexColor(row?.secondary_color),
+    brand_colors: normalizeBrandColors(row?.brand_colors),
     google_calendar_embed_url: calendarEmbed === undefined ? null : calendarEmbed,
     intake_about_message: about || DEFAULT_INTAKE_ABOUT_MESSAGE,
     intake_donate_url:
@@ -550,14 +637,49 @@ export function brandingFontCssVars(branding: BrandingFonts = {}): Record<string
   };
 }
 
+export type BrandingThemeColors = Pick<PlatformBranding, "primary_color" | "sidebar_color"> &
+  Partial<Pick<PlatformBranding, "accent_color" | "secondary_color" | "brand_colors">>;
+
+function foregroundForFill(fill: HslColor): string {
+  return fill.l > 55 ? "0 0% 10%" : "0 0% 100%";
+}
+
+function brandingPaletteCssVars(brandColors: BrandColorSwatch[] | undefined): Record<string, string> {
+  const vars: Record<string, string> = {};
+  const seen = new Set<string>();
+  (brandColors ?? []).forEach((swatch, index) => {
+    const hsl = hexToHsl(swatch.color);
+    if (!hsl) return;
+    let slug = brandColorSlug(swatch.name);
+    let suffix = 2;
+    while (seen.has(slug)) {
+      slug = `${brandColorSlug(swatch.name)}-${suffix}`;
+      suffix += 1;
+    }
+    seen.add(slug);
+    const channels = hslChannels(hsl.h, hsl.s, hsl.l);
+    vars[`--brand-${slug}`] = channels;
+    vars[`--brand-${index + 1}`] = channels;
+  });
+  return vars;
+}
+
 /** CSS custom properties (HSL channel form) derived from branding colors. */
 export function brandingThemeCssVars(
-  branding: Pick<PlatformBranding, "primary_color" | "sidebar_color"> & BrandingFonts
+  branding: BrandingThemeColors & BrandingFonts
 ): Record<string, string> {
   const primary = hexToHsl(branding.primary_color) ?? hexToHsl(DEFAULT_PRIMARY_COLOR)!;
   const sidebar = hexToHsl(branding.sidebar_color) ?? hexToHsl(DEFAULT_SIDEBAR_COLOR)!;
+  const accent =
+    (branding.accent_color ? hexToHsl(branding.accent_color) : null) ??
+    ({ h: primary.h, s: Math.min(primary.s, 40), l: 92 } satisfies HslColor);
+  const secondary =
+    (branding.secondary_color ? hexToHsl(branding.secondary_color) : null) ??
+    ({ h: primary.h, s: Math.min(primary.s, 30), l: 94 } satisfies HslColor);
   const hue = primary.h;
-  const primaryForeground = primary.l > 55 ? "0 0% 10%" : "0 0% 100%";
+  const primaryForeground = foregroundForFill(primary);
+  const accentForeground = foregroundForFill(accent);
+  const secondaryForeground = foregroundForFill(secondary);
   const sidebarForeground =
     sidebar.l > 55 ? hslChannels(sidebar.h, 25, 15) : hslChannels(sidebar.h, 20, 90);
   const sidebarAccentL = sidebar.l > 55 ? clamp(sidebar.l - 8, 0, 100) : clamp(sidebar.l + 6, 0, 100);
@@ -567,12 +689,12 @@ export function brandingThemeCssVars(
     "--primary": hslChannels(primary.h, primary.s, primary.l),
     "--primary-foreground": primaryForeground,
     "--ring": hslChannels(primary.h, primary.s, primary.l),
-    "--secondary": hslChannels(hue, Math.min(primary.s, 30), 94),
-    "--secondary-foreground": hslChannels(hue, Math.min(primary.s, 40), 15),
+    "--secondary": hslChannels(secondary.h, secondary.s, secondary.l),
+    "--secondary-foreground": secondaryForeground,
     "--muted": hslChannels(hue, Math.min(primary.s, 20), 96),
     "--muted-foreground": hslChannels(hue, Math.min(primary.s, 15), 45),
-    "--accent": hslChannels(hue, Math.min(primary.s, 40), 92),
-    "--accent-foreground": hslChannels(hue, Math.min(primary.s, 40), 15),
+    "--accent": hslChannels(accent.h, accent.s, accent.l),
+    "--accent-foreground": accentForeground,
     "--border": hslChannels(hue, Math.min(primary.s, 20), 88),
     "--input": hslChannels(hue, Math.min(primary.s, 20), 88),
     "--foreground": hslChannels(hue, Math.min(primary.s, 40), 10),
@@ -580,12 +702,13 @@ export function brandingThemeCssVars(
     "--sidebar-foreground": sidebarForeground,
     "--sidebar-accent": hslChannels(sidebar.h, sidebar.s, sidebarAccentL),
     "--sidebar-border": hslChannels(sidebar.h, Math.min(sidebar.s, 35), sidebarBorderL),
+    ...brandingPaletteCssVars(branding.brand_colors),
     ...brandingFontCssVars(branding),
   };
 }
 
 export function brandingThemeStyle(
-  branding: Pick<PlatformBranding, "primary_color" | "sidebar_color"> & BrandingFonts
+  branding: BrandingThemeColors & BrandingFonts
 ): Record<string, string> {
   return brandingThemeCssVars(branding);
 }
