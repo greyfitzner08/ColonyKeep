@@ -5,6 +5,7 @@ import {
   DEFAULT_SIDEBAR_COLOR,
   isValidHexColor,
   DEFAULT_INTAKE_ABOUT_MESSAGE,
+  normalizeBrandFontUrl,
   normalizeGoogleCalendarEmbedUrl,
   normalizeHexColor,
   normalizePlatformBranding,
@@ -53,7 +54,7 @@ function validateThemeColor(value: unknown, fallback: string): string | null {
 }
 
 const BRANDING_SELECT =
-  "app_name, logo_url, logo_light_url, primary_color, sidebar_color, google_calendar_embed_url, intake_about_message, intake_donate_url, intake_donate_text, intake_help_funnel_rules, volunteer_signup_steps, adoption_entrance_about_message, adoption_entrance_button_text, adoption_entrance_button_url, adoption_entrance_links" as const;
+  "app_name, logo_url, logo_light_url, font_url, primary_color, sidebar_color, google_calendar_embed_url, intake_about_message, intake_donate_url, intake_donate_text, intake_help_funnel_rules, volunteer_signup_steps, adoption_entrance_about_message, adoption_entrance_button_text, adoption_entrance_button_url, adoption_entrance_links" as const;
 
 export async function GET() {
   try {
@@ -202,6 +203,20 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const fontRaw = (body as { font_url?: unknown }).font_url;
+  const fontResult =
+    fontRaw === undefined
+      ? undefined
+      : normalizeBrandFontUrl(
+          typeof fontRaw === "string" || fontRaw === null ? fontRaw : undefined
+        );
+  if (fontRaw !== undefined && fontResult === undefined) {
+    return NextResponse.json(
+      { error: "Font URL must be a valid http(s) link to a WOFF2, WOFF, TTF, or OTF file." },
+      { status: 400 }
+    );
+  }
+
   const primaryColor = validateThemeColor(
     (body as { primary_color?: unknown }).primary_color,
     DEFAULT_PRIMARY_COLOR
@@ -253,6 +268,7 @@ export async function POST(request: NextRequest) {
     app_name: appName,
     logo_url: logoResult === undefined ? null : logoResult,
     logo_light_url: logoLightResult === undefined ? null : logoLightResult,
+    ...(fontRaw !== undefined ? { font_url: fontResult } : {}),
     primary_color: primaryColor,
     sidebar_color: sidebarColor,
     google_calendar_embed_url: calendarEmbed,

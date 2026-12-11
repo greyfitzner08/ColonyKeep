@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, ImagePlus, RotateCcw, Trash2 } from "lucide-react";
+import { ChevronDown, ImagePlus, RotateCcw, Trash2, Type } from "lucide-react";
 import { BrandMark } from "@/components/branding/brand-mark";
 import { brandingStyleProps } from "@/components/branding/branding-provider";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,9 @@ import { Label } from "@/components/ui/label";
 import {
   DEFAULT_PRIMARY_COLOR,
   DEFAULT_SIDEBAR_COLOR,
+  brandFontExtension,
+  brandingFontFaceCss,
+  isAllowedBrandFontFile,
   isValidHexColor,
   normalizeHexColor,
   type PlatformBranding,
@@ -26,12 +29,14 @@ type BrandingPayload = {
   app_name: string;
   logo_url: string | null;
   logo_light_url: string | null;
+  font_url: string | null;
   primary_color: string;
   sidebar_color: string;
   google_calendar_embed_url: string | null;
 };
 
 type LogoSlot = "dark" | "light";
+type UploadSlot = LogoSlot | "font";
 
 function CollapsibleCard({
   title,
@@ -109,16 +114,18 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
   const router = useRouter();
   const darkLogoInputRef = useRef<HTMLInputElement>(null);
   const lightLogoInputRef = useRef<HTMLInputElement>(null);
+  const fontInputRef = useRef<HTMLInputElement>(null);
   const [appName, setAppName] = useState(branding.app_name);
   const [logoUrl, setLogoUrl] = useState<string | null>(branding.logo_url);
   const [logoLightUrl, setLogoLightUrl] = useState<string | null>(branding.logo_light_url);
+  const [fontUrl, setFontUrl] = useState<string | null>(branding.font_url);
   const [primaryColor, setPrimaryColor] = useState(branding.primary_color);
   const [sidebarColor, setSidebarColor] = useState(branding.sidebar_color);
   const [calendarEmbedUrl, setCalendarEmbedUrl] = useState(
     branding.google_calendar_embed_url ?? ""
   );
   const [saving, setSaving] = useState(false);
-  const [uploadingSlot, setUploadingSlot] = useState<LogoSlot | null>(null);
+  const [uploadingSlot, setUploadingSlot] = useState<UploadSlot | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
 
@@ -131,7 +138,9 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
   const previewStyle = brandingStyleProps({
     primary_color: draftPrimary,
     sidebar_color: draftSidebar,
+    font_url: fontUrl,
   });
+  const previewFontFace = brandingFontFaceCss(fontUrl);
 
   async function saveBranding(next: BrandingPayload) {
     setSaving(true);
@@ -155,11 +164,12 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
       setAppName(saved.app_name);
       setLogoUrl(saved.logo_url);
       setLogoLightUrl(saved.logo_light_url);
+      setFontUrl(saved.font_url);
       setPrimaryColor(saved.primary_color);
       setSidebarColor(saved.sidebar_color);
       setCalendarEmbedUrl(saved.google_calendar_embed_url ?? "");
     }
-    setSavedMessage("Branding saved. Theme colors apply across the app after refresh.");
+    setSavedMessage("Branding saved. Theme colors and fonts apply across the app after refresh.");
     router.refresh();
     return true;
   }
@@ -171,6 +181,7 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
       app_name: appName.trim(),
       logo_url: logoUrl,
       logo_light_url: logoLightUrl,
+      font_url: fontUrl,
       primary_color: normalizeHexColor(primaryColor, DEFAULT_PRIMARY_COLOR),
       sidebar_color: normalizeHexColor(sidebarColor, DEFAULT_SIDEBAR_COLOR),
       google_calendar_embed_url: calendarEmbedUrl.trim() || null,
@@ -254,12 +265,79 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
     await saveBranding(payload);
   }
 
+  async function handleFontUpload(file: File) {
+    const validationError = isAllowedBrandFontFile(file);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
+    setUploadingSlot("font");
+    setError(null);
+    setSavedMessage(null);
+
+    try {
+      const supabase = createClient();
+      const extension = brandFontExtension(file.name) || "woff2";
+      const path = `font-${Date.now()}.${extension}`;
+      const contentType =
+        file.type ||
+        (extension === "woff2"
+          ? "font/woff2"
+          : extension === "woff"
+            ? "font/woff"
+            : extension === "otf"
+              ? "font/otf"
+              : "font/ttf");
+      const { error: uploadError } = await supabase.storage.from("branding").upload(path, file, {
+        upsert: true,
+        contentType,
+      });
+      if (uploadError) throw new Error(uploadError.message);
+
+      const { data } = supabase.storage.from("branding").getPublicUrl(path);
+      const nextFontUrl = data.publicUrl;
+      setFontUrl(nextFontUrl);
+
+      const payload = currentPayload({
+        app_name: appName.trim() || branding.app_name,
+        font_url: nextFontUrl,
+      });
+      if (!payload) {
+        setError("Font uploaded, but theme colors are invalid. Fix colors and save.");
+        return;
+      }
+      const ok = await saveBranding(payload);
+      if (!ok) {
+        setError("Font uploaded, but saving failed. Try Save again.");
+      }
+    } catch (uploadError) {
+      setError(uploadError instanceof Error ? uploadError.message : "Unable to upload font");
+    } finally {
+      setUploadingSlot(null);
+      if (fontInputRef.current) fontInputRef.current.value = "";
+    }
+  }
+
+  async function handleRemoveFont() {
+    setFontUrl(null);
+    const payload = currentPayload({ font_url: null });
+    if (!payload) {
+      setError("Fix theme colors before saving.");
+      return;
+    }
+    await saveBranding(payload);
+  }
+
   function resetThemeColors() {
     setPrimaryColor(DEFAULT_PRIMARY_COLOR);
     setSidebarColor(DEFAULT_SIDEBAR_COLOR);
   }
 
   const busy = saving || uploadingSlot != null;
+  const fontFileLabel = fontUrl
+    ? fontUrl.split("/").pop()?.split("?")[0] || "Custom font"
+    : null;
 
   return (
     <div className="max-w-3xl space-y-3">
@@ -375,6 +453,60 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
       </CollapsibleCard>
 
       <CollapsibleCard
+        title="Custom font"
+        description="Optional. Upload a brand font for the whole app. Leave empty to keep Inter."
+      >
+          <div className="space-y-2">
+            <Label>Brand font</Label>
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                ref={fontInputRef}
+                type="file"
+                accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf"
+                className="hidden"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (file) void handleFontUpload(file);
+                }}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy}
+                onClick={() => fontInputRef.current?.click()}
+              >
+                <Type className="h-4 w-4" />
+                {uploadingSlot === "font"
+                  ? "Uploading…"
+                  : fontUrl
+                    ? "Replace font"
+                    : "Upload font"}
+              </Button>
+              {fontUrl && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={busy}
+                  onClick={() => void handleRemoveFont()}
+                >
+                  <Trash2 className="h-4 w-4" />
+                  Remove
+                </Button>
+              )}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              WOFF2 preferred. Also accepts WOFF, TTF, or OTF up to 5 MB.
+              {fontFileLabel ? ` Current file: ${fontFileLabel}.` : ""}
+            </p>
+            {fontUrl ? (
+              <p className="rounded-md border bg-muted/40 px-3 py-2 text-sm" style={previewStyle}>
+                The quick brown fox jumps over the lazy dog.
+              </p>
+            ) : null}
+          </div>
+      </CollapsibleCard>
+
+      <CollapsibleCard
         title="Theme colors"
         description="Primary drives buttons and links. Sidebar sets the navigation background."
       >
@@ -453,6 +585,9 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
         title="Preview"
         description="Preview updates as you edit. Save to apply site-wide."
       >
+          {previewFontFace ? (
+            <style dangerouslySetInnerHTML={{ __html: previewFontFace }} />
+          ) : null}
           <div
             className="rounded-lg border bg-sidebar p-4 text-sidebar-foreground"
             style={previewStyle}

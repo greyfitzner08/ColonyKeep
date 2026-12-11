@@ -28,6 +28,7 @@
     --sidebar-foreground: 162 20% 90%;
     --sidebar-accent: 162 35% 18%;
     --sidebar-border: 162 30% 20%;
+    --font-sans: var(--font-inter), Inter, system-ui, sans-serif;
   }
 }
 

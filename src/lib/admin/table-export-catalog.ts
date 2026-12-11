@@ -408,6 +408,7 @@ export const EXPORTABLE_TABLES: ExportableTable[] = [
       { id: "primary_color", label: "primary color" },
       { id: "sidebar_color", label: "sidebar color" },
       { id: "logo_light_url", label: "logo light url" },
+      { id: "font_url", label: "font url" },
       { id: "google_calendar_embed_url", label: "google calendar embed url" },
       { id: "intake_about_message", label: "inquiry form intro" },
       { id: "intake_donate_url", label: "inquiry donate url" },

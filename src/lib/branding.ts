@@ -20,6 +20,8 @@ export interface PlatformBranding {
   logo_url: string | null;
   /** Logo for light surfaces (login, public pages). Falls back to logo_url. */
   logo_light_url: string | null;
+  /** Uploaded brand font (woff2/woff/ttf/otf). Null keeps the default Inter stack. */
+  font_url: string | null;
   primary_color: string;
   sidebar_color: string;
   /** Public Google Calendar iframe embed URL shown on Events. */
@@ -63,6 +65,7 @@ export function defaultPlatformBranding(): PlatformBranding {
     app_name: DEFAULT_APP_NAME,
     logo_url: null,
     logo_light_url: null,
+    font_url: null,
     primary_color: DEFAULT_PRIMARY_COLOR,
     sidebar_color: DEFAULT_SIDEBAR_COLOR,
     google_calendar_embed_url: null,
@@ -165,6 +168,7 @@ export function normalizePlatformBranding(
         app_name?: string | null;
         logo_url?: string | null;
         logo_light_url?: string | null;
+        font_url?: string | null;
         primary_color?: string | null;
         sidebar_color?: string | null;
         google_calendar_embed_url?: string | null;
@@ -184,6 +188,7 @@ export function normalizePlatformBranding(
   const name = row?.app_name?.trim();
   const logo = row?.logo_url?.trim();
   const logoLight = row?.logo_light_url?.trim();
+  const font = normalizeBrandFontUrl(row?.font_url);
   const calendarEmbed = normalizeGoogleCalendarEmbedUrl(row?.google_calendar_embed_url);
   const donateUrl = normalizePublicHttpsUrl(row?.intake_donate_url);
   const about = row?.intake_about_message?.trim();
@@ -195,6 +200,7 @@ export function normalizePlatformBranding(
     app_name: name || DEFAULT_APP_NAME,
     logo_url: logo || null,
     logo_light_url: logoLight || null,
+    font_url: font === undefined ? null : font,
     primary_color: normalizeHexColor(row?.primary_color, DEFAULT_PRIMARY_COLOR),
     sidebar_color: normalizeHexColor(row?.sidebar_color, DEFAULT_SIDEBAR_COLOR),
     google_calendar_embed_url: calendarEmbed === undefined ? null : calendarEmbed,
@@ -274,8 +280,88 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
+/** CSS font-family name used when a custom brand font is uploaded. */
+export const BRAND_FONT_FAMILY = "PlatformBrand";
+
+const BRAND_FONT_EXTENSIONS = new Set(["woff2", "woff", "ttf", "otf"]);
+
+export function brandFontExtension(fileNameOrUrl: string | null | undefined): string | null {
+  if (!fileNameOrUrl) return null;
+  const clean = fileNameOrUrl.split("?")[0]?.split("#")[0] ?? "";
+  const extension = clean.split(".").pop()?.toLowerCase() ?? "";
+  return BRAND_FONT_EXTENSIONS.has(extension) ? extension : null;
+}
+
+export function brandFontFormat(fileNameOrUrl: string | null | undefined): string | null {
+  const extension = brandFontExtension(fileNameOrUrl);
+  if (extension === "ttf") return "truetype";
+  if (extension === "otf") return "opentype";
+  return extension;
+}
+
+export function isAllowedBrandFontFile(file: Pick<File, "name" | "type" | "size">): string | null {
+  if (file.size > 5 * 1024 * 1024) return "Font must be 5 MB or smaller.";
+  const extension = brandFontExtension(file.name);
+  if (!extension) return "Choose a font file (WOFF2, WOFF, TTF, or OTF).";
+  const type = file.type.trim().toLowerCase();
+  if (
+    type &&
+    !type.startsWith("font/") &&
+    type !== "application/font-woff" &&
+    type !== "application/font-woff2" &&
+    type !== "application/x-font-ttf" &&
+    type !== "application/x-font-otf" &&
+    type !== "application/octet-stream"
+  ) {
+    return "Choose a font file (WOFF2, WOFF, TTF, or OTF).";
+  }
+  return null;
+}
+
+/** Accept an https font URL, or null when empty. Undefined means the value is invalid. */
+export function normalizeBrandFontUrl(
+  value: string | null | undefined
+): string | null | undefined {
+  if (value === null || value === undefined) return null;
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return undefined;
+    if (!brandFontExtension(url.pathname)) return undefined;
+    return trimmed;
+  } catch {
+    return undefined;
+  }
+}
+
+export function brandingFontFaceCss(fontUrl: string | null | undefined): string | null {
+  const normalized = normalizeBrandFontUrl(fontUrl);
+  if (!normalized) return null;
+  const format = brandFontFormat(normalized);
+  const formatHint = format ? ` format('${format}')` : "";
+  return `@font-face{font-family:'${BRAND_FONT_FAMILY}';src:url(${JSON.stringify(normalized)})${formatHint};font-display:swap;font-weight:100 900;font-style:normal;}`;
+}
+
+export function brandingFontCssVars(
+  branding: Partial<Pick<PlatformBranding, "font_url">>
+): Record<string, string> {
+  if (normalizeBrandFontUrl(branding.font_url)) {
+    return {
+      "--font-sans": `'${BRAND_FONT_FAMILY}', var(--font-inter), Inter, system-ui, sans-serif`,
+    };
+  }
+  return {
+    "--font-sans": "var(--font-inter), Inter, system-ui, sans-serif",
+  };
+}
+
 /** CSS custom properties (HSL channel form) derived from branding colors. */
-export function brandingThemeCssVars(branding: Pick<PlatformBranding, "primary_color" | "sidebar_color">): Record<string, string> {
+export function brandingThemeCssVars(
+  branding: Pick<PlatformBranding, "primary_color" | "sidebar_color"> &
+    Partial<Pick<PlatformBranding, "font_url">>
+): Record<string, string> {
   const primary = hexToHsl(branding.primary_color) ?? hexToHsl(DEFAULT_PRIMARY_COLOR)!;
   const sidebar = hexToHsl(branding.sidebar_color) ?? hexToHsl(DEFAULT_SIDEBAR_COLOR)!;
   const hue = primary.h;
@@ -302,11 +388,13 @@ export function brandingThemeCssVars(branding: Pick<PlatformBranding, "primary_c
     "--sidebar-foreground": sidebarForeground,
     "--sidebar-accent": hslChannels(sidebar.h, sidebar.s, sidebarAccentL),
     "--sidebar-border": hslChannels(sidebar.h, Math.min(sidebar.s, 35), sidebarBorderL),
+    ...brandingFontCssVars(branding),
   };
 }
 
 export function brandingThemeStyle(
-  branding: Pick<PlatformBranding, "primary_color" | "sidebar_color">
+  branding: Pick<PlatformBranding, "primary_color" | "sidebar_color"> &
+    Partial<Pick<PlatformBranding, "font_url">>
 ): Record<string, string> {
   return brandingThemeCssVars(branding);
 }

@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, type CSSProperties, type ReactNode } from "react";
 import {
   DEFAULT_APP_NAME,
+  brandingFontFaceCss,
   brandingThemeStyle,
   defaultPlatformBranding,
   type PlatformBranding,
@@ -23,10 +24,21 @@ export function BrandingProvider({
     for (const [key, value] of Object.entries(vars)) {
       root.style.setProperty(key, value);
     }
+
+    const fontFace = brandingFontFaceCss(branding.font_url);
+    let styleEl: HTMLStyleElement | null = null;
+    if (fontFace) {
+      styleEl = document.createElement("style");
+      styleEl.setAttribute("data-brand-font", "true");
+      styleEl.textContent = fontFace;
+      document.head.appendChild(styleEl);
+    }
+
     return () => {
       for (const key of Object.keys(vars)) {
         root.style.removeProperty(key);
       }
+      styleEl?.remove();
     };
   }, [branding]);
 
@@ -42,7 +54,8 @@ export function useAppName(): string {
 }
 
 export function brandingStyleProps(
-  branding: Pick<PlatformBranding, "primary_color" | "sidebar_color">
+  branding: Pick<PlatformBranding, "primary_color" | "sidebar_color"> &
+    Partial<Pick<PlatformBranding, "font_url">>
 ): CSSProperties {
   return brandingThemeStyle(branding) as CSSProperties;
 }
