@@ -48,7 +48,7 @@ export default async function RootLayout({
 }>) {
   const branding = await getPlatformBranding();
   const themeStyle = brandingThemeStyle(branding) as CSSProperties;
-  const fontFace = brandingFontFaceCss(branding.font_url);
+  const fontFace = brandingFontFaceCss(branding);
 
   return (
     <html lang="en" className={inter.variable} style={themeStyle}>

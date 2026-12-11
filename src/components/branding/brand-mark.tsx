@@ -74,9 +74,15 @@ export function BrandMark({
       )}
       {showName && (
         <span className="min-w-0">
-          <span className={cn("block font-semibold leading-tight", nameClassName)}>{name}</span>
+          <span className={cn("block font-heading font-semibold leading-tight", nameClassName)}>
+            {name}
+          </span>
           {subtitle ? (
-            <span className={cn("block text-xs leading-tight", subtitleClassName)}>{subtitle}</span>
+            <span
+              className={cn("block font-subheading text-xs leading-tight", subtitleClassName)}
+            >
+              {subtitle}
+            </span>
           ) : null}
         </span>
       )}

@@ -29,6 +29,8 @@
     --sidebar-accent: 162 35% 18%;
     --sidebar-border: 162 30% 20%;
     --font-sans: var(--font-inter), Inter, system-ui, sans-serif;
+    --font-heading: var(--font-sans);
+    --font-subheading: var(--font-heading);
   }
 }
 
@@ -40,7 +42,14 @@
     @apply overflow-x-clip;
   }
   body {
-    @apply bg-background text-foreground text-base overflow-x-clip;
+    @apply bg-background text-foreground text-base overflow-x-clip font-sans;
+  }
+  h1 {
+    @apply font-heading;
+  }
+  h2,
+  h3 {
+    @apply font-subheading;
   }
 }
 

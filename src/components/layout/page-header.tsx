@@ -24,7 +24,7 @@ export function PageHeader({ title, description, meta, actions, className }: Pag
       <div className="min-w-0 space-y-2">
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           {typeof title === "string" ? (
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
+            <h1 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
           ) : (
             title
           )}

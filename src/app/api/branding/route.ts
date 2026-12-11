@@ -54,7 +54,7 @@ function validateThemeColor(value: unknown, fallback: string): string | null {
 }
 
 const BRANDING_SELECT =
-  "app_name, logo_url, logo_light_url, font_url, primary_color, sidebar_color, google_calendar_embed_url, intake_about_message, intake_donate_url, intake_donate_text, intake_help_funnel_rules, volunteer_signup_steps, adoption_entrance_about_message, adoption_entrance_button_text, adoption_entrance_button_url, adoption_entrance_links" as const;
+  "app_name, logo_url, logo_light_url, font_url, font_heading_url, font_subheading_url, primary_color, sidebar_color, google_calendar_embed_url, intake_about_message, intake_donate_url, intake_donate_text, intake_help_funnel_rules, volunteer_signup_steps, adoption_entrance_about_message, adoption_entrance_button_text, adoption_entrance_button_url, adoption_entrance_links" as const;
 
 export async function GET() {
   try {
@@ -203,18 +203,40 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const fontRaw = (body as { font_url?: unknown }).font_url;
-  const fontResult =
-    fontRaw === undefined
-      ? undefined
-      : normalizeBrandFontUrl(
-          typeof fontRaw === "string" || fontRaw === null ? fontRaw : undefined
-        );
-  if (fontRaw !== undefined && fontResult === undefined) {
-    return NextResponse.json(
-      { error: "Font URL must be a valid http(s) link to a WOFF2, WOFF, TTF, or OTF file." },
-      { status: 400 }
+  function parseFontField(
+    raw: unknown,
+    label: string
+  ): { ok: true; value: string | null | undefined } | { ok: false; error: string } {
+    if (raw === undefined) return { ok: true, value: undefined };
+    const parsed = normalizeBrandFontUrl(
+      typeof raw === "string" || raw === null ? raw : undefined
     );
+    if (parsed === undefined) {
+      return {
+        ok: false,
+        error: `${label} must be a valid http(s) link to a WOFF2, WOFF, TTF, or OTF file.`,
+      };
+    }
+    return { ok: true, value: parsed };
+  }
+
+  const fontBody = parseFontField((body as { font_url?: unknown }).font_url, "Body font URL");
+  if (!fontBody.ok) {
+    return NextResponse.json({ error: fontBody.error }, { status: 400 });
+  }
+  const fontHeading = parseFontField(
+    (body as { font_heading_url?: unknown }).font_heading_url,
+    "Heading font URL"
+  );
+  if (!fontHeading.ok) {
+    return NextResponse.json({ error: fontHeading.error }, { status: 400 });
+  }
+  const fontSubheading = parseFontField(
+    (body as { font_subheading_url?: unknown }).font_subheading_url,
+    "Subheading font URL"
+  );
+  if (!fontSubheading.ok) {
+    return NextResponse.json({ error: fontSubheading.error }, { status: 400 });
   }
 
   const primaryColor = validateThemeColor(
@@ -268,7 +290,11 @@ export async function POST(request: NextRequest) {
     app_name: appName,
     logo_url: logoResult === undefined ? null : logoResult,
     logo_light_url: logoLightResult === undefined ? null : logoLightResult,
-    ...(fontRaw !== undefined ? { font_url: fontResult } : {}),
+    ...(fontBody.value !== undefined ? { font_url: fontBody.value } : {}),
+    ...(fontHeading.value !== undefined ? { font_heading_url: fontHeading.value } : {}),
+    ...(fontSubheading.value !== undefined
+      ? { font_subheading_url: fontSubheading.value }
+      : {}),
     primary_color: primaryColor,
     sidebar_color: sidebarColor,
     google_calendar_embed_url: calendarEmbed,

@@ -6,6 +6,7 @@ import {
   brandingFontFaceCss,
   brandingThemeStyle,
   defaultPlatformBranding,
+  type BrandingFonts,
   type PlatformBranding,
 } from "@/lib/branding";
 
@@ -25,7 +26,7 @@ export function BrandingProvider({
       root.style.setProperty(key, value);
     }
 
-    const fontFace = brandingFontFaceCss(branding.font_url);
+    const fontFace = brandingFontFaceCss(branding);
     let styleEl: HTMLStyleElement | null = null;
     if (fontFace) {
       styleEl = document.createElement("style");
@@ -54,8 +55,7 @@ export function useAppName(): string {
 }
 
 export function brandingStyleProps(
-  branding: Pick<PlatformBranding, "primary_color" | "sidebar_color"> &
-    Partial<Pick<PlatformBranding, "font_url">>
+  branding: Pick<PlatformBranding, "primary_color" | "sidebar_color"> & BrandingFonts
 ): CSSProperties {
   return brandingThemeStyle(branding) as CSSProperties;
 }

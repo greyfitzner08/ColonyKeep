@@ -11,6 +11,23 @@ const config: Config = {
     extend: {
       fontFamily: {
         sans: ["var(--font-sans)", "var(--font-inter)", "Inter", "system-ui", "sans-serif"],
+        heading: [
+          "var(--font-heading)",
+          "var(--font-sans)",
+          "var(--font-inter)",
+          "Inter",
+          "system-ui",
+          "sans-serif",
+        ],
+        subheading: [
+          "var(--font-subheading)",
+          "var(--font-heading)",
+          "var(--font-sans)",
+          "var(--font-inter)",
+          "Inter",
+          "system-ui",
+          "sans-serif",
+        ],
       },
       fontSize: {
         xs: ["0.875rem", { lineHeight: "1.25rem" }],

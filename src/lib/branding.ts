@@ -20,8 +20,12 @@ export interface PlatformBranding {
   logo_url: string | null;
   /** Logo for light surfaces (login, public pages). Falls back to logo_url. */
   logo_light_url: string | null;
-  /** Uploaded brand font (woff2/woff/ttf/otf). Null keeps the default Inter stack. */
+  /** Body/text brand font (woff2/woff/ttf/otf). Null keeps Inter. */
   font_url: string | null;
+  /** Headline brand font for page titles / h1. Falls back to body, then Inter. */
+  font_heading_url: string | null;
+  /** Subheading brand font for section titles / h2–h3. Falls back to heading, then body. */
+  font_subheading_url: string | null;
   primary_color: string;
   sidebar_color: string;
   /** Public Google Calendar iframe embed URL shown on Events. */
@@ -66,6 +70,8 @@ export function defaultPlatformBranding(): PlatformBranding {
     logo_url: null,
     logo_light_url: null,
     font_url: null,
+    font_heading_url: null,
+    font_subheading_url: null,
     primary_color: DEFAULT_PRIMARY_COLOR,
     sidebar_color: DEFAULT_SIDEBAR_COLOR,
     google_calendar_embed_url: null,
@@ -169,6 +175,8 @@ export function normalizePlatformBranding(
         logo_url?: string | null;
         logo_light_url?: string | null;
         font_url?: string | null;
+        font_heading_url?: string | null;
+        font_subheading_url?: string | null;
         primary_color?: string | null;
         sidebar_color?: string | null;
         google_calendar_embed_url?: string | null;
@@ -189,6 +197,8 @@ export function normalizePlatformBranding(
   const logo = row?.logo_url?.trim();
   const logoLight = row?.logo_light_url?.trim();
   const font = normalizeBrandFontUrl(row?.font_url);
+  const fontHeading = normalizeBrandFontUrl(row?.font_heading_url);
+  const fontSubheading = normalizeBrandFontUrl(row?.font_subheading_url);
   const calendarEmbed = normalizeGoogleCalendarEmbedUrl(row?.google_calendar_embed_url);
   const donateUrl = normalizePublicHttpsUrl(row?.intake_donate_url);
   const about = row?.intake_about_message?.trim();
@@ -201,6 +211,8 @@ export function normalizePlatformBranding(
     logo_url: logo || null,
     logo_light_url: logoLight || null,
     font_url: font === undefined ? null : font,
+    font_heading_url: fontHeading === undefined ? null : fontHeading,
+    font_subheading_url: fontSubheading === undefined ? null : fontSubheading,
     primary_color: normalizeHexColor(row?.primary_color, DEFAULT_PRIMARY_COLOR),
     sidebar_color: normalizeHexColor(row?.sidebar_color, DEFAULT_SIDEBAR_COLOR),
     google_calendar_embed_url: calendarEmbed === undefined ? null : calendarEmbed,
@@ -280,8 +292,19 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
-/** CSS font-family name used when a custom brand font is uploaded. */
-export const BRAND_FONT_FAMILY = "PlatformBrand";
+export type BrandFontRole = "body" | "heading" | "subheading";
+
+/** CSS font-family names used when custom brand fonts are uploaded. */
+export const BRAND_FONT_FAMILIES: Record<BrandFontRole, string> = {
+  body: "PlatformBrandBody",
+  heading: "PlatformBrandHeading",
+  subheading: "PlatformBrandSubheading",
+};
+
+/** @deprecated Prefer BRAND_FONT_FAMILIES.body */
+export const BRAND_FONT_FAMILY = BRAND_FONT_FAMILIES.body;
+
+const DEFAULT_FONT_STACK = "var(--font-inter), Inter, system-ui, sans-serif";
 
 const BRAND_FONT_EXTENSIONS = new Set(["woff2", "woff", "ttf", "otf"]);
 
@@ -336,31 +359,78 @@ export function normalizeBrandFontUrl(
   }
 }
 
-export function brandingFontFaceCss(fontUrl: string | null | undefined): string | null {
-  const normalized = normalizeBrandFontUrl(fontUrl);
-  if (!normalized) return null;
-  const format = brandFontFormat(normalized);
+export type BrandingFonts = Partial<
+  Pick<PlatformBranding, "font_url" | "font_heading_url" | "font_subheading_url">
+>;
+
+function fontFaceRule(family: string, fontUrl: string): string {
+  const format = brandFontFormat(fontUrl);
   const formatHint = format ? ` format('${format}')` : "";
-  return `@font-face{font-family:'${BRAND_FONT_FAMILY}';src:url(${JSON.stringify(normalized)})${formatHint};font-display:swap;font-weight:100 900;font-style:normal;}`;
+  return `@font-face{font-family:'${family}';src:url(${JSON.stringify(fontUrl)})${formatHint};font-display:swap;font-weight:100 900;font-style:normal;}`;
 }
 
-export function brandingFontCssVars(
-  branding: Partial<Pick<PlatformBranding, "font_url">>
-): Record<string, string> {
-  if (normalizeBrandFontUrl(branding.font_url)) {
-    return {
-      "--font-sans": `'${BRAND_FONT_FAMILY}', var(--font-inter), Inter, system-ui, sans-serif`,
-    };
+function quotedFamily(family: string): string {
+  return `'${family}'`;
+}
+
+function fontStack(...parts: Array<string | null | undefined>): string {
+  return parts.filter(Boolean).join(", ");
+}
+
+export function brandingFontFaceCss(
+  brandingOrUrl: BrandingFonts | string | null | undefined
+): string | null {
+  // Legacy single-URL call sites still work.
+  if (typeof brandingOrUrl === "string" || brandingOrUrl == null) {
+    const normalized = normalizeBrandFontUrl(brandingOrUrl);
+    if (!normalized) return null;
+    return fontFaceRule(BRAND_FONT_FAMILIES.body, normalized);
   }
+
+  const rules: string[] = [];
+  const body = normalizeBrandFontUrl(brandingOrUrl.font_url);
+  const heading = normalizeBrandFontUrl(brandingOrUrl.font_heading_url);
+  const subheading = normalizeBrandFontUrl(brandingOrUrl.font_subheading_url);
+
+  if (body) rules.push(fontFaceRule(BRAND_FONT_FAMILIES.body, body));
+  if (heading) rules.push(fontFaceRule(BRAND_FONT_FAMILIES.heading, heading));
+  if (subheading) rules.push(fontFaceRule(BRAND_FONT_FAMILIES.subheading, subheading));
+
+  return rules.length > 0 ? rules.join("") : null;
+}
+
+export function brandingFontCssVars(branding: BrandingFonts = {}): Record<string, string> {
+  const body = normalizeBrandFontUrl(branding.font_url) ? BRAND_FONT_FAMILIES.body : null;
+  const heading = normalizeBrandFontUrl(branding.font_heading_url)
+    ? BRAND_FONT_FAMILIES.heading
+    : null;
+  const subheading = normalizeBrandFontUrl(branding.font_subheading_url)
+    ? BRAND_FONT_FAMILIES.subheading
+    : null;
+
+  const bodyStack = fontStack(body ? quotedFamily(body) : null, DEFAULT_FONT_STACK);
+  const headingStack = fontStack(
+    heading ? quotedFamily(heading) : null,
+    body ? quotedFamily(body) : null,
+    DEFAULT_FONT_STACK
+  );
+  const subheadingStack = fontStack(
+    subheading ? quotedFamily(subheading) : null,
+    heading ? quotedFamily(heading) : null,
+    body ? quotedFamily(body) : null,
+    DEFAULT_FONT_STACK
+  );
+
   return {
-    "--font-sans": "var(--font-inter), Inter, system-ui, sans-serif",
+    "--font-sans": bodyStack,
+    "--font-heading": headingStack,
+    "--font-subheading": subheadingStack,
   };
 }
 
 /** CSS custom properties (HSL channel form) derived from branding colors. */
 export function brandingThemeCssVars(
-  branding: Pick<PlatformBranding, "primary_color" | "sidebar_color"> &
-    Partial<Pick<PlatformBranding, "font_url">>
+  branding: Pick<PlatformBranding, "primary_color" | "sidebar_color"> & BrandingFonts
 ): Record<string, string> {
   const primary = hexToHsl(branding.primary_color) ?? hexToHsl(DEFAULT_PRIMARY_COLOR)!;
   const sidebar = hexToHsl(branding.sidebar_color) ?? hexToHsl(DEFAULT_SIDEBAR_COLOR)!;
@@ -393,8 +463,7 @@ export function brandingThemeCssVars(
 }
 
 export function brandingThemeStyle(
-  branding: Pick<PlatformBranding, "primary_color" | "sidebar_color"> &
-    Partial<Pick<PlatformBranding, "font_url">>
+  branding: Pick<PlatformBranding, "primary_color" | "sidebar_color"> & BrandingFonts
 ): Record<string, string> {
   return brandingThemeCssVars(branding);
 }
