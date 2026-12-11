@@ -62,12 +62,14 @@ import { findTrapTeamForZip } from "@/lib/cases/assign-team-by-zip";
 import {
   applicationMatchesFilter,
   applicationStatusFilterHelp,
-  attentionPriority,
+  APPLICATION_SORT_OPTIONS,
   countApplicationsNeedingAttention,
   getApplicationReviewContext,
   canApproveImportedVolunteerWithPendingTraining,
   requirementSourceForApplication,
+  sortVolunteerApplications,
   type ApplicationReviewContext,
+  type ApplicationSortKey,
   type ApplicationStatusFilter,
   type ApplicationViewMode,
 } from "@/lib/volunteers/application-review";
@@ -649,6 +651,7 @@ export function VolunteersManager({
   );
   const [filter, setFilter] = useState<ApplicationStatusFilter>("all");
   const [viewMode, setViewMode] = useState<ApplicationViewMode>("cards");
+  const [sortKey, setSortKey] = useState<ApplicationSortKey>("applied_desc");
   const [interestFilter, setInterestFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [approvalRoleEdits, setApprovalRoleEdits] = useState<Record<string, VolunteerRole[]>>({});
@@ -891,18 +894,19 @@ export function VolunteersManager({
       );
     }
 
-    return [...results].sort((a, b) => {
-      const priorityDiff =
-        attentionPriority(a, profilesByEmail, mergedRoleRequests, roleCatalog) -
-        attentionPriority(b, profilesByEmail, mergedRoleRequests, roleCatalog);
-      if (priorityDiff !== 0) return priorityDiff;
-      return a.full_name.localeCompare(b.full_name, undefined, { sensitivity: "base" });
-    });
+    return sortVolunteerApplications(
+      results,
+      sortKey,
+      profilesByEmail,
+      mergedRoleRequests,
+      roleCatalog
+    );
   }, [
     mergedApplications,
     filter,
     interestFilter,
     searchQuery,
+    sortKey,
     profilesByEmail,
     mergedRoleRequests,
     roleCatalog,
@@ -2306,8 +2310,16 @@ export function VolunteersManager({
               )}
             </div>
             <p className="truncate text-sm text-muted-foreground">{app.email}</p>
-            <p className="text-xs text-muted-foreground">Applied {formatDate(app.created_at)}</p>
           </div>
+        ),
+      },
+      {
+        id: "applied",
+        label: "Applied",
+        defaultWidth: 120,
+        sortValue: (app) => new Date(app.created_at).getTime(),
+        render: (app) => (
+          <span className="text-sm text-muted-foreground">{formatDate(app.created_at)}</span>
         ),
       },
       {
@@ -2573,6 +2585,22 @@ export function VolunteersManager({
                 ))}
               </SelectContent>
             </Select>
+
+            <Select
+              value={sortKey}
+              onValueChange={(value) => setSortKey(value as ApplicationSortKey)}
+            >
+              <SelectTrigger className="h-9 w-full sm:w-[220px]">
+                <SelectValue placeholder="Sort by" />
+              </SelectTrigger>
+              <SelectContent>
+                {APPLICATION_SORT_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </>
         }
         primaryActions={
@@ -2750,6 +2778,7 @@ export function VolunteersManager({
 
       {viewMode === "table" && filtered.length > 0 && (
         <DataTable
+          key={`volunteer-applications-${sortKey}`}
           tableId={VOLUNTEER_APPLICATIONS_TABLE_ID}
           columns={applicationTableColumns}
           rows={filtered}
@@ -2757,6 +2786,15 @@ export function VolunteersManager({
           enableSearch={false}
           enableColumnVisibility={false}
           columnLayout={applicationColumnLayout}
+          defaultSort={
+            sortKey === "applied_asc"
+              ? { columnId: "applied", direction: "asc" }
+              : sortKey === "name_asc"
+                ? { columnId: "applicant", direction: "asc" }
+                : sortKey === "applied_desc"
+                  ? { columnId: "applied", direction: "desc" }
+                  : undefined
+          }
           getRowClassName={(app) => {
             const context = getReviewContext(app);
             if (duplicateApplicationIds.has(app.id)) return "bg-warning-muted/60";

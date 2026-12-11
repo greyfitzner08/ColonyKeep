@@ -21,6 +21,19 @@ export type ApplicationStatusFilter =
 
 export type ApplicationViewMode = "cards" | "table";
 
+export type ApplicationSortKey =
+  | "applied_desc"
+  | "applied_asc"
+  | "attention"
+  | "name_asc";
+
+export const APPLICATION_SORT_OPTIONS: { value: ApplicationSortKey; label: string }[] = [
+  { value: "applied_desc", label: "Applied (newest)" },
+  { value: "applied_asc", label: "Applied (oldest)" },
+  { value: "attention", label: "Needs attention first" },
+  { value: "name_asc", label: "Name (A–Z)" },
+];
+
 /** Short help copy for the volunteers status filter dropdown. */
 export const APPLICATION_STATUS_FILTER_HELP: Record<ApplicationStatusFilter, string> = {
   needs_attention:
@@ -346,6 +359,41 @@ export function attentionPriority(
   if (application.status === "pending") return 6;
   if (application.status === "rejected") return 7;
   return 8;
+}
+
+function compareApplicationName(a: VolunteerApplication, b: VolunteerApplication) {
+  return a.full_name.localeCompare(b.full_name, undefined, { sensitivity: "base" });
+}
+
+function compareApplicationApplied(a: VolunteerApplication, b: VolunteerApplication) {
+  return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+}
+
+export function sortVolunteerApplications(
+  applications: VolunteerApplication[],
+  sortKey: ApplicationSortKey,
+  profilesByEmail: Record<string, Profile>,
+  roleRequests: VolunteerRoleRequest[],
+  roleCatalog: RoleDescription[] = []
+): VolunteerApplication[] {
+  return [...applications].sort((a, b) => {
+    switch (sortKey) {
+      case "applied_desc":
+        return compareApplicationApplied(b, a) || compareApplicationName(a, b);
+      case "applied_asc":
+        return compareApplicationApplied(a, b) || compareApplicationName(a, b);
+      case "name_asc":
+        return compareApplicationName(a, b) || compareApplicationApplied(b, a);
+      case "attention":
+      default: {
+        const priorityDiff =
+          attentionPriority(a, profilesByEmail, roleRequests, roleCatalog) -
+          attentionPriority(b, profilesByEmail, roleRequests, roleCatalog);
+        if (priorityDiff !== 0) return priorityDiff;
+        return compareApplicationApplied(b, a) || compareApplicationName(a, b);
+      }
+    }
+  });
 }
 
 export function countApplicationsNeedingAttention(
