@@ -70,9 +70,9 @@ function yesLabel(value: string | null | undefined): string {
 
 function RankBadge({ rank, badCount }: { rank: AdoptionApplicationRank; badCount: number }) {
   const styles: Record<AdoptionApplicationRank, string> = {
-    good: "border-transparent bg-emerald-100 text-emerald-900",
-    caution: "border-transparent bg-amber-100 text-amber-950",
-    poor: "border-transparent bg-red-100 text-red-900",
+    good: "border-transparent bg-success-muted text-success-muted-foreground",
+    caution: "border-transparent bg-warning-muted text-warning-muted-foreground",
+    poor: "border-transparent bg-destructive-muted text-destructive-muted-foreground",
   };
 
   return (
@@ -84,9 +84,9 @@ function RankBadge({ rank, badCount }: { rank: AdoptionApplicationRank; badCount
 }
 
 function cardToneClass(rank: AdoptionApplicationRank): string {
-  if (rank === "good") return "border-emerald-200/80 bg-emerald-50/40";
-  if (rank === "caution") return "border-amber-200/80 bg-amber-50/40";
-  return "border-red-200/80 bg-red-50/40";
+  if (rank === "good") return "border-success-border/80 bg-success-muted/40";
+  if (rank === "caution") return "border-warning-border/80 bg-warning-muted/40";
+  return "border-destructive-border/80 bg-destructive-muted/40";
 }
 
 type AnswerHighlight = "flag" | "yellow" | undefined;
@@ -105,8 +105,8 @@ function Answer({
     <div
       className={cn(
         "rounded-md border border-border/70 bg-background px-3 py-2.5",
-        highlight === "flag" && "border-red-300 bg-red-50/90",
-        highlight === "yellow" && "border-amber-300 bg-amber-50/90"
+        highlight === "flag" && "border-destructive-border bg-destructive-muted/90",
+        highlight === "yellow" && "border-warning-border bg-warning-muted/90"
       )}
     >
       <dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
@@ -115,7 +115,7 @@ function Answer({
           <span
             className={cn(
               "ml-1.5 normal-case tracking-normal",
-              highlight === "yellow" ? "text-amber-800" : "text-red-800"
+              highlight === "yellow" ? "text-warning-muted-foreground" : "text-destructive-muted-foreground"
             )}
           >
             · flagged
@@ -377,14 +377,14 @@ function ApplicationDetails({
                       "rounded-lg border bg-background p-3",
                       (isDogPetType(pet.animal_type) ||
                         (pet.current_status === "in_home" && pet.spayed_neutered === "no")) &&
-                        "border-amber-300 bg-amber-50"
+                        "border-warning-border bg-warning-muted"
                     )}
                   >
                     <p className="mb-3 text-sm font-semibold text-foreground">
                       Pet #{index + 1}
                       {isDogPetType(pet.animal_type) ||
                       (pet.current_status === "in_home" && pet.spayed_neutered === "no") ? (
-                        <span className="ml-1.5 font-normal text-amber-800">· flagged</span>
+                        <span className="ml-1.5 font-normal text-warning-muted-foreground">· flagged</span>
                       ) : null}
                     </p>
                     <AnswerGrid>
@@ -737,7 +737,7 @@ function ApplicationCard({
                 </Button>
                 <div className="flex items-center gap-3">
                   {justSaved && !dirty ? (
-                    <p className="text-sm text-emerald-700">Review saved</p>
+                    <p className="text-sm text-success-muted-foreground">Review saved</p>
                   ) : null}
                   <Button
                     type="button"
@@ -747,7 +747,7 @@ function ApplicationCard({
                     className={cn(
                       justSaved &&
                         !dirty &&
-                        "border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-50"
+                        "border-success-border bg-success-muted text-success-muted-foreground hover:bg-success-muted"
                     )}
                   >
                     {saving ? (

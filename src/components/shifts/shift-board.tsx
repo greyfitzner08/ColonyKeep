@@ -1372,8 +1372,8 @@ export function ShiftBoard({
           </div>
         ) : null}
         {!attendance && waitlist.length > 0 ? (
-          <div className="rounded-lg border border-amber-200 bg-amber-50/80 px-3 py-2">
-            <p className="text-xs font-medium text-amber-900/80">Waitlist</p>
+          <div className="rounded-lg border border-warning-border bg-warning-muted/80 px-3 py-2">
+            <p className="text-xs font-medium text-warning-muted-foreground/80">Waitlist</p>
             <ul className="mt-1.5 space-y-1.5">
               {waitlist.map((email) => (
                 <li key={email} className="flex items-center justify-between gap-2 text-sm">
@@ -1725,7 +1725,7 @@ export function ShiftBoard({
                                             </span>
                                           </p>
                                           {waitlist.length > 0 ? (
-                                            <p className="text-xs text-amber-800/90">
+                                            <p className="text-xs text-warning-muted-foreground/90">
                                               {waitlist.length} waitlisted
                                             </p>
                                           ) : null}

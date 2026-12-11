@@ -336,12 +336,12 @@ export function AdminUserEditDialog({
                 </p>
               )}
               {platformRole === "tnvr_team" && teamId === "none" && !suggestedTeam && (
-                <p className="text-xs text-amber-800">
+                <p className="text-xs text-warning-muted-foreground">
                   No trap team matches this home ZIP. Pick a team manually or update their address.
                 </p>
               )}
               {platformRole !== "none" && platformRole !== "tnvr_team" && !teamEligible && (
-                <p className="text-xs text-amber-800">
+                <p className="text-xs text-warning-muted-foreground">
                   Application approval or training is still incomplete. Admins can assign a team
                   here anyway.
                 </p>

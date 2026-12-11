@@ -51,9 +51,9 @@ export function EventDetailsSummary({
       {showTrapReadyWarning && (
         <div
           role="alert"
-          className="flex gap-2 rounded-md border border-amber-400/80 bg-amber-50 px-3 py-2 text-sm text-amber-950 dark:border-amber-500/50 dark:bg-amber-950/30 dark:text-amber-100"
+          className="flex gap-2 rounded-md border border-warning/80 bg-warning-muted px-3 py-2 text-sm text-warning-muted-foreground dark:border-warning/50 dark:bg-warning/30 dark:text-warning-foreground"
         >
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning dark:text-warning" />
           <p>
             <span className="font-semibold">Cats must already be in a trap. </span>
             Only claim a spot once you for certain have a cat secured. No-shows lose future clinic

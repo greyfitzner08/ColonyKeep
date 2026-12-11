@@ -137,74 +137,74 @@ export function CatCountSummaryDisplay({ counts, pregnantCount }: CatCountSummar
               <CountCell value={counts.fixedTotal} className="font-medium text-primary" />
             </tr>
             {counts.transferredTotal > 0 && (
-              <tr className="border-b bg-sky-50 dark:bg-sky-950/20">
+              <tr className="border-b bg-info-muted dark:bg-info/20">
                 <th
-                  className="px-4 py-2.5 text-left font-medium text-sky-900 dark:text-sky-100"
+                  className="px-4 py-2.5 text-left font-medium text-info-muted-foreground dark:text-info-foreground"
                   scope="row"
                 >
                   Transferred, not fixed
-                  <span className="mt-0.5 block text-xs font-normal text-sky-900/80 dark:text-sky-100/80">
+                  <span className="mt-0.5 block text-xs font-normal text-info-muted-foreground/80 dark:text-info-foreground/80">
                     Taken to a facility. Not counted as fixed.
                   </span>
                 </th>
                 <CountCell
                   value={counts.transferredAdults}
-                  className="text-sky-900 dark:text-sky-100"
+                  className="text-info-muted-foreground dark:text-info-foreground"
                 />
                 <CountCell
                   value={counts.transferredKittens}
-                  className="text-sky-900 dark:text-sky-100"
+                  className="text-info-muted-foreground dark:text-info-foreground"
                 />
                 <CountCell
                   value={counts.transferredTotal}
-                  className="font-medium text-sky-900 dark:text-sky-100"
+                  className="font-medium text-info-muted-foreground dark:text-info-foreground"
                 />
               </tr>
             )}
             {counts.alreadyFixedTotal > 0 && (
-              <tr className="border-b bg-violet-50 dark:bg-violet-950/20">
+              <tr className="border-b bg-highlight-muted dark:bg-highlight/20">
                 <th
-                  className="px-4 py-2.5 text-left font-medium text-violet-900 dark:text-violet-100"
+                  className="px-4 py-2.5 text-left font-medium text-highlight-muted-foreground dark:text-highlight-foreground"
                   scope="row"
                 >
                   Already fixed
-                  <span className="mt-0.5 block text-xs font-normal text-violet-900/80 dark:text-violet-100/80">
+                  <span className="mt-0.5 block text-xs font-normal text-highlight-muted-foreground/80 dark:text-highlight-foreground/80">
                     Already fixed when trapped or reported. Not counted as cats we fixed.
                   </span>
                 </th>
                 <CountCell
                   value={counts.alreadyFixedAdults}
-                  className="text-violet-900 dark:text-violet-100"
+                  className="text-highlight-muted-foreground dark:text-highlight-foreground"
                 />
                 <CountCell
                   value={counts.alreadyFixedKittens}
-                  className="text-violet-900 dark:text-violet-100"
+                  className="text-highlight-muted-foreground dark:text-highlight-foreground"
                 />
                 <CountCell
                   value={counts.alreadyFixedTotal}
-                  className="font-medium text-violet-900 dark:text-violet-100"
+                  className="font-medium text-highlight-muted-foreground dark:text-highlight-foreground"
                 />
               </tr>
             )}
             {counts.fosterTotal > 0 && (
-              <tr className="border-b bg-amber-50 dark:bg-amber-950/20">
+              <tr className="border-b bg-warning-muted dark:bg-warning/20">
                 <th
-                  className="px-4 py-2.5 text-left font-medium text-amber-800 dark:text-amber-200"
+                  className="px-4 py-2.5 text-left font-medium text-warning-muted-foreground dark:text-warning-foreground"
                   scope="row"
                 >
                   Sent to foster/facility
                 </th>
                 <CountCell
                   value={counts.fosterAdults}
-                  className="text-amber-800 dark:text-amber-200"
+                  className="text-warning-muted-foreground dark:text-warning-foreground"
                 />
                 <CountCell
                   value={counts.fosterKittens}
-                  className="text-amber-800 dark:text-amber-200"
+                  className="text-warning-muted-foreground dark:text-warning-foreground"
                 />
                 <CountCell
                   value={counts.fosterTotal}
-                  className="font-medium text-amber-800 dark:text-amber-200"
+                  className="font-medium text-warning-muted-foreground dark:text-warning-foreground"
                 />
               </tr>
             )}

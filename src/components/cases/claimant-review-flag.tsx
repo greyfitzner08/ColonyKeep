@@ -12,7 +12,7 @@ export function ClaimantReviewFlag({
   return (
     <Badge
       variant="outline"
-      className="whitespace-nowrap border-amber-300 bg-amber-50 text-[10px] text-amber-950"
+      className="whitespace-nowrap border-warning-border bg-warning-muted text-[10px] text-warning-muted-foreground"
       title={who ? `${who} is not a user yet` : "Claimed by someone who is not a user yet"}
     >
       Missing user

@@ -108,10 +108,10 @@ function FormSectionBanner({
 }) {
   const styles =
     variant === "personal"
-      ? "border-blue-200 bg-blue-50 text-blue-950"
+      ? "border-info-border bg-info-muted text-info-muted-foreground"
       : variant === "roles"
-        ? "border-violet-200 bg-violet-50 text-violet-950"
-        : "border-slate-200 bg-slate-50 text-slate-950";
+        ? "border-highlight-border bg-highlight-muted text-highlight-muted-foreground"
+        : "border-border bg-muted text-foreground";
 
   const Icon = variant === "personal" ? User : variant === "roles" ? HandHeart : ClipboardCheck;
 
@@ -130,17 +130,17 @@ function FormSectionBanner({
 
 function stepPillClass(category: StepCategory, index: number, currentStep: number) {
   if (index === currentStep) {
-    if (category === "roles") return "bg-violet-600 text-white border-violet-600";
-    if (category === "personal") return "bg-blue-600 text-white border-blue-600";
-    if (category === "content") return "bg-amber-700 text-white border-amber-700";
-    if (category === "requirements") return "bg-slate-700 text-white border-slate-700";
-    return "bg-primary text-white border-primary";
+    if (category === "roles") return "bg-highlight text-highlight-foreground border-highlight";
+    if (category === "personal") return "bg-info text-info-foreground border-info";
+    if (category === "content") return "bg-warning text-warning-foreground border-warning";
+    if (category === "requirements") return "bg-foreground text-background border-border";
+    return "bg-primary text-primary-foreground border-primary";
   }
   if (index < currentStep) {
-    if (category === "roles") return "bg-violet-100 text-violet-900 border-violet-200";
-    if (category === "personal") return "bg-blue-100 text-blue-900 border-blue-200";
-    if (category === "content") return "bg-amber-100 text-amber-950 border-amber-200";
-    if (category === "requirements") return "bg-slate-100 text-slate-900 border-slate-200";
+    if (category === "roles") return "bg-highlight-muted text-highlight-muted-foreground border-highlight-border";
+    if (category === "personal") return "bg-info-muted text-info-muted-foreground border-info-border";
+    if (category === "content") return "bg-warning-muted text-warning-muted-foreground border-warning-border";
+    if (category === "requirements") return "bg-muted text-foreground border-border";
     return "bg-primary/20 text-primary border-primary/20";
   }
   return "bg-muted text-muted-foreground border-transparent";
@@ -590,8 +590,8 @@ export function VolunteerSignupWizard({
 
           {currentStep.id === "review" && (
             <div className="space-y-4 text-sm">
-              <div className="rounded-lg border border-blue-200 bg-blue-50/50 p-4 space-y-2">
-                <p className="font-semibold text-blue-950 flex items-center gap-2">
+              <div className="rounded-lg border border-info-border bg-info-muted/50 p-4 space-y-2">
+                <p className="font-semibold text-info-muted-foreground flex items-center gap-2">
                   <User className="h-4 w-4" aria-hidden />
                   About you
                 </p>
@@ -608,8 +608,8 @@ export function VolunteerSignupWizard({
                 </p>
               </div>
 
-              <div className="rounded-lg border border-violet-200 bg-violet-50/50 p-4 space-y-2">
-                <p className="font-semibold text-violet-950 flex items-center gap-2">
+              <div className="rounded-lg border border-highlight-border bg-highlight-muted/50 p-4 space-y-2">
+                <p className="font-semibold text-highlight-muted-foreground flex items-center gap-2">
                   <HandHeart className="h-4 w-4" aria-hidden />
                   Roles of interest
                 </p>

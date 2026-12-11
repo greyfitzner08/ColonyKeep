@@ -118,29 +118,29 @@ export function HotspotsUnmappedColonies({
 
   return (
     <>
-      <div className="rounded-lg border border-amber-200 bg-amber-50/70 dark:border-amber-900/50 dark:bg-amber-950/20">
+      <div className="rounded-lg border border-warning-border bg-warning-muted/70 dark:border-warning/50 dark:bg-warning/20">
         <div className="flex items-start justify-between gap-3 p-4">
           <button
             type="button"
-            className="flex min-w-0 flex-1 items-start gap-2 rounded-md text-left transition-colors hover:bg-amber-100/60 dark:hover:bg-amber-950/30"
+            className="flex min-w-0 flex-1 items-start gap-2 rounded-md text-left transition-colors hover:bg-warning-muted/60 dark:hover:bg-warning/30"
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
           >
             <ChevronDown
               className={cn(
-                "mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300 transition-transform",
+                "mt-0.5 h-4 w-4 shrink-0 text-warning-muted-foreground dark:text-warning transition-transform",
                 open && "rotate-180"
               )}
             />
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <MapPinOff className="h-4 w-4 text-amber-700 dark:text-amber-300" />
-                <p className="text-sm font-medium text-amber-950 dark:text-amber-100">
+                <MapPinOff className="h-4 w-4 text-warning-muted-foreground dark:text-warning" />
+                <p className="text-sm font-medium text-warning-muted-foreground dark:text-warning-foreground">
                   Unmapped colonies ({unmapped.length})
                 </p>
               </div>
               {!open && (
-                <p className="mt-1 text-xs text-amber-800/80 dark:text-amber-200/80">
+                <p className="mt-1 text-xs text-warning-muted-foreground/80 dark:text-warning-foreground/80">
                   These cases are missing map coordinates. Expand to review and fix addresses.
                 </p>
               )}
@@ -149,8 +149,8 @@ export function HotspotsUnmappedColonies({
         </div>
 
         {open && (
-          <div className="space-y-3 border-t border-amber-200/80 px-4 pb-4 pt-3 dark:border-amber-900/50">
-            <p className="text-xs text-amber-900/80 dark:text-amber-100/80">
+          <div className="space-y-3 border-t border-warning-border/80 px-4 pb-4 pt-3 dark:border-warning/50">
+            <p className="text-xs text-warning-muted-foreground/80 dark:text-warning-foreground/80">
               Unmapped cases won&apos;t appear as pins until they have a geocoded address. Editing
               here updates the case record used in intake and trap queues.
             </p>

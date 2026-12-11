@@ -241,11 +241,11 @@ export function CaseAppointmentsSection({
 
           <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-sm bg-green-600" aria-hidden />
+              <span className="h-2.5 w-2.5 rounded-sm bg-success" aria-hidden />
               Available
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-sm bg-blue-600" aria-hidden />
+              <span className="h-2.5 w-2.5 rounded-sm bg-info" aria-hidden />
               Reserved for this case
             </span>
           </div>
@@ -305,12 +305,12 @@ export function CaseAppointmentsSection({
                         <div className="mt-1 space-y-1 sm:mt-2">
                           <div className="flex flex-wrap gap-1 sm:hidden">
                             {availableCount > 0 && (
-                              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-green-600/15 px-1.5 text-[10px] font-medium text-green-700">
+                              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-success/15 px-1.5 text-[10px] font-medium text-success-muted-foreground">
                                 {availableCount}
                               </span>
                             )}
                             {reservedCount > 0 && (
-                              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-600/15 px-1.5 text-[10px] font-medium text-blue-700">
+                              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-info/15 px-1.5 text-[10px] font-medium text-info-muted-foreground">
                                 {reservedCount}
                               </span>
                             )}
@@ -324,12 +324,12 @@ export function CaseAppointmentsSection({
                                 <div
                                   key={appt.id}
                                   className={cn(
-                                    "truncate rounded px-1.5 py-0.5 text-[10px] text-white",
+                                    "truncate rounded px-1.5 py-0.5 text-[10px]",
                                     isReserved
-                                      ? "bg-blue-600"
+                                      ? "bg-info text-info-foreground"
                                       : pastAvailable
-                                        ? "bg-muted-foreground"
-                                        : "bg-green-600"
+                                        ? "bg-muted-foreground text-background"
+                                        : "bg-success text-success-foreground"
                                   )}
                                 >
                                   {isReserved ? `Yours · ${appt.clinic_name}` : appt.clinic_name}

@@ -90,15 +90,15 @@ export function ApplicationCertificatePanel({
         after verifying an existing file. Required before trap team assignment.
       </p>
       {hasCert ? (
-        <p className="text-sm text-green-700">
+        <p className="text-sm text-success-muted-foreground">
           Certificate on file{fileName ? `: ${fileName}` : ""}.
         </p>
       ) : certificateUploaded ? (
-        <p className="text-sm text-amber-700">
+        <p className="text-sm text-warning-muted-foreground">
           Certificate marked complete, but no file is attached yet. Upload one below.
         </p>
       ) : (
-        <p className="text-sm text-amber-700">No certificate file uploaded yet.</p>
+        <p className="text-sm text-warning-muted-foreground">No certificate file uploaded yet.</p>
       )}
       <div className="flex flex-wrap items-center gap-2">
         {certificateUrl && (

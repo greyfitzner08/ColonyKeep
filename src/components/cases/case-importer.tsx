@@ -123,7 +123,7 @@ export function CaseImporter({ variant = "card" }: CaseImporterProps) {
         Assign teams by ZIP finds cases with no trap team yet and matches them to a team based on
         colony ZIP and each team&apos;s configured ZIP list.
       </p>
-      {message && <p className="text-sm text-green-700">{message}</p>}
+      {message && <p className="text-sm text-success-muted-foreground">{message}</p>}
       {error && <p className="text-sm text-destructive">{error}</p>}
     </>
   );

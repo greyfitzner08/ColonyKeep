@@ -40,7 +40,7 @@ export function AdminRolePreviewBanner({ previewKey, previewLabel }: AdminRolePr
   return (
     <div
       role="status"
-      className="fixed left-0 right-0 top-14 border-b border-amber-300 bg-amber-50 py-2.5 px-4 text-sm text-amber-950 shadow-sm lg:left-64 lg:top-0"
+      className="fixed left-0 right-0 top-14 border-b border-warning-border bg-warning-muted py-2.5 px-4 text-sm text-warning-muted-foreground shadow-sm lg:left-64 lg:top-0"
       style={{ zIndex: Z_INDEX.previewBanner }}
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
@@ -52,7 +52,7 @@ export function AdminRolePreviewBanner({ previewKey, previewLabel }: AdminRolePr
           type="button"
           size="sm"
           variant="outline"
-          className="shrink-0 border-amber-400 bg-white hover:bg-amber-100"
+          className="shrink-0 border-warning bg-white hover:bg-warning-muted"
           onClick={exitPreview}
         >
           <X className="h-4 w-4 mr-1.5" />
@@ -93,7 +93,7 @@ export function AdminRolePreviewControl({
         variant="sidebar"
         className={cn(
           "h-8 w-8",
-          previewKey && "text-amber-300 hover:bg-sidebar-accent hover:text-amber-200"
+          previewKey && "text-warning hover:bg-sidebar-accent hover:text-warning-foreground"
         )}
         aria-label={activeLabel ? `Viewing as ${activeLabel}. Change preview role.` : "View app as another role"}
         title={activeLabel ? `Viewing as ${activeLabel}` : "View as role"}

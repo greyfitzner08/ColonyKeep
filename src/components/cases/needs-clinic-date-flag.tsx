@@ -16,7 +16,7 @@ export function NeedsClinicDateFlag({
     <Badge
       variant="outline"
       className={cn(
-        "gap-1 whitespace-nowrap border-pink-300 bg-pink-50 text-pink-800 dark:border-pink-700 dark:bg-pink-950/40 dark:text-pink-100",
+        "gap-1 whitespace-nowrap border-highlight-border bg-highlight-muted text-highlight-muted-foreground dark:border-highlight dark:bg-highlight/40 dark:text-highlight-foreground",
         className
       )}
     >

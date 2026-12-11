@@ -482,11 +482,11 @@ function ReviewSection({
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  pending: "bg-yellow-100 text-yellow-800",
-  approved: "bg-green-100 text-green-800",
-  rejected: "bg-red-100 text-red-800",
-  needs_followup: "bg-orange-100 text-orange-800",
-  inactive: "bg-slate-200 text-slate-700",
+  pending: "bg-warning-muted text-warning-muted-foreground",
+  approved: "bg-success-muted text-success-muted-foreground",
+  rejected: "bg-destructive-muted text-destructive-muted-foreground",
+  needs_followup: "bg-warning-muted text-warning-muted-foreground",
+  inactive: "bg-muted text-foreground",
 };
 
 const APPLICATION_STATUS_OPTIONS: { value: VolunteerApplicationStatus; label: string }[] = [
@@ -515,19 +515,19 @@ function applicationListBadge(
     if (context.isRoleExpansion && !context.rolesReady) {
       return {
         label: context.attentionLabel,
-        className: "border-amber-400 bg-amber-50 text-amber-900",
+        className: "border-warning bg-warning-muted text-warning-muted-foreground",
       };
     }
     if (app.status === "rejected") {
       return {
         label: context.attentionLabel,
-        className: "border-red-300 bg-red-50 text-red-900",
+        className: "border-destructive-border bg-destructive-muted text-destructive-muted-foreground",
       };
     }
     if (context.hasPendingTraining || /requirements pending|training pending/i.test(context.attentionLabel)) {
       return {
         label: context.attentionLabel,
-        className: "border-amber-400 bg-amber-50 text-amber-900",
+        className: "border-warning bg-warning-muted text-warning-muted-foreground",
       };
     }
     return {
@@ -1696,7 +1696,7 @@ export function VolunteersManager({
         </ReviewSection>
 
         {app.status === "rejected" && (
-          <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-950">
+          <div className="rounded-md border border-destructive-border bg-destructive-muted px-4 py-3 text-sm text-destructive-muted-foreground">
             <p className="font-medium">Rejected application</p>
             <p className="mt-1">
               This is not a dead end. Use the status menu, Approve, or More to reopen as pending,
@@ -1706,14 +1706,14 @@ export function VolunteersManager({
         )}
 
         {app.status === "inactive" && (
-          <div className="rounded-md border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900">
+          <div className="rounded-md border border-border bg-muted px-4 py-3 text-sm text-foreground">
             <p className="font-medium">Inactive volunteer</p>
             <p className="mt-1">Login is blocked until you re-approve this volunteer.</p>
           </div>
         )}
 
         {app.status === "approved" && context.hasPendingTraining && (
-          <div className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+          <div className="rounded-md border border-warning-border bg-warning-muted px-4 py-3 text-sm text-warning-muted-foreground">
             <p className="font-medium">Training still pending</p>
             <p className="mt-1">
               This volunteer is approved and in the system. Check off training items in Training &
@@ -1723,12 +1723,12 @@ export function VolunteersManager({
         )}
 
         {isRoleExpansion && (
-          <div className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm">
+          <div className="rounded-md border border-warning-border bg-warning-muted px-4 py-3 text-sm">
             <div className="flex items-start gap-3">
-              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warning-muted-foreground" />
               <div className="space-y-2">
-                <p className="font-semibold text-amber-950">Additional volunteer roles requested</p>
-                <p className="text-amber-900">
+                <p className="font-semibold text-warning-muted-foreground">Additional volunteer roles requested</p>
+                <p className="text-warning-muted-foreground">
                   {app.full_name} already has access as:{" "}
                   <span className="font-medium">{approvedRoles.map(roleLabel).join(", ")}</span>.
                   They are requesting new roles that require separate training verification.
@@ -1742,15 +1742,15 @@ export function VolunteersManager({
                         className={cn(
                           "rounded-md border px-3 py-2",
                           missing.length === 0
-                            ? "border-green-200 bg-green-50"
-                            : "border-amber-200 bg-white"
+                            ? "border-success-border bg-success-muted"
+                            : "border-warning-border bg-white"
                         )}
                       >
                         <p className="font-medium text-foreground">{roleLabel(role)}</p>
                         {missing.length === 0 ? (
                           <p className="text-muted-foreground">Requirements complete</p>
                         ) : (
-                          <p className="text-amber-900">
+                          <p className="text-warning-muted-foreground">
                             Still need: {missing.map(requirementLabel).join(", ")}
                           </p>
                         )}
@@ -1759,18 +1759,18 @@ export function VolunteersManager({
                   })}
                 </div>
                 {context.pendingRoleRequests.length > 0 ? (
-                  <p className="text-xs text-amber-800">
+                  <p className="text-xs text-warning-muted-foreground">
                     Trap-specific requirements (shadow, TNVR certificate) are tracked per role
                     request — check them off under Training & requirements after verification.
                   </p>
                 ) : (
-                  <p className="text-xs text-amber-800">
+                  <p className="text-xs text-warning-muted-foreground">
                     No open role request record was found. You can still approve the pending roles
                     listed above once requirements are verified.
                   </p>
                 )}
                 {reviewActions && (
-                  <div className="border-t border-amber-200 pt-3">{reviewActions}</div>
+                  <div className="border-t border-warning-border pt-3">{reviewActions}</div>
                 )}
               </div>
             </div>
@@ -1793,7 +1793,7 @@ export function VolunteersManager({
             </div>
           </div>
           {linkedProfile && linkedProfile.email.toLowerCase() !== app.email.toLowerCase() && (
-            <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+            <div className="rounded-md border border-warning-border bg-warning-muted px-3 py-2 text-sm text-warning-muted-foreground">
               Linked login profile uses <strong>{linkedProfile.email}</strong>. Saving contact
               details below updates both records when possible.
             </div>
@@ -1913,10 +1913,10 @@ export function VolunteersManager({
                         roleCatalog
                       );
                       if (missing.length === 0) {
-                        return <p className="text-xs text-emerald-800">Ready to grant</p>;
+                        return <p className="text-xs text-success-muted-foreground">Ready to grant</p>;
                       }
                       return (
-                        <p className="text-xs text-amber-900">
+                        <p className="text-xs text-warning-muted-foreground">
                           Needs: {missing.map(requirementLabel).join(", ")}
                         </p>
                       );
@@ -1938,7 +1938,7 @@ export function VolunteersManager({
                             : "Save role removals"}
                       </Button>
                       {!additionsReady && addedRoles.length > 0 && (
-                        <p className="text-xs text-amber-800">
+                        <p className="text-xs text-warning-muted-foreground">
                           {canSaveRemovals
                             ? "New roles still need training. Saving now will remove unchecked roles only."
                             : "Check off required training below before granting new roles."}
@@ -1981,18 +1981,18 @@ export function VolunteersManager({
                 return (
                   <>
                     {approvalMissing.length > 0 && app.imported_via_csv && canReview && (
-                      <p className="text-xs text-sky-800">
+                      <p className="text-xs text-info-muted-foreground">
                         Training pending — can approve now:{" "}
                         {approvalMissing.map(requirementLabel).join(", ")}
                       </p>
                     )}
                     {approvalMissing.length > 0 && !(app.imported_via_csv && canReview) && (
-                      <p className="text-xs text-amber-800">
+                      <p className="text-xs text-warning-muted-foreground">
                         Needs before approval: {approvalMissing.map(requirementLabel).join(", ")}
                       </p>
                     )}
                     {approvalMissing.length === 0 && (
-                      <p className="text-xs text-green-700">Requirements complete</p>
+                      <p className="text-xs text-success-muted-foreground">Requirements complete</p>
                     )}
                     {teamMissing.length > 0 && (
                       <p className="text-xs text-muted-foreground">
@@ -2051,7 +2051,7 @@ export function VolunteersManager({
               })}
             </div>
             {expansionRequirementFields.length === 0 && isRoleExpansion && context.rolesReady && (
-              <p className="text-xs text-green-700">
+              <p className="text-xs text-success-muted-foreground">
                 No additional training requirements for the requested roles — ready to approve.
               </p>
             )}
@@ -2122,7 +2122,7 @@ export function VolunteersManager({
                 actionError.includes("Temporary password") ||
                 actionError.includes("Password reset") ||
                 actionError.startsWith("Removed role")
-                  ? "text-orange-700"
+                  ? "text-warning-muted-foreground"
                   : "text-destructive"
               }`}
               role="alert"
@@ -2133,7 +2133,7 @@ export function VolunteersManager({
         </ReviewCollapsibleSection>
 
         {app.status === "approved" && !linkedProfile && (
-          <div className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+          <div className="rounded-md border border-warning-border bg-warning-muted px-4 py-3 text-sm text-warning-muted-foreground">
             <p className="font-medium">Login account not set up yet</p>
             <p className="mt-1">
               Save changes below to create their platform login automatically.
@@ -2231,12 +2231,12 @@ export function VolunteersManager({
           </p>
         </div>
         {duplicateGroup && (
-          <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+          <div className="rounded-md border border-warning-border bg-warning-muted px-3 py-2 text-sm text-warning-muted-foreground">
             <p className="font-medium flex items-center gap-1.5">
               <AlertTriangle className="h-4 w-4 shrink-0" />
               Possible duplicate
             </p>
-            <p className="mt-1 text-amber-900">
+            <p className="mt-1 text-warning-muted-foreground">
               {applicationDuplicateReasonLabels(duplicateGroup.reasons)}. Matches{" "}
               {duplicateGroup.applications
                 .filter((entry) => entry.id !== app.id)
@@ -2247,12 +2247,12 @@ export function VolunteersManager({
           </div>
         )}
         {isRoleExpansion && (
-          <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+          <div className="rounded-md border border-warning-border bg-warning-muted px-3 py-2 text-sm text-warning-muted-foreground">
             <p className="font-medium flex items-center gap-1.5">
               <AlertTriangle className="h-4 w-4 shrink-0" />
               New roles requested — training required before approval
             </p>
-            <p className="mt-1 text-amber-900">
+            <p className="mt-1 text-warning-muted-foreground">
               Current roles: {approvedRoles.map(roleLabel).join(", ")}. New:{" "}
               {rolesToReview.map(roleLabel).join(", ")}.
               {!context.rolesReady && (
@@ -2268,7 +2268,7 @@ export function VolunteersManager({
               <Badge
                 key={role}
                 variant={missing.length === 0 ? "secondary" : "outline"}
-                className={cn("text-xs", missing.length > 0 && "border-amber-400 text-amber-900 bg-amber-50")}
+                className={cn("text-xs", missing.length > 0 && "border-warning text-warning-muted-foreground bg-warning-muted")}
               >
                 {roleLabel(role)}
                 {missing.length > 0 && ` · needs ${missing.map(requirementLabel).join(", ")}`}
@@ -2299,7 +2299,7 @@ export function VolunteersManager({
               {duplicateApplicationIds.has(app.id) && (
                 <Badge
                   variant="outline"
-                  className="shrink-0 border-amber-400 bg-amber-50 text-[10px] text-amber-900"
+                  className="shrink-0 border-warning bg-warning-muted text-[10px] text-warning-muted-foreground"
                 >
                   Duplicate?
                 </Badge>
@@ -2351,7 +2351,7 @@ export function VolunteersManager({
                     variant={missing.length === 0 ? "secondary" : "outline"}
                     className={cn(
                       "text-[11px]",
-                      missing.length > 0 && "border-amber-400 bg-amber-50 text-amber-900"
+                      missing.length > 0 && "border-warning bg-warning-muted text-warning-muted-foreground"
                     )}
                   >
                     {roleLabel(role)}
@@ -2359,7 +2359,7 @@ export function VolunteersManager({
                 );
               })}
               {!context.rolesReady && context.allMissingRequirements.length > 0 && (
-                <span className="w-full text-xs text-amber-900">
+                <span className="w-full text-xs text-warning-muted-foreground">
                   Needs: {context.allMissingRequirements.map(requirementLabel).join(", ")}
                 </span>
               )}
@@ -2449,7 +2449,7 @@ export function VolunteersManager({
             actionError.includes("Temporary password") ||
             actionError.includes("Password reset") ||
             actionError.startsWith("Removed role")
-              ? "border-orange-200 bg-orange-50 text-orange-900"
+              ? "border-warning-border bg-warning-muted text-warning-muted-foreground"
               : "border-destructive/30 bg-destructive/10 text-destructive"
           }`}
           role="alert"
@@ -2460,7 +2460,7 @@ export function VolunteersManager({
 
       {hasDuplicateAlerts && (
         <div
-          className="flex flex-col gap-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 rounded-md border border-warning-border bg-warning-muted px-4 py-3 text-sm text-warning-muted-foreground sm:flex-row sm:items-center sm:justify-between"
           role="status"
         >
           <div className="space-y-1">
@@ -2468,7 +2468,7 @@ export function VolunteersManager({
               <AlertTriangle className="h-4 w-4 shrink-0" />
               Possible duplicate volunteers detected
             </p>
-            <p className="text-amber-900">
+            <p className="text-warning-muted-foreground">
               {duplicateApplicationGroups.length > 0 && (
                 <>
                   {duplicateApplicationCount} application
@@ -2504,7 +2504,7 @@ export function VolunteersManager({
             <Button
               type="button"
               size="sm"
-              className="bg-amber-900 text-amber-50 hover:bg-amber-900/90"
+              className="bg-warning text-warning-foreground hover:bg-warning/90"
               onClick={() => {
                 setActionError(null);
                 if (duplicateApplicationGroups.length > 0) {
@@ -2659,8 +2659,8 @@ export function VolunteersManager({
           <Card
             key={app.id}
             className={cn(
-              context.isRoleExpansion && !context.rolesReady && "border-amber-300 shadow-sm",
-              isPossibleDuplicate && "border-amber-300 shadow-sm",
+              context.isRoleExpansion && !context.rolesReady && "border-warning-border shadow-sm",
+              isPossibleDuplicate && "border-warning-border shadow-sm",
               context.needsAttention && !context.isRoleExpansion && !isPossibleDuplicate && "border-primary/20"
             )}
           >
@@ -2688,7 +2688,7 @@ export function VolunteersManager({
                         {isPossibleDuplicate && (
                           <Badge
                             variant="outline"
-                            className="border-amber-400 bg-amber-50 text-amber-900"
+                            className="border-warning bg-warning-muted text-warning-muted-foreground"
                           >
                             Duplicate?
                           </Badge>
@@ -2759,8 +2759,8 @@ export function VolunteersManager({
           columnLayout={applicationColumnLayout}
           getRowClassName={(app) => {
             const context = getReviewContext(app);
-            if (duplicateApplicationIds.has(app.id)) return "bg-amber-50/60";
-            return context.isRoleExpansion && !context.rolesReady ? "bg-amber-50/60" : undefined;
+            if (duplicateApplicationIds.has(app.id)) return "bg-warning-muted/60";
+            return context.isRoleExpansion && !context.rolesReady ? "bg-warning-muted/60" : undefined;
           }}
           emptyMessage="No applications match your filters."
         />

@@ -30,9 +30,9 @@ import {
 } from "@/lib/adoption/entrance";
 
 function statusClass(status: EntranceReviewStatus): string {
-  if (status === "approved") return "border-transparent bg-emerald-100 text-emerald-900";
-  if (status === "denied") return "border-transparent bg-red-100 text-red-900";
-  return "border-transparent bg-amber-100 text-amber-950";
+  if (status === "approved") return "border-transparent bg-success-muted text-success-muted-foreground";
+  if (status === "denied") return "border-transparent bg-destructive-muted text-destructive-muted-foreground";
+  return "border-transparent bg-warning-muted text-warning-muted-foreground";
 }
 
 function locationLabel(application: AdoptionEntranceApplication): string {

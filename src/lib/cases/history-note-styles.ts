@@ -11,10 +11,10 @@ export const HISTORY_NOTE_COLORS: { value: HistoryNoteColor; label: string }[] =
 
 export const HISTORY_NOTE_SWATCH: Record<HistoryNoteColor, string> = {
   default: "bg-background border-2 border-muted-foreground/30",
-  amber: "bg-amber-400 border-2 border-amber-500",
-  blue: "bg-blue-500 border-2 border-blue-600",
-  green: "bg-green-500 border-2 border-green-600",
-  red: "bg-red-500 border-2 border-red-600",
+  amber: "bg-warning border-2 border-warning",
+  blue: "bg-info border-2 border-info",
+  green: "bg-success border-2 border-success",
+  red: "bg-destructive border-2 border-destructive",
 };
 
 export function historyEntryLabel(entry: HistoryEntry): string {
@@ -38,12 +38,12 @@ export function historyEntryClasses(entry: HistoryEntry): string {
 
   return cn(
     "rounded-md border px-3 py-2 text-sm leading-relaxed",
-    entry.follow_up && !entry.follow_up_completed && "border-orange-400",
+    entry.follow_up && !entry.follow_up_completed && "border-warning",
     color === "default" && "bg-card",
-    color === "amber" && "border-amber-300 bg-amber-50 text-amber-950",
-    color === "blue" && "border-blue-300 bg-blue-50 text-blue-950",
-    color === "green" && "border-green-300 bg-green-50 text-green-950",
-    color === "red" && "border-red-300 bg-red-50 text-red-950"
+    color === "amber" && "border-warning-border bg-warning-muted text-warning-muted-foreground",
+    color === "blue" && "border-info-border bg-info-muted text-info-muted-foreground",
+    color === "green" && "border-success-border bg-success-muted text-success-muted-foreground",
+    color === "red" && "border-destructive-border bg-destructive-muted text-destructive-muted-foreground"
   );
 }
 

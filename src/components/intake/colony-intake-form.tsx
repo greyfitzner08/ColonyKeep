@@ -92,8 +92,8 @@ function FormSectionBanner({
   const Icon = variant === "reporter" ? User : Cat;
   const styles =
     variant === "reporter"
-      ? "border-blue-200 bg-blue-50 text-blue-950"
-      : "border-amber-200 bg-amber-50 text-amber-950";
+      ? "border-info-border bg-info-muted text-info-muted-foreground"
+      : "border-warning-border bg-warning-muted text-warning-muted-foreground";
 
   return (
     <div className={`rounded-lg border px-4 py-3 ${styles}`}>
@@ -370,7 +370,7 @@ function OutOfServiceAreaNotice({ reason }: { reason: "county" | "zip" }) {
   return (
     <div
       role="alert"
-      className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-amber-950 space-y-2"
+      className="rounded-lg border border-warning-border bg-warning-muted px-4 py-3 text-warning-muted-foreground space-y-2"
     >
       <p className="font-semibold">
         {reason === "zip"
@@ -385,7 +385,7 @@ function OutOfServiceAreaNotice({ reason }: { reason: "county" | "zip" }) {
         href={MECKLENBURG_RESOURCES_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-amber-950 underline underline-offset-2 hover:text-amber-900"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-warning-muted-foreground underline underline-offset-2 hover:text-warning-muted-foreground"
       >
         Community cat resources by county
         <ExternalLink className="h-3.5 w-3.5" aria-hidden />
@@ -707,7 +707,7 @@ export function ColonyIntakeForm({
               </p>
             </div>
 
-            <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-left text-sm text-amber-950 space-y-2">
+            <div className="rounded-lg border border-warning-border bg-warning-muted px-4 py-3 text-left text-sm text-warning-muted-foreground space-y-2">
               <p className="font-semibold">Please save this case number</p>
               <p className="leading-relaxed">
               Our volunteer team uses this case number to track your colony submission, so please reference it as volunteers work with you on this case.
@@ -775,15 +775,15 @@ export function ColonyIntakeForm({
               className={`text-xs px-2 py-1 rounded-full border ${
                 i === step
                   ? entry.category === "colony"
-                    ? "bg-amber-600 text-white border-amber-600"
+                    ? "bg-warning text-warning-foreground border-warning"
                     : entry.category === "reporter"
-                      ? "bg-blue-600 text-white border-blue-600"
-                      : "bg-primary text-white border-primary"
+                      ? "bg-info text-info-foreground border-info"
+                      : "bg-primary text-primary-foreground border-primary"
                   : i < step
                     ? entry.category === "colony"
-                      ? "bg-amber-100 text-amber-900 border-amber-200"
+                      ? "bg-warning-muted text-warning-muted-foreground border-warning-border"
                       : entry.category === "reporter"
-                        ? "bg-blue-100 text-blue-900 border-blue-200"
+                        ? "bg-info-muted text-info-muted-foreground border-info-border"
                         : "bg-primary/20 text-primary border-primary/20"
                     : "bg-muted text-muted-foreground border-transparent"
               }`}
@@ -926,7 +926,7 @@ export function ColonyIntakeForm({
                       <p className="text-sm text-destructive">{fieldErrors.contact_zip}</p>
                     )}
                     {serviceAreaBlock === "zip" && (
-                      <p className="text-sm text-amber-900">
+                      <p className="text-sm text-warning-muted-foreground">
                         Edit the ZIP above if this was a typo — the form will unlock once it matches
                         Mecklenburg County.
                       </p>
@@ -1083,7 +1083,7 @@ export function ColonyIntakeForm({
                             <p className="text-sm text-destructive">{fieldErrors.contact_zip}</p>
                           )}
                           {serviceAreaBlock === "zip" && (
-                            <p className="text-sm text-amber-900">
+                            <p className="text-sm text-warning-muted-foreground">
                               Edit the ZIP above if this was a typo — the form will unlock once it
                               matches Mecklenburg County.
                             </p>
@@ -1154,7 +1154,7 @@ export function ColonyIntakeForm({
                           <p className="text-sm text-destructive">{fieldErrors.colony_zip}</p>
                         )}
                         {serviceAreaBlock === "zip" && (
-                          <p className="text-sm text-amber-900">
+                          <p className="text-sm text-warning-muted-foreground">
                             Edit the ZIP above if this was a typo — the form will unlock once it
                             matches Mecklenburg County.
                           </p>
@@ -1420,8 +1420,8 @@ export function ColonyIntakeForm({
 
             {step === 5 && (
               <div className="space-y-4 text-sm">
-                <div className="rounded-lg border border-blue-200 bg-blue-50/50 p-4 space-y-2">
-                  <p className="font-semibold text-blue-950 flex items-center gap-2">
+                <div className="rounded-lg border border-info-border bg-info-muted/50 p-4 space-y-2">
+                  <p className="font-semibold text-info-muted-foreground flex items-center gap-2">
                     <User className="h-4 w-4" aria-hidden />
                     About you
                   </p>
@@ -1443,8 +1443,8 @@ export function ColonyIntakeForm({
                   )}
                 </div>
 
-                <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-4 space-y-2">
-                  <p className="font-semibold text-amber-950 flex items-center gap-2">
+                <div className="rounded-lg border border-warning-border bg-warning-muted/50 p-4 space-y-2">
+                  <p className="font-semibold text-warning-muted-foreground flex items-center gap-2">
                     <Cat className="h-4 w-4" aria-hidden />
                     About the colony
                   </p>

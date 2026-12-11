@@ -364,33 +364,33 @@ export function Sidebar({
                             ? "bg-primary text-primary-foreground"
                             : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground",
                           tourHighlight &&
-                            "ring-2 ring-amber-400 ring-offset-2 ring-offset-sidebar shadow-md animate-pulse"
+                            "ring-2 ring-warning ring-offset-2 ring-offset-sidebar shadow-md animate-pulse"
                         )}
                       >
                         <Icon className="h-4 w-4 shrink-0" />
                         <span className="min-w-0 flex-1">{item.label}</span>
                         {item.href === "/team-feed" && showTeamFeedIndicator && (
                           <span
-                            className="h-1.5 w-1.5 shrink-0 rounded-full bg-pink-400/75"
+                            className="h-1.5 w-1.5 shrink-0 rounded-full bg-highlight/75"
                             aria-label="New team feed activity"
                           />
                         )}
                         {item.href === "/adoption/applications" &&
                           showAdoptionApplicationsIndicator && (
                             <span
-                              className="h-1.5 w-1.5 shrink-0 rounded-full bg-pink-400/75"
+                              className="h-1.5 w-1.5 shrink-0 rounded-full bg-highlight/75"
                               aria-label="New adoption application"
                             />
                           )}
                         {item.href === "/volunteers" && showVolunteerApplicationsIndicator && (
                           <span
-                            className="h-1.5 w-1.5 shrink-0 rounded-full bg-pink-400/75"
+                            className="h-1.5 w-1.5 shrink-0 rounded-full bg-highlight/75"
                             aria-label="New volunteer application"
                           />
                         )}
                         {item.href === "/trap-queue" && showIdleClaimFollowUpIndicator && (
                           <span
-                            className="h-1.5 w-1.5 shrink-0 rounded-full bg-pink-400/75"
+                            className="h-1.5 w-1.5 shrink-0 rounded-full bg-highlight/75"
                             aria-label="Claimed case needs follow-up"
                           />
                         )}

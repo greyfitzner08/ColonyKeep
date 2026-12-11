@@ -113,7 +113,7 @@ export function CaseCard({
                 </Badge>
               ) : null}
               {isMine ? (
-                <Badge className="bg-emerald-600 text-xs text-white hover:bg-emerald-600">
+                <Badge className="bg-success text-xs text-success-foreground hover:bg-success">
                   Yours
                 </Badge>
               ) : null}
@@ -143,12 +143,12 @@ export function CaseCard({
           <p className="text-xs text-muted-foreground">Team: {hr.assigned_team_name}</p>
         )}
         {hr.follow_up_due_date && new Date(hr.follow_up_due_date) < new Date() && (
-          <Badge variant="outline" className="text-orange-600 border-orange-300">
+          <Badge variant="outline" className="text-warning border-warning-border">
             Follow-up overdue
           </Badge>
         )}
         {lockOpenUntilClaim && (
-          <p className="text-xs text-amber-800 dark:text-amber-200">
+          <p className="text-xs text-warning-muted-foreground dark:text-warning-foreground">
             Claim this case before reviewing full details.
           </p>
         )}
@@ -160,7 +160,7 @@ export function CaseCard({
     <Card
       className={cn(
         "flex flex-col overflow-hidden",
-        isMine && "border-emerald-500/70 ring-1 ring-emerald-500/30"
+        isMine && "border-success/70 ring-1 ring-success/30"
       )}
     >
       {lockOpenUntilClaim ? (

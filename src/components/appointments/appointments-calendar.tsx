@@ -423,12 +423,12 @@ export function AppointmentsCalendar({
                             <div
                               key={appt.id}
                               className={cn(
-                                "truncate rounded px-1.5 py-0.5 text-[10px] text-white",
+                                "truncate rounded px-1.5 py-0.5 text-[10px]",
                                 appt.status === "available" && !isAppointmentDatePast(appt.date)
-                                  ? "bg-green-600"
+                                  ? "bg-success text-success-foreground"
                                   : appt.status === "available"
-                                    ? "bg-muted-foreground"
-                                    : "bg-blue-600"
+                                    ? "bg-muted-foreground text-background"
+                                    : "bg-info text-info-foreground"
                               )}
                             >
                               {appt.clinic_name}

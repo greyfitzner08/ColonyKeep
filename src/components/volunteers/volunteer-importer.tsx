@@ -238,7 +238,7 @@ export function VolunteerImporter({
           <Button variant="ghost" size="sm" onClick={downloadTemplate}>
             Download template
           </Button>
-          {message && <p className="text-sm text-green-700 w-full">{message}</p>}
+          {message && <p className="text-sm text-success-muted-foreground w-full">{message}</p>}
           {error && <p className="text-sm text-destructive w-full">{error}</p>}
         </CardContent>
       </Card>

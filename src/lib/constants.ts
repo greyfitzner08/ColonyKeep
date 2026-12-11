@@ -174,25 +174,25 @@ export function getRolePermissions(role: string | null | undefined) {
 }
 
 export const STATUS_COLORS: Record<HelpRequestStatus, string> = {
-  new_intake: "bg-blue-100 text-blue-800",
-  under_review: "bg-yellow-100 text-yellow-800",
-  needs_more_info: "bg-orange-100 text-orange-800",
-  routed_to_trap_team: "bg-purple-100 text-purple-800",
-  claimed: "bg-indigo-100 text-indigo-800",
-  appointment_needed: "bg-pink-100 text-pink-800",
-  appointment_reserved: "bg-cyan-100 text-cyan-800",
-  cat_trapped: "bg-cyan-100 text-cyan-800",
-  transported: "bg-cyan-100 text-cyan-800",
-  checked_in: "bg-cyan-100 text-cyan-800",
-  completed: "bg-green-100 text-green-800",
-  closed: "bg-gray-100 text-gray-800",
+  new_intake: "bg-info-muted text-info-muted-foreground",
+  under_review: "bg-warning-muted text-warning-muted-foreground",
+  needs_more_info: "bg-warning-muted text-warning-muted-foreground",
+  routed_to_trap_team: "bg-highlight-muted text-highlight-muted-foreground",
+  claimed: "bg-highlight-muted text-highlight-muted-foreground",
+  appointment_needed: "bg-highlight-muted text-highlight-muted-foreground",
+  appointment_reserved: "bg-info-muted text-info-muted-foreground",
+  cat_trapped: "bg-info-muted text-info-muted-foreground",
+  transported: "bg-info-muted text-info-muted-foreground",
+  checked_in: "bg-info-muted text-info-muted-foreground",
+  completed: "bg-success-muted text-success-muted-foreground",
+  closed: "bg-muted text-muted-foreground",
 };
 
 export const APPOINTMENT_STATUS_COLORS: Record<string, string> = {
-  available: "bg-green-100 text-green-800",
-  reserved: "bg-yellow-100 text-yellow-800",
-  confirmed_transport: "bg-blue-100 text-blue-800",
-  checked_in: "bg-purple-100 text-purple-800",
-  completed: "bg-gray-100 text-gray-800",
-  cancelled: "bg-red-100 text-red-800",
+  available: "bg-success-muted text-success-muted-foreground",
+  reserved: "bg-warning-muted text-warning-muted-foreground",
+  confirmed_transport: "bg-info-muted text-info-muted-foreground",
+  checked_in: "bg-highlight-muted text-highlight-muted-foreground",
+  completed: "bg-muted text-muted-foreground",
+  cancelled: "bg-destructive-muted text-destructive-muted-foreground",
 };

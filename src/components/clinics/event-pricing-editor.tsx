@@ -177,7 +177,7 @@ export function EventPricingEditor({ value, onChange }: EventPricingEditorProps)
       )}
 
       {mode === "sponsored" && (
-        <p className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-950 dark:bg-emerald-950/30 dark:text-emerald-100">
+        <p className="rounded-md bg-success-muted px-3 py-2 text-sm text-success-muted-foreground dark:bg-success/30 dark:text-success-foreground">
           This event is marked sponsored — public booking will show appointments as free.
         </p>
       )}

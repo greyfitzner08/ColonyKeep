@@ -44,7 +44,7 @@ export function BirthdayGate({ userName }: BirthdayGateProps) {
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-background/95 p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <Cake className="mx-auto h-10 w-10 text-pink-500 mb-2" />
+          <Cake className="mx-auto h-10 w-10 text-highlight-foreground mb-2" />
           <CardTitle>Add your birthday</CardTitle>
           <CardDescription>
             Hi {userName}! Before you continue, add your birthday. We use it for team feed

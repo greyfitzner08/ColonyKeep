@@ -29,7 +29,7 @@ export function SpotsLeftCounter({
           "flex items-center gap-4 rounded-xl border-4 px-5 py-4 shadow-sm",
           tone === "full" && "border-muted-foreground/40 bg-muted",
           tone === "urgent" &&
-            "border-amber-500 bg-amber-50 dark:border-amber-400 dark:bg-amber-950/40",
+            "border-warning bg-warning-muted dark:border-warning dark:bg-warning/40",
           tone === "open" && "border-primary bg-primary/15",
           className
         )}
@@ -38,7 +38,7 @@ export function SpotsLeftCounter({
           className={cn(
             "min-w-[3.5rem] text-center text-5xl font-extrabold tabular-nums leading-none",
             tone === "full" && "text-muted-foreground",
-            tone === "urgent" && "text-amber-800 dark:text-amber-200",
+            tone === "urgent" && "text-warning-muted-foreground dark:text-warning-foreground",
             tone === "open" && "text-primary"
           )}
         >
@@ -49,7 +49,7 @@ export function SpotsLeftCounter({
             className={cn(
               "text-lg font-bold leading-tight",
               tone === "full" && "text-muted-foreground",
-              tone === "urgent" && "text-amber-950 dark:text-amber-100",
+              tone === "urgent" && "text-warning-muted-foreground dark:text-warning-foreground",
               tone === "open" && "text-foreground"
             )}
           >
@@ -59,7 +59,7 @@ export function SpotsLeftCounter({
             className={cn(
               "mt-0.5 text-sm font-medium",
               tone === "urgent"
-                ? "text-amber-800 dark:text-amber-200"
+                ? "text-warning-muted-foreground dark:text-warning-foreground"
                 : "text-muted-foreground"
             )}
           >
@@ -82,7 +82,7 @@ export function SpotsLeftCounter({
         "flex min-w-[6.5rem] flex-col items-center rounded-xl border-4 px-3 py-2.5 text-center shadow-sm",
         tone === "full" && "border-muted-foreground/40 bg-muted text-muted-foreground",
         tone === "urgent" &&
-          "border-amber-500 bg-amber-50 text-amber-900 dark:border-amber-400 dark:bg-amber-950/40 dark:text-amber-100",
+          "border-warning bg-warning-muted text-warning-muted-foreground dark:border-warning dark:bg-warning/40 dark:text-warning-foreground",
         tone === "open" && "border-primary bg-primary/15 text-primary",
         className
       )}

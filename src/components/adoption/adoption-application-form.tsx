@@ -548,7 +548,7 @@ export function AdoptionApplicationForm({
     <div ref={formTopRef} className="mx-auto max-w-2xl scroll-mt-4 space-y-6 px-4 py-8">
       <div className="space-y-2 text-center">
         <BrandMark className="mx-auto h-12 w-auto" />
-        <p className="text-xs font-medium uppercase tracking-wide text-blue-800">
+        <p className="text-xs font-medium uppercase tracking-wide text-info-muted-foreground">
           Person applying to adopt
         </p>
         <h1 className="text-2xl font-semibold">Adoption application</h1>

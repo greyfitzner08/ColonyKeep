@@ -348,11 +348,11 @@ export function VolunteerProfileRoles({
             if you step back from those roles.
           </p>
           {hasCertOnFile ? (
-            <p className="text-sm text-green-700">
+            <p className="text-sm text-success-muted-foreground">
               Certificate on file{certFileName ? `: ${certFileName}` : ""}. Upload again to replace it.
             </p>
           ) : (
-            <p className="text-sm text-amber-700">No certificate uploaded yet.</p>
+            <p className="text-sm text-warning-muted-foreground">No certificate uploaded yet.</p>
           )}
           <Input
             type="file"
@@ -367,7 +367,7 @@ export function VolunteerProfileRoles({
         {error && <p className="text-sm text-destructive">{error}</p>}
 
         {needsCertForAdditions && (
-          <p className="text-sm text-amber-700">
+          <p className="text-sm text-warning-muted-foreground">
             Trapping-related roles need a TNVR certificate before staff can approve them. You can
             submit the request now and upload your certificate below.
           </p>

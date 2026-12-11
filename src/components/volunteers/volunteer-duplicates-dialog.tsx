@@ -454,7 +454,7 @@ export function VolunteerDuplicatesDialog({
                         className={cn(
                           "rounded-md border p-3 text-left transition-colors",
                           isKeep
-                            ? "border-emerald-400 bg-emerald-50/60 ring-1 ring-emerald-300"
+                            ? "border-success bg-success-muted/60 ring-1 ring-success-border"
                             : "hover:bg-muted/30"
                         )}
                       >
@@ -467,7 +467,7 @@ export function VolunteerDuplicatesDialog({
                           </div>
                           <Badge
                             variant={isKeep ? "default" : "outline"}
-                            className={cn(isKeep && "bg-emerald-700")}
+                            className={cn(isKeep && "bg-success")}
                           >
                             {isKeep ? "Keeping" : "Keep this one"}
                           </Badge>
@@ -489,12 +489,12 @@ export function VolunteerDuplicatesDialog({
                 </div>
 
                 {pair.extras.length > 0 && (
-                  <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+                  <div className="rounded-md border border-warning-border bg-warning-muted px-3 py-2 text-sm text-warning-muted-foreground">
                     <p className="font-medium flex items-center gap-1.5">
                       <AlertTriangle className="h-4 w-4 shrink-0" />
                       This group has {pair.extras.length + 2} matching records
                     </p>
-                    <p className="mt-1 text-amber-900">
+                    <p className="mt-1 text-warning-muted-foreground">
                       Resolve the pair below first, then reopen to review{" "}
                       {pair.extras.map((app) => app.full_name).join(", ")}.
                     </p>
@@ -509,7 +509,7 @@ export function VolunteerDuplicatesDialog({
                         <th
                           className={cn(
                             "px-3 py-2 font-medium",
-                            keepApplicationId === pair.left.id && "bg-emerald-50/80"
+                            keepApplicationId === pair.left.id && "bg-success-muted/80"
                           )}
                         >
                           {pair.left.full_name}
@@ -518,7 +518,7 @@ export function VolunteerDuplicatesDialog({
                         <th
                           className={cn(
                             "px-3 py-2 font-medium",
-                            keepApplicationId === pair.right.id && "bg-emerald-50/80"
+                            keepApplicationId === pair.right.id && "bg-success-muted/80"
                           )}
                         >
                           {pair.right.full_name}
@@ -532,14 +532,14 @@ export function VolunteerDuplicatesDialog({
                           key={row.label}
                           className={cn(
                             "border-t",
-                            row.differs && "bg-amber-50/70"
+                            row.differs && "bg-warning-muted/70"
                           )}
                         >
                           <td className="px-3 py-2 text-muted-foreground">{row.label}</td>
                           <td
                             className={cn(
                               "px-3 py-2 align-top",
-                              keepApplicationId === pair.left.id && "bg-emerald-50/40",
+                              keepApplicationId === pair.left.id && "bg-success-muted/40",
                               row.differs && keepApplicationId === pair.left.id && "font-medium"
                             )}
                           >
@@ -548,7 +548,7 @@ export function VolunteerDuplicatesDialog({
                           <td
                             className={cn(
                               "px-3 py-2 align-top",
-                              keepApplicationId === pair.right.id && "bg-emerald-50/40",
+                              keepApplicationId === pair.right.id && "bg-success-muted/40",
                               row.differs && keepApplicationId === pair.right.id && "font-medium"
                             )}
                           >

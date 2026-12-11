@@ -391,11 +391,11 @@ export function VolunteerRoleRequestsPanel({ requests }: VolunteerRoleRequestsPa
                     above after verifying an existing file.
                   </p>
                   {hasCert ? (
-                    <p className="text-sm text-green-700">
+                    <p className="text-sm text-success-muted-foreground">
                       Certificate on file{certFileName ? `: ${certFileName}` : ""}.
                     </p>
                   ) : (
-                    <p className="text-sm text-amber-700">No certificate file uploaded yet.</p>
+                    <p className="text-sm text-warning-muted-foreground">No certificate file uploaded yet.</p>
                   )}
                   <div className="flex flex-wrap items-center gap-2">
                     {state.tnvr_certificate_url ? (
@@ -430,7 +430,7 @@ export function VolunteerRoleRequestsPanel({ requests }: VolunteerRoleRequestsPa
                   return (
                     <div
                       key={role}
-                      className={`rounded-md border px-3 py-2 ${ready ? "bg-green-50" : "bg-amber-50"}`}
+                      className={`rounded-md border px-3 py-2 ${ready ? "bg-success-muted" : "bg-warning-muted"}`}
                     >
                       <p className="font-medium">{roleLabel(role)}</p>
                       {ready ? (

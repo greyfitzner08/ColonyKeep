@@ -19,10 +19,10 @@ export const TRAP_EQUIPMENT_STATUSES: { value: TrapEquipmentStatus; label: strin
 ];
 
 export const EQUIPMENT_STATUS_COLORS: Record<TrapEquipmentStatus, string> = {
-  available: "bg-green-100 text-green-800 border-green-200",
-  loaned: "bg-amber-100 text-amber-900 border-amber-200",
-  maintenance: "bg-orange-100 text-orange-900 border-orange-200",
-  retired: "bg-gray-100 text-gray-700 border-gray-200",
+  available: "bg-success-muted text-success-muted-foreground border-success-border",
+  loaned: "bg-warning-muted text-warning-muted-foreground border-warning-border",
+  maintenance: "bg-warning-muted text-warning-muted-foreground border-warning-border",
+  retired: "bg-muted text-muted-foreground border-border",
 };
 
 export function equipmentTypeLabel(type: TrapEquipmentType): string {

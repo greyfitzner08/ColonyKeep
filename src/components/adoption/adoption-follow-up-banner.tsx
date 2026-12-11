@@ -110,8 +110,8 @@ export function AdoptionFollowUpBanner({
 
   return (
     <>
-      <div className="flex items-start gap-2 rounded-md border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-950 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-100">
-        <HeartHandshake className="mt-0.5 h-4 w-4 shrink-0 text-sky-700 dark:text-sky-300" />
+      <div className="flex items-start gap-2 rounded-md border border-info-border bg-info-muted px-3 py-2 text-sm text-info-muted-foreground dark:border-info dark:bg-info/40 dark:text-info-foreground">
+        <HeartHandshake className="mt-0.5 h-4 w-4 shrink-0 text-info-muted-foreground dark:text-info" />
         <div className="min-w-0 flex-1 space-y-2">
           <p className="font-medium">Adoption follow-ups due</p>
           <ul className="space-y-1.5">
@@ -127,7 +127,7 @@ export function AdoptionFollowUpBanner({
                   type="button"
                   size="sm"
                   variant="outline"
-                  className="h-7 border-sky-300 bg-background/80 text-sky-950 hover:bg-background"
+                  className="h-7 border-info-border bg-background/80 text-info-muted-foreground hover:bg-background"
                   onClick={() => openUpdate(alert)}
                 >
                   Update

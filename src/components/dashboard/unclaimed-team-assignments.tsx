@@ -22,10 +22,10 @@ export function UnclaimedTeamAssignments({ cases }: UnclaimedTeamAssignmentsProp
   if (cases.length === 0) return null;
 
   return (
-    <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-4 space-y-3">
+    <div className="rounded-lg border border-warning-border bg-warning-muted/50 p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-sm font-semibold text-amber-950">
+          <p className="text-sm font-semibold text-warning-muted-foreground">
             Unclaimed team assignments ({cases.length})
           </p>
           <p className="text-xs text-muted-foreground">
@@ -88,7 +88,7 @@ export function UnclaimedTeamAssignments({ cases }: UnclaimedTeamAssignmentsProp
 
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {followUpOverdue && (
-                  <Badge variant="outline" className="text-xs text-orange-700 border-orange-300">
+                  <Badge variant="outline" className="text-xs text-warning-muted-foreground border-warning-border">
                     Follow-up overdue
                   </Badge>
                 )}

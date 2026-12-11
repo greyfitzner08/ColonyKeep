@@ -24,17 +24,17 @@ export function PendingClinicResultsBanner({ appointments }: PendingClinicResult
 
   return (
     <>
-      <Card className="border-orange-300 bg-orange-50/80 dark:border-orange-900 dark:bg-orange-950/30">
+      <Card className="border-warning-border bg-warning-muted/80 dark:border-warning dark:bg-warning/30">
         <CardContent className="py-4 space-y-3">
           <div className="flex items-start gap-3">
-            <AlertCircle className="h-5 w-5 shrink-0 text-orange-600 mt-0.5" />
+            <AlertCircle className="h-5 w-5 shrink-0 text-warning mt-0.5" />
             <div className="space-y-1">
-              <p className="font-medium text-orange-900 dark:text-orange-100">
+              <p className="font-medium text-warning-muted-foreground dark:text-warning-foreground">
                 {appointments.length === 1
                   ? "Log clinic results for your appointment"
                   : `${appointments.length} appointments need clinic results`}
               </p>
-              <p className="text-sm text-orange-800/90 dark:text-orange-200/90">
+              <p className="text-sm text-warning-muted-foreground/90 dark:text-warning-foreground/90">
                 The day after a reserved appointment, record the same cat details as when adding a
                 tracked cat — name, gender, colors, microchip, medical notes, age, and foster plan.
               </p>
@@ -45,7 +45,7 @@ export function PendingClinicResultsBanner({ appointments }: PendingClinicResult
             {appointments.map((appointment) => (
               <div
                 key={appointment.id}
-                className="flex flex-col gap-2 rounded-md border border-orange-200/80 bg-background/80 px-3 py-2 sm:flex-row sm:items-center sm:justify-between dark:border-orange-900/60"
+                className="flex flex-col gap-2 rounded-md border border-warning-border/80 bg-background/80 px-3 py-2 sm:flex-row sm:items-center sm:justify-between dark:border-warning/60"
               >
                 <div className="text-sm">
                   <p className="font-medium">

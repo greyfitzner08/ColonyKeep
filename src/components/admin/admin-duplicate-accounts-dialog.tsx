@@ -306,8 +306,8 @@ export function AdminDuplicateAccountsDialog({
                         key={profile.id}
                         className={cn(
                           "rounded-md border p-3",
-                          isKeep && "border-emerald-300 bg-emerald-50/50",
-                          isMerge && "border-amber-300 bg-amber-50/40"
+                          isKeep && "border-success-border bg-success-muted/50",
+                          isMerge && "border-warning-border bg-warning-muted/40"
                         )}
                       >
                         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -383,10 +383,10 @@ export function AdminDuplicateAccountsDialog({
                         <thead className="bg-muted/40 text-left">
                           <tr>
                             <th className="px-3 py-2 font-medium">Field</th>
-                            <th className="px-3 py-2 font-medium bg-emerald-50/80">
+                            <th className="px-3 py-2 font-medium bg-success-muted/80">
                               Keep · {keepProfile.full_name || keepProfile.email}
                             </th>
-                            <th className="px-3 py-2 font-medium bg-amber-50/80">
+                            <th className="px-3 py-2 font-medium bg-warning-muted/80">
                               Merge away · {mergeProfile.full_name || mergeProfile.email}
                             </th>
                           </tr>
@@ -395,7 +395,7 @@ export function AdminDuplicateAccountsDialog({
                           {buildProfileCompareRows(keepProfile, mergeProfile).map((row) => (
                             <tr
                               key={row.label}
-                              className={cn("border-t", row.differs && "bg-amber-50/70")}
+                              className={cn("border-t", row.differs && "bg-warning-muted/70")}
                             >
                               <td className="px-3 py-2 text-muted-foreground">{row.label}</td>
                               <td className={cn("px-3 py-2", row.differs && "font-medium")}>

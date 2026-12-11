@@ -41,7 +41,7 @@ export function ServiceCatalogDisplay({
   return (
     <div className="space-y-4">
       {mode === "sponsored" && (
-        <p className="font-semibold text-base text-emerald-800 dark:text-emerald-200">
+        <p className="font-semibold text-base text-success-muted-foreground dark:text-success-foreground">
           Sponsored clinic — appointments are free
         </p>
       )}
@@ -88,10 +88,10 @@ export function ServiceCatalogDisplay({
             {included.map((item) => (
               <li
                 key={item.name}
-                className="flex items-start gap-2 rounded-md bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/60 px-3 py-2 text-sm"
+                className="flex items-start gap-2 rounded-md bg-success-muted dark:bg-success/30 border border-success-border/60 px-3 py-2 text-sm"
               >
-                <Check className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                <span className="font-medium text-emerald-950 dark:text-emerald-100">{item.name}</span>
+                <Check className="h-4 w-4 text-success shrink-0 mt-0.5" />
+                <span className="font-medium text-success-muted-foreground dark:text-success-foreground">{item.name}</span>
               </li>
             ))}
           </ul>

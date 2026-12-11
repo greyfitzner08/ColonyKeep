@@ -136,7 +136,7 @@ export function IntakeCaseTable({
                 </Badge>
               ) : null}
               {isMine ? (
-                <Badge className="bg-emerald-600 text-xs text-white hover:bg-emerald-600">
+                <Badge className="bg-success text-xs text-success-foreground hover:bg-success">
                   Yours
                 </Badge>
               ) : null}

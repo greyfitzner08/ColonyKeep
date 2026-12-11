@@ -25,20 +25,20 @@ export function CaseFollowUpAlert({
   }
 
   return (
-    <div className="rounded-lg border border-orange-300 bg-orange-50 px-4 py-3">
+    <div className="rounded-lg border border-warning-border bg-warning-muted px-4 py-3">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
-          <p className="flex items-center gap-2 text-sm font-medium text-orange-950">
+          <p className="flex items-center gap-2 text-sm font-medium text-warning-muted-foreground">
             <Flag className="h-4 w-4 shrink-0" />
             Follow-up needed
           </p>
           {activeNotes.length > 0 && (
-            <p className="text-sm text-orange-900">
+            <p className="text-sm text-warning-muted-foreground">
               {activeNotes.length} open follow-up note{activeNotes.length === 1 ? "" : "s"} on this case.
             </p>
           )}
           {helpRequest.follow_up_due_date && (
-            <p className="text-sm text-orange-900">
+            <p className="text-sm text-warning-muted-foreground">
               Follow-up due {formatDate(helpRequest.follow_up_due_date)}
               {overdueDueDate ? " (overdue)" : ""}.
             </p>
@@ -48,7 +48,7 @@ export function CaseFollowUpAlert({
           type="button"
           size="sm"
           variant="outline"
-          className="shrink-0 border-orange-400 bg-white text-orange-950 hover:bg-orange-100"
+          className="shrink-0 border-warning bg-white text-warning-muted-foreground hover:bg-warning-muted"
           onClick={onResolveAll}
           disabled={resolving}
         >

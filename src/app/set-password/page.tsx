@@ -70,7 +70,7 @@ function SetPasswordForm() {
           </Link>
           {success ? (
             <>
-              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-700">
+              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-success-muted text-success-muted-foreground">
                 <CheckCircle2 className="h-7 w-7" aria-hidden />
               </div>
               <CardTitle>Password updated</CardTitle>

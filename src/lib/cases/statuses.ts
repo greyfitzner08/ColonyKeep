@@ -12,10 +12,10 @@ export const CASE_LIFECYCLE_STATUSES: { value: CaseLifecycleStatus; label: strin
 ];
 
 export const LIFECYCLE_STATUS_COLORS: Record<CaseLifecycleStatus, string> = {
-  open: "bg-sky-100 text-sky-800",
-  in_progress: "bg-amber-100 text-amber-900",
-  on_hold: "bg-orange-100 text-orange-900",
-  closed: "bg-slate-200 text-slate-700",
+  open: "bg-info-muted text-info-muted-foreground",
+  in_progress: "bg-warning-muted text-warning-muted-foreground",
+  on_hold: "bg-destructive-muted text-destructive-muted-foreground",
+  closed: "bg-muted text-muted-foreground",
 };
 
 const TRAP_WORKFLOW_STATUSES = new Set<HelpRequestStatus>([

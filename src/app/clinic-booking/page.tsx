@@ -436,15 +436,15 @@ function ClinicBookingContent() {
           <CardContent className="space-y-4">
             <div
               role="alert"
-              className="rounded-lg border-2 border-amber-500 bg-amber-50 px-4 py-3 text-sm"
+              className="rounded-lg border-2 border-warning bg-warning-muted px-4 py-3 text-sm"
             >
               <div className="flex gap-3">
-                <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600" />
+                <AlertTriangle className="h-5 w-5 shrink-0 text-warning" />
                 <div>
-                  <p className="font-semibold text-amber-950">
+                  <p className="font-semibold text-warning-muted-foreground">
                     Your spot is NOT confirmed until you receive a confirmation email
                   </p>
-                  <p className="mt-1 text-amber-900/90">
+                  <p className="mt-1 text-warning-muted-foreground/90">
                     We received your request for {spots.length} cat
                     {spots.length === 1 ? "" : "s"}. Our team will review it and email you at{" "}
                     <strong>{contact.contact_email}</strong> when your spot is approved.
@@ -481,7 +481,7 @@ function ClinicBookingContent() {
             )}
             {normalizePricingMode(selectedEvent.pricing_mode) === "sponsored" &&
               calculateGrandTotal() === 0 && (
-                <div className="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-950 dark:border-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-100">
+                <div className="rounded-lg border border-success-border bg-success-muted px-4 py-3 text-sm text-success-muted-foreground dark:border-success dark:bg-success/30 dark:text-success-foreground">
                   This clinic is sponsored — no payment is required for your appointment.
                 </div>
               )}
@@ -526,9 +526,9 @@ function ClinicBookingContent() {
             {events.length > 0 && !events.every((event) => isEventPastDate(event.date)) && (
               <div
                 role="alert"
-                className="flex gap-2 rounded-md border border-amber-400/80 bg-amber-50 px-3 py-2 text-sm text-amber-950"
+                className="flex gap-2 rounded-md border border-warning/80 bg-warning-muted px-3 py-2 text-sm text-warning-muted-foreground"
               >
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
                 <p>
                   <span className="font-semibold">Cats must already be in a trap. </span>
                   Only claim a spot once you for certain have them secured. No-shows lose future
@@ -579,7 +579,7 @@ function ClinicBookingContent() {
               <div
                 className={`sticky top-0 z-30 -mx-1 rounded-lg border-2 px-4 py-3 shadow-md ${
                   holdPaused
-                    ? "border-amber-500 bg-amber-50 text-amber-950"
+                    ? "border-warning bg-warning-muted text-warning-muted-foreground"
                     : "border-destructive bg-destructive text-destructive-foreground"
                 }`}
               >
@@ -841,7 +841,7 @@ function ClinicBookingContent() {
                 </div>
                 <div
                   role="alert"
-                  className="rounded-lg border-2 border-amber-500 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+                  className="rounded-lg border-2 border-warning bg-warning-muted px-4 py-3 text-sm text-warning-muted-foreground"
                 >
                   <p className="font-semibold">
                     Cats must already be in a trap before you claim a spot

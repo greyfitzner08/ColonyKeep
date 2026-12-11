@@ -618,17 +618,17 @@ export function TrackedCatCard({
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 {isFixed && (
-                  <Badge variant="default" className="bg-emerald-600 hover:bg-emerald-600/90">
+                  <Badge variant="default" className="bg-success hover:bg-success/90">
                     Fixed at clinic
                   </Badge>
                 )}
                 {alreadyFixed && (
-                  <Badge variant="default" className="bg-violet-700 hover:bg-violet-700/90">
+                  <Badge variant="default" className="bg-highlight hover:bg-highlight/90">
                     Already fixed
                   </Badge>
                 )}
                 {wentToFacility && (
-                  <Badge variant="default" className="bg-sky-700 hover:bg-sky-700/90">
+                  <Badge variant="default" className="bg-info hover:bg-info/90">
                     {transferredUnfixed ? "Transferred, not fixed" : "Transferred"}
                   </Badge>
                 )}

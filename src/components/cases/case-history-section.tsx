@@ -145,7 +145,7 @@ export function CaseHistorySection({
                 size="sm"
                 className={cn(
                   "h-8 px-2.5 text-xs",
-                  followUp && "border-orange-500 bg-orange-50 text-orange-950"
+                  followUp && "border-warning bg-warning-muted text-warning-muted-foreground"
                 )}
                 aria-pressed={followUp}
                 onClick={() => setFollowUp((value) => !value)}
@@ -219,7 +219,7 @@ export function CaseHistorySection({
                         Follow-up complete
                       </Badge>
                     ) : (
-                      <Badge className="bg-orange-100 px-1.5 py-0 text-[10px] text-orange-900 hover:bg-orange-100">
+                      <Badge className="bg-warning-muted px-1.5 py-0 text-[10px] text-warning-muted-foreground hover:bg-warning-muted">
                         Follow-up
                       </Badge>
                     )

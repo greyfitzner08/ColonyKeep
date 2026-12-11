@@ -640,8 +640,138 @@ export function brandingFontCssVars(branding: BrandingFonts = {}): Record<string
 export type BrandingThemeColors = Pick<PlatformBranding, "primary_color" | "sidebar_color"> &
   Partial<Pick<PlatformBranding, "accent_color" | "secondary_color" | "brand_colors">>;
 
-function foregroundForFill(fill: HslColor): string {
-  return fill.l > 55 ? "0 0% 10%" : "0 0% 100%";
+const WHITE: HslColor = { h: 0, s: 0, l: 100 };
+const NEAR_BLACK: HslColor = { h: 0, s: 0, l: 10 };
+const WCAG_AA_TEXT = 4.5;
+
+function srgbChannelToLinear(channel: number): number {
+  const c = channel / 255;
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+}
+
+function relativeLuminance(color: HslColor): number {
+  const { r, g, b } = hslToRgb(color);
+  const R = srgbChannelToLinear(r);
+  const G = srgbChannelToLinear(g);
+  const B = srgbChannelToLinear(b);
+  return 0.2126 * R + 0.7152 * G + 0.0722 * B;
+}
+
+function contrastRatio(a: HslColor, b: HslColor): number {
+  const l1 = relativeLuminance(a);
+  const l2 = relativeLuminance(b);
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function hslToRgb(color: HslColor): { r: number; g: number; b: number } {
+  const h = ((color.h % 360) + 360) % 360;
+  const s = clamp(color.s, 0, 100) / 100;
+  const l = clamp(color.l, 0, 100) / 100;
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = l - c / 2;
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  if (h < 60) [r, g, b] = [c, x, 0];
+  else if (h < 120) [r, g, b] = [x, c, 0];
+  else if (h < 180) [r, g, b] = [0, c, x];
+  else if (h < 240) [r, g, b] = [0, x, c];
+  else if (h < 300) [r, g, b] = [x, 0, c];
+  else [r, g, b] = [c, 0, x];
+  return {
+    r: Math.round((r + m) * 255),
+    g: Math.round((g + m) * 255),
+    b: Math.round((b + m) * 255),
+  };
+}
+
+/** Prefer white or near-black text that meets WCAG AA against the fill. */
+function accessibleForeground(fill: HslColor): string {
+  return contrastRatio(fill, WHITE) >= contrastRatio(fill, NEAR_BLACK)
+    ? "0 0% 100%"
+    : hslChannels(NEAR_BLACK.h, NEAR_BLACK.s, NEAR_BLACK.l);
+}
+
+function ensureContrastOnWhite(color: HslColor, minRatio = WCAG_AA_TEXT): HslColor {
+  let next = { ...color };
+  let guard = 0;
+  while (contrastRatio(next, WHITE) < minRatio && next.l > 4 && guard < 40) {
+    next = { ...next, l: next.l - 2 };
+    guard += 1;
+  }
+  if (contrastRatio(next, WHITE) < minRatio) {
+    next = { ...next, s: clamp(next.s + 8, 0, 100) };
+  }
+  return next;
+}
+
+function softSurface(base: HslColor, lightness = 95, saturationScale = 0.35): HslColor {
+  return {
+    h: base.h,
+    s: clamp(base.s * saturationScale, 8, 55),
+    l: lightness,
+  };
+}
+
+function softBorder(base: HslColor): HslColor {
+  return {
+    h: base.h,
+    s: clamp(base.s * 0.45, 10, 55),
+    l: 78,
+  };
+}
+
+function softForeground(base: HslColor, surface: HslColor): HslColor {
+  let next = { ...base, l: clamp(base.l, 18, 42), s: clamp(base.s, 35, 85) };
+  let guard = 0;
+  while (contrastRatio(next, surface) < WCAG_AA_TEXT && next.l > 8 && guard < 40) {
+    next = { ...next, l: next.l - 2 };
+    guard += 1;
+  }
+  return next;
+}
+
+/**
+ * Solid brand tone for fills/buttons/links.
+ * Preserves hue; darkens until white text meets AA so `bg-primary` and `text-primary`
+ * share one accessible token.
+ */
+function solidTone(base: HslColor): { fill: HslColor; foreground: string } {
+  let fill = { ...base };
+  if (contrastRatio(fill, WHITE) < WCAG_AA_TEXT) {
+    fill = ensureContrastOnWhite(fill, WCAG_AA_TEXT);
+  }
+  return { fill, foreground: accessibleForeground(fill) };
+}
+
+function toneVars(prefix: string, base: HslColor): Record<string, string> {
+  const solid = solidTone(base);
+  const muted = softSurface(base);
+  const mutedFg = softForeground(base, muted);
+  const border = softBorder(base);
+  return {
+    [`--${prefix}`]: hslChannels(solid.fill.h, solid.fill.s, solid.fill.l),
+    [`--${prefix}-foreground`]: solid.foreground,
+    [`--${prefix}-muted`]: hslChannels(muted.h, muted.s, muted.l),
+    [`--${prefix}-muted-foreground`]: hslChannels(mutedFg.h, mutedFg.s, mutedFg.l),
+    [`--${prefix}-border`]: hslChannels(border.h, border.s, border.l),
+  };
+}
+
+function hueInRange(h: number, min: number, max: number): boolean {
+  if (min <= max) return h >= min && h <= max;
+  return h >= min || h <= max;
+}
+
+function pickPaletteColor(
+  colors: HslColor[],
+  minHue: number,
+  maxHue: number
+): HslColor | null {
+  return colors.find((color) => hueInRange(color.h, minHue, maxHue)) ?? null;
 }
 
 function brandingPaletteCssVars(brandColors: BrandColorSwatch[] | undefined): Record<string, string> {
@@ -650,6 +780,7 @@ function brandingPaletteCssVars(brandColors: BrandColorSwatch[] | undefined): Re
   (brandColors ?? []).forEach((swatch, index) => {
     const hsl = hexToHsl(swatch.color);
     if (!hsl) return;
+    const solid = solidTone(hsl);
     let slug = brandColorSlug(swatch.name);
     let suffix = 2;
     while (seen.has(slug)) {
@@ -657,51 +788,108 @@ function brandingPaletteCssVars(brandColors: BrandColorSwatch[] | undefined): Re
       suffix += 1;
     }
     seen.add(slug);
-    const channels = hslChannels(hsl.h, hsl.s, hsl.l);
+    const channels = hslChannels(solid.fill.h, solid.fill.s, solid.fill.l);
     vars[`--brand-${slug}`] = channels;
+    vars[`--brand-${slug}-foreground`] = solid.foreground;
     vars[`--brand-${index + 1}`] = channels;
+    vars[`--brand-${index + 1}-foreground`] = solid.foreground;
   });
   return vars;
 }
 
-/** CSS custom properties (HSL channel form) derived from branding colors. */
+/** CSS custom properties (HSL channel form) derived from branding colors with WCAG AA contrast. */
 export function brandingThemeCssVars(
   branding: BrandingThemeColors & BrandingFonts
 ): Record<string, string> {
-  const primary = hexToHsl(branding.primary_color) ?? hexToHsl(DEFAULT_PRIMARY_COLOR)!;
-  const sidebar = hexToHsl(branding.sidebar_color) ?? hexToHsl(DEFAULT_SIDEBAR_COLOR)!;
-  const accent =
-    (branding.accent_color ? hexToHsl(branding.accent_color) : null) ??
-    ({ h: primary.h, s: Math.min(primary.s, 40), l: 92 } satisfies HslColor);
-  const secondary =
+  const primaryBase = hexToHsl(branding.primary_color) ?? hexToHsl(DEFAULT_PRIMARY_COLOR)!;
+  const sidebarBase = hexToHsl(branding.sidebar_color) ?? hexToHsl(DEFAULT_SIDEBAR_COLOR)!;
+  const accentBase =
+    (branding.accent_color ? hexToHsl(branding.accent_color) : null) ?? primaryBase;
+  const secondaryBase =
     (branding.secondary_color ? hexToHsl(branding.secondary_color) : null) ??
-    ({ h: primary.h, s: Math.min(primary.s, 30), l: 94 } satisfies HslColor);
-  const hue = primary.h;
-  const primaryForeground = foregroundForFill(primary);
-  const accentForeground = foregroundForFill(accent);
-  const secondaryForeground = foregroundForFill(secondary);
-  const sidebarForeground =
-    sidebar.l > 55 ? hslChannels(sidebar.h, 25, 15) : hslChannels(sidebar.h, 20, 90);
-  const sidebarAccentL = sidebar.l > 55 ? clamp(sidebar.l - 8, 0, 100) : clamp(sidebar.l + 6, 0, 100);
-  const sidebarBorderL = sidebar.l > 55 ? clamp(sidebar.l - 12, 0, 100) : clamp(sidebar.l + 8, 0, 100);
+    softSurface(primaryBase, 94, 0.3);
+
+  const paletteHsl = (branding.brand_colors ?? [])
+    .map((swatch) => hexToHsl(swatch.color))
+    .filter((color): color is HslColor => Boolean(color));
+
+  const warningBase =
+    pickPaletteColor(paletteHsl, 15, 55) ??
+    ({ h: 32, s: 90, l: 48 } satisfies HslColor);
+  const highlightBase =
+    pickPaletteColor(paletteHsl, 250, 310) ??
+    ({ h: accentBase.h, s: clamp(accentBase.s, 45, 80), l: clamp(accentBase.l, 28, 48) } satisfies HslColor);
+  const infoBase =
+    pickPaletteColor(paletteHsl, 175, 220) ??
+    primaryBase;
+  const successBase =
+    pickPaletteColor(paletteHsl, 95, 165) ??
+    ({ h: 152, s: clamp(primaryBase.s, 40, 70), l: 32 } satisfies HslColor);
+
+  const primarySolid = solidTone(primaryBase);
+  const accentMuted = softSurface(accentBase, 92, 0.4);
+  const accentMutedFg = softForeground(accentBase, accentMuted);
+  const secondarySolid = solidTone(secondaryBase);
+  const secondaryIsSoft = secondaryBase.l >= 85;
+  const secondaryFill = secondaryIsSoft ? softSurface(primaryBase, 94, 0.28) : secondarySolid.fill;
+  const secondaryFgColor = secondaryIsSoft
+    ? softForeground(primaryBase, secondaryFill)
+    : null;
+  const secondaryForeground = secondaryFgColor
+    ? hslChannels(secondaryFgColor.h, secondaryFgColor.s, secondaryFgColor.l)
+    : secondarySolid.foreground;
+
+  const muted = softSurface(primaryBase, 96, 0.22);
+  const mutedFg = softForeground(
+    { h: primaryBase.h, s: Math.min(primaryBase.s, 25), l: 40 },
+    muted
+  );
+  const border = softBorder(primaryBase);
+  const foreground = ensureContrastOnWhite({
+    h: primaryBase.h,
+    s: Math.min(primaryBase.s, 35),
+    l: 12,
+  });
+
+  const sidebarSolid = solidTone(sidebarBase);
+  const sidebarAccent =
+    sidebarBase.l > 55
+      ? { ...sidebarBase, l: clamp(sidebarBase.l - 8, 0, 100) }
+      : { ...sidebarBase, l: clamp(sidebarBase.l + 8, 0, 100) };
+  const sidebarBorder =
+    sidebarBase.l > 55
+      ? { ...sidebarBase, l: clamp(sidebarBase.l - 12, 0, 100), s: Math.min(sidebarBase.s, 35) }
+      : { ...sidebarBase, l: clamp(sidebarBase.l + 10, 0, 100), s: Math.min(sidebarBase.s, 35) };
+
+  const destructiveBase = { h: 0, s: 72, l: 42 } satisfies HslColor;
 
   return {
-    "--primary": hslChannels(primary.h, primary.s, primary.l),
-    "--primary-foreground": primaryForeground,
-    "--ring": hslChannels(primary.h, primary.s, primary.l),
-    "--secondary": hslChannels(secondary.h, secondary.s, secondary.l),
+    "--background": "0 0% 100%",
+    "--foreground": hslChannels(foreground.h, foreground.s, foreground.l),
+    "--card": "0 0% 100%",
+    "--card-foreground": hslChannels(foreground.h, foreground.s, foreground.l),
+    "--popover": "0 0% 100%",
+    "--popover-foreground": hslChannels(foreground.h, foreground.s, foreground.l),
+    "--primary": hslChannels(primarySolid.fill.h, primarySolid.fill.s, primarySolid.fill.l),
+    "--primary-foreground": primarySolid.foreground,
+    "--ring": hslChannels(primarySolid.fill.h, primarySolid.fill.s, primarySolid.fill.l),
+    "--secondary": hslChannels(secondaryFill.h, secondaryFill.s, secondaryFill.l),
     "--secondary-foreground": secondaryForeground,
-    "--muted": hslChannels(hue, Math.min(primary.s, 20), 96),
-    "--muted-foreground": hslChannels(hue, Math.min(primary.s, 15), 45),
-    "--accent": hslChannels(accent.h, accent.s, accent.l),
-    "--accent-foreground": accentForeground,
-    "--border": hslChannels(hue, Math.min(primary.s, 20), 88),
-    "--input": hslChannels(hue, Math.min(primary.s, 20), 88),
-    "--foreground": hslChannels(hue, Math.min(primary.s, 40), 10),
-    "--sidebar": hslChannels(sidebar.h, sidebar.s, sidebar.l),
-    "--sidebar-foreground": sidebarForeground,
-    "--sidebar-accent": hslChannels(sidebar.h, sidebar.s, sidebarAccentL),
-    "--sidebar-border": hslChannels(sidebar.h, Math.min(sidebar.s, 35), sidebarBorderL),
+    "--muted": hslChannels(muted.h, muted.s, muted.l),
+    "--muted-foreground": hslChannels(mutedFg.h, mutedFg.s, mutedFg.l),
+    "--accent": hslChannels(accentMuted.h, accentMuted.s, accentMuted.l),
+    "--accent-foreground": hslChannels(accentMutedFg.h, accentMutedFg.s, accentMutedFg.l),
+    "--border": hslChannels(border.h, border.s, border.l),
+    "--input": hslChannels(border.h, border.s, border.l),
+    "--sidebar": hslChannels(sidebarSolid.fill.h, sidebarSolid.fill.s, sidebarSolid.fill.l),
+    "--sidebar-foreground": accessibleForeground(sidebarSolid.fill),
+    "--sidebar-accent": hslChannels(sidebarAccent.h, sidebarAccent.s, sidebarAccent.l),
+    "--sidebar-border": hslChannels(sidebarBorder.h, sidebarBorder.s, sidebarBorder.l),
+    ...toneVars("success", successBase),
+    ...toneVars("warning", warningBase),
+    ...toneVars("info", infoBase),
+    ...toneVars("highlight", highlightBase),
+    ...toneVars("destructive", destructiveBase),
     ...brandingPaletteCssVars(branding.brand_colors),
     ...brandingFontCssVars(branding),
   };

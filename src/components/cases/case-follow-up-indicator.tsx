@@ -15,7 +15,7 @@ export function CaseFollowUpIndicator({ helpRequest, className }: CaseFollowUpIn
 
   return (
     <span
-      className={cn("inline-flex shrink-0 text-orange-600", className)}
+      className={cn("inline-flex shrink-0 text-warning", className)}
       title="Follow-up noted in case comments"
       aria-label="Follow-up noted in case comments"
     >

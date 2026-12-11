@@ -191,9 +191,9 @@ export function ConfigurableDashboard({
         return communityStats ? <CommunityStatsDisplay stats={communityStats} /> : null;
       case "overdue-followups":
         return (
-          <Card className="border-orange-200 bg-orange-50">
+          <Card className="border-warning-border bg-warning-muted">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-orange-800">
+              <CardTitle className="flex items-center gap-2 text-warning-muted-foreground">
                 <AlertTriangle className="h-5 w-5" />
                 Your Overdue Follow-ups ({overdueFollowUps.length})
               </CardTitle>
@@ -207,7 +207,7 @@ export function ConfigurableDashboard({
                     className="flex items-center justify-between text-sm hover:underline"
                   >
                     <span>{hr.case_number}</span>
-                    <Badge variant="outline" className="text-orange-600">
+                    <Badge variant="outline" className="text-warning">
                       Due {formatDate(hr.follow_up_due_date)}
                     </Badge>
                   </Link>

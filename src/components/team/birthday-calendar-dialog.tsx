@@ -69,7 +69,7 @@ function CopyDayEmailsButton({
       type="button"
       variant="ghost"
       size="icon"
-      className="absolute right-1.5 top-1.5 h-7 w-7 text-pink-800 hover:bg-pink-100/80 hover:text-pink-900"
+      className="absolute right-1.5 top-1.5 h-7 w-7 text-highlight-muted-foreground hover:bg-highlight-muted/80 hover:text-highlight-muted-foreground"
       aria-label={copied ? `Copied email for ${dayLabel}` : `Copy email for ${dayLabel}`}
       title={copied ? "Copied" : "Copy email"}
       onClick={() => {
@@ -102,8 +102,8 @@ function BirthdayNameChip({
         "inline-flex max-w-full items-center rounded-md border px-2 py-0.5",
         "text-xs font-medium leading-snug",
         partner
-          ? "border-sky-200 bg-sky-50 text-sky-950"
-          : "border-pink-100 bg-pink-50 text-pink-950",
+          ? "border-info-border bg-info-muted text-info-muted-foreground"
+          : "border-highlight-border bg-highlight-muted text-highlight-muted-foreground",
         wrap ? "whitespace-normal text-left" : "whitespace-nowrap",
         className
       )}
@@ -185,7 +185,7 @@ export function BirthdayCalendarDialog({
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Cake className="h-5 w-5 text-pink-500" />
+            <Cake className="h-5 w-5 text-highlight-foreground" />
             Team birthdays
           </DialogTitle>
           <DialogDescription>
@@ -278,7 +278,7 @@ export function BirthdayCalendarDialog({
                     className={cn(
                       "relative flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-start sm:gap-4",
                       canCopyEmails && "pr-10",
-                      isToday(group.date) && "border-pink-300 bg-pink-50/40"
+                      isToday(group.date) && "border-highlight-border bg-highlight-muted/40"
                     )}
                   >
                     {canCopyEmails && (
@@ -296,7 +296,7 @@ export function BirthdayCalendarDialog({
                       <p
                         className={cn(
                           "text-sm font-semibold",
-                          isToday(group.date) && "text-pink-700"
+                          isToday(group.date) && "text-highlight-muted-foreground"
                         )}
                       >
                         {formatDate(group.date)}
@@ -334,10 +334,10 @@ export function BirthdayCalendarDialog({
                     className={cn(
                       "min-h-[5.5rem] rounded-md border p-1.5 text-left",
                       inMonth ? "bg-background" : "bg-muted/30 text-muted-foreground",
-                      isToday(date) && "border-pink-300 ring-1 ring-pink-200"
+                      isToday(date) && "border-highlight-border ring-1 ring-highlight-border"
                     )}
                   >
-                    <p className={cn("text-xs font-medium", isToday(date) && "text-pink-700")}>
+                    <p className={cn("text-xs font-medium", isToday(date) && "text-highlight-muted-foreground")}>
                       {date.getDate()}
                     </p>
                     <div className="mt-1 flex flex-col gap-0.5">
@@ -392,7 +392,7 @@ export function BirthdayCalendarDialog({
                     className={cn(
                       "relative flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-start sm:gap-4",
                       canCopyEmails && "pr-10",
-                      isToday(day) && "border-pink-300 bg-pink-50/40"
+                      isToday(day) && "border-highlight-border bg-highlight-muted/40"
                     )}
                   >
                     {canCopyEmails && (
@@ -407,7 +407,7 @@ export function BirthdayCalendarDialog({
                       <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         {day.toLocaleDateString(undefined, { weekday: "short" })}
                       </p>
-                      <p className={cn("text-sm font-semibold", isToday(day) && "text-pink-700")}>
+                      <p className={cn("text-sm font-semibold", isToday(day) && "text-highlight-muted-foreground")}>
                         {formatDate(day)}
                       </p>
                     </div>

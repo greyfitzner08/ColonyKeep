@@ -296,8 +296,8 @@ export function TeamFeed({
       {birthdayPeople.length > 0 && (
         <>
           {birthdaysSoon.length > 0 && (
-            <div className="flex items-center gap-2 rounded-md border border-pink-200 bg-pink-50/50 px-3 py-1.5 text-sm text-pink-900">
-              <Cake className="h-4 w-4 shrink-0 text-pink-500" />
+            <div className="flex items-center gap-2 rounded-md border border-highlight-border bg-highlight-muted/50 px-3 py-1.5 text-sm text-highlight-muted-foreground">
+              <Cake className="h-4 w-4 shrink-0 text-highlight-foreground" />
               <p className="min-w-0 flex-1 leading-snug">
                 <span className="font-medium">Birthdays this week:</span>{" "}
                 {birthdaysSoon
@@ -311,7 +311,7 @@ export function TeamFeed({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-7 shrink-0 gap-1 px-2 text-pink-800 hover:bg-pink-100/80 hover:text-pink-900"
+                className="h-7 shrink-0 gap-1 px-2 text-highlight-muted-foreground hover:bg-highlight-muted/80 hover:text-highlight-muted-foreground"
                 onClick={() => setCalendarOpen(true)}
               >
                 <CalendarDays className="h-3.5 w-3.5" />
@@ -504,14 +504,14 @@ export function TeamFeed({
           return (
             <Card
               key={post.id}
-              className={post.pinned ? "border-primary shadow-sm" : post.is_birthday ? "border-pink-300 bg-pink-50/50" : ""}
+              className={post.pinned ? "border-primary shadow-sm" : post.is_birthday ? "border-highlight-border bg-highlight-muted/50" : ""}
             >
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 space-y-2">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       {post.pinned && <Pin className="h-4 w-4 text-primary shrink-0" />}
-                      {post.is_birthday && <Cake className="h-4 w-4 text-pink-500 shrink-0" />}
+                      {post.is_birthday && <Cake className="h-4 w-4 text-highlight-foreground shrink-0" />}
                       <span className="font-semibold text-sm">{post.author_name}</span>
                       <span className="text-xs text-muted-foreground">{formatDateTime(post.created_at)}</span>
                     </div>

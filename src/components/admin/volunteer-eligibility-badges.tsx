@@ -37,7 +37,7 @@ export function VolunteerEligibilityBadges({
 
   if (isTeamEligibleVolunteer(application, profile)) {
     return (
-      <Badge className="bg-green-100 text-green-800 hover:bg-green-100">
+      <Badge className="bg-success-muted text-success-muted-foreground hover:bg-success-muted">
         {supportOnly ? "Trap team eligible (support)" : "Trap team eligible"}
       </Badge>
     );
@@ -55,7 +55,7 @@ export function VolunteerEligibilityBadges({
   }
 
   return (
-    <Badge variant="outline" className="text-orange-700 border-orange-200">
+    <Badge variant="outline" className="text-warning-muted-foreground border-warning-border">
       Missing: {missing.join(", ")}
     </Badge>
   );

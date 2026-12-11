@@ -289,7 +289,7 @@ export function EntranceApplicationForm({
           <Link href="/login" className="mb-4 inline-flex justify-center text-primary">
             <BrandMark nameClassName="text-xl text-primary" />
           </Link>
-          <p className="text-xs font-medium uppercase tracking-wide text-amber-800">
+          <p className="text-xs font-medium uppercase tracking-wide text-warning-muted-foreground">
             Cat joining the program
           </p>
           <h1 className="text-xl font-bold sm:text-2xl">Rescue application</h1>

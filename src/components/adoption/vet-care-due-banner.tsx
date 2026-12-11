@@ -154,8 +154,8 @@ export function VetCareDueBanner({
 
   return (
     <>
-      <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
-        <Stethoscope className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
+      <div className="flex items-start gap-2 rounded-md border border-warning-border bg-warning-muted px-3 py-2 text-sm text-warning-muted-foreground dark:border-warning dark:bg-warning/40 dark:text-warning-foreground">
+        <Stethoscope className="mt-0.5 h-4 w-4 shrink-0 text-warning-muted-foreground dark:text-warning" />
         <div className="min-w-0 flex-1 space-y-2">
           <p className="font-medium">Veterinary care due</p>
           <ul className="space-y-1.5">
@@ -171,7 +171,7 @@ export function VetCareDueBanner({
                   type="button"
                   size="sm"
                   variant="outline"
-                  className="h-7 border-amber-300 bg-background/80 text-amber-950 hover:bg-background"
+                  className="h-7 border-warning-border bg-background/80 text-warning-muted-foreground hover:bg-background"
                   onClick={() => openUpdate(alert)}
                 >
                   Update

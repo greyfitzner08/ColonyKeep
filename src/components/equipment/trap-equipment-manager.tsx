@@ -791,7 +791,7 @@ export function TrapEquipmentManager({
             return <span className="text-muted-foreground">—</span>;
           }
           if (!borrower.name) {
-            return <span className="text-sm text-amber-800">Name needed</span>;
+            return <span className="text-sm text-warning-muted-foreground">Name needed</span>;
           }
           return (
             <div className="min-w-0 space-y-0.5">
