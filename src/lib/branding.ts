@@ -26,6 +26,8 @@ export interface PlatformBranding {
   font_heading_url: string | null;
   /** Subheading brand font for section titles / h2–h3. Falls back to heading, then body. */
   font_subheading_url: string | null;
+  /** Uploaded fonts kept for reuse across body/heading/subheading roles. */
+  font_library: BrandFontAsset[];
   primary_color: string;
   sidebar_color: string;
   /** Public Google Calendar iframe embed URL shown on Events. */
@@ -51,6 +53,17 @@ export interface RescueAboutLink {
   url: string;
 }
 
+/** A saved brand font that can be assigned to any typography role. */
+export interface BrandFontAsset {
+  id: string;
+  name: string;
+  url: string;
+  created_at: string;
+}
+
+const MAX_FONT_LIBRARY = 40;
+const MAX_FONT_NAME = 80;
+
 export const DEFAULT_ENTRANCE_ABOUT_MESSAGE = `<p>Friends of Feral Felines is a 100% volunteer-run nonprofit serving Mecklenburg County. We do not have paid employees.</p><p>This rescue application is for a cat joining the adoption program. An adoption specialist reviews the information and approves or declines entry. Approved cats are added to Adoptable Cats. It is separate from the adoption application, which is for a person who wants to adopt a cat.</p><p>By submitting this rescue application, you agree to receive occasional communications from Friends of Feral Felines via email.</p>`;
 
 export const DEFAULT_INTAKE_DONATE_URL = "https://givebutter.com/mobile-tnvr-clinic-atzvj9";
@@ -72,6 +85,7 @@ export function defaultPlatformBranding(): PlatformBranding {
     font_url: null,
     font_heading_url: null,
     font_subheading_url: null,
+    font_library: [],
     primary_color: DEFAULT_PRIMARY_COLOR,
     sidebar_color: DEFAULT_SIDEBAR_COLOR,
     google_calendar_embed_url: null,
@@ -177,6 +191,7 @@ export function normalizePlatformBranding(
         font_url?: string | null;
         font_heading_url?: string | null;
         font_subheading_url?: string | null;
+        font_library?: unknown;
         primary_color?: string | null;
         sidebar_color?: string | null;
         google_calendar_embed_url?: string | null;
@@ -199,6 +214,9 @@ export function normalizePlatformBranding(
   const font = normalizeBrandFontUrl(row?.font_url);
   const fontHeading = normalizeBrandFontUrl(row?.font_heading_url);
   const fontSubheading = normalizeBrandFontUrl(row?.font_subheading_url);
+  const fontBodyUrl = font === undefined ? null : font;
+  const fontHeadingUrl = fontHeading === undefined ? null : fontHeading;
+  const fontSubheadingUrl = fontSubheading === undefined ? null : fontSubheading;
   const calendarEmbed = normalizeGoogleCalendarEmbedUrl(row?.google_calendar_embed_url);
   const donateUrl = normalizePublicHttpsUrl(row?.intake_donate_url);
   const about = row?.intake_about_message?.trim();
@@ -210,9 +228,14 @@ export function normalizePlatformBranding(
     app_name: name || DEFAULT_APP_NAME,
     logo_url: logo || null,
     logo_light_url: logoLight || null,
-    font_url: font === undefined ? null : font,
-    font_heading_url: fontHeading === undefined ? null : fontHeading,
-    font_subheading_url: fontSubheading === undefined ? null : fontSubheading,
+    font_url: fontBodyUrl,
+    font_heading_url: fontHeadingUrl,
+    font_subheading_url: fontSubheadingUrl,
+    font_library: normalizeFontLibrary(row?.font_library, [
+      fontBodyUrl,
+      fontHeadingUrl,
+      fontSubheadingUrl,
+    ]),
     primary_color: normalizeHexColor(row?.primary_color, DEFAULT_PRIMARY_COLOR),
     sidebar_color: normalizeHexColor(row?.sidebar_color, DEFAULT_SIDEBAR_COLOR),
     google_calendar_embed_url: calendarEmbed === undefined ? null : calendarEmbed,
@@ -356,6 +379,105 @@ export function normalizeBrandFontUrl(
     return trimmed;
   } catch {
     return undefined;
+  }
+}
+
+export function brandFontDisplayName(urlOrName: string | null | undefined): string {
+  if (!urlOrName?.trim()) return "Custom font";
+  const raw = urlOrName.trim();
+  const file = raw.includes("/") ? raw.split("/").pop()?.split("?")[0] || raw : raw;
+  const withoutExt = file.replace(/\.(woff2|woff|ttf|otf)$/i, "");
+  const cleaned = withoutExt
+    .replace(/^font-(body|heading|subheading)-/i, "")
+    .replace(/[-_]+/g, " ")
+    .trim();
+  return (cleaned || file).slice(0, MAX_FONT_NAME);
+}
+
+export function createBrandFontAsset(input: {
+  name?: string | null;
+  url: string;
+  id?: string;
+  created_at?: string;
+}): BrandFontAsset | null {
+  const url = normalizeBrandFontUrl(input.url);
+  if (!url) return null;
+  const name = (input.name?.trim() || brandFontDisplayName(url)).slice(0, MAX_FONT_NAME);
+  return {
+    id: input.id?.trim() || `font_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`,
+    name,
+    url,
+    created_at: input.created_at || new Date().toISOString(),
+  };
+}
+
+/** Normalize saved fonts and ensure currently assigned role URLs are always available. */
+export function normalizeFontLibrary(
+  value: unknown,
+  seedUrls: Array<string | null | undefined> = []
+): BrandFontAsset[] {
+  const byUrl = new Map<string, BrandFontAsset>();
+
+  if (Array.isArray(value)) {
+    for (const entry of value) {
+      if (!entry || typeof entry !== "object") continue;
+      const asset = createBrandFontAsset({
+        id: "id" in entry && typeof entry.id === "string" ? entry.id : undefined,
+        name: "name" in entry && typeof entry.name === "string" ? entry.name : undefined,
+        url: "url" in entry && typeof entry.url === "string" ? entry.url : "",
+        created_at:
+          "created_at" in entry && typeof entry.created_at === "string"
+            ? entry.created_at
+            : undefined,
+      });
+      if (!asset) continue;
+      if (!byUrl.has(asset.url)) byUrl.set(asset.url, asset);
+      if (byUrl.size >= MAX_FONT_LIBRARY) break;
+    }
+  }
+
+  for (const seed of seedUrls) {
+    if (byUrl.size >= MAX_FONT_LIBRARY) break;
+    const asset = createBrandFontAsset({ url: seed ?? "" });
+    if (!asset || byUrl.has(asset.url)) continue;
+    byUrl.set(asset.url, asset);
+  }
+
+  return Array.from(byUrl.values()).sort((a, b) =>
+    a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
+  );
+}
+
+export function upsertFontLibraryAsset(
+  library: BrandFontAsset[],
+  input: { name?: string | null; url: string; id?: string; created_at?: string }
+): BrandFontAsset[] {
+  const asset = createBrandFontAsset(input);
+  if (!asset) return normalizeFontLibrary(library);
+  const without = library.filter((entry) => entry.url !== asset.url && entry.id !== asset.id);
+  return normalizeFontLibrary([asset, ...without]);
+}
+
+export function removeFontLibraryAsset(
+  library: BrandFontAsset[],
+  idOrUrl: string
+): BrandFontAsset[] {
+  const key = idOrUrl.trim();
+  return library.filter((entry) => entry.id !== key && entry.url !== key);
+}
+
+/** Storage object path inside the public branding bucket, if the URL is one of ours. */
+export function brandingStoragePathFromUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    const marker = "/storage/v1/object/public/branding/";
+    const index = parsed.pathname.indexOf(marker);
+    if (index < 0) return null;
+    const path = decodeURIComponent(parsed.pathname.slice(index + marker.length));
+    return path || null;
+  } catch {
+    return null;
   }
 }
 

@@ -411,6 +411,7 @@ export const EXPORTABLE_TABLES: ExportableTable[] = [
       { id: "font_url", label: "body font url" },
       { id: "font_heading_url", label: "heading font url" },
       { id: "font_subheading_url", label: "subheading font url" },
+      { id: "font_library", label: "font library" },
       { id: "google_calendar_embed_url", label: "google calendar embed url" },
       { id: "intake_about_message", label: "inquiry form intro" },
       { id: "intake_donate_url", label: "inquiry donate url" },

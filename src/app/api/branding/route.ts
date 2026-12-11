@@ -6,6 +6,7 @@ import {
   isValidHexColor,
   DEFAULT_INTAKE_ABOUT_MESSAGE,
   normalizeBrandFontUrl,
+  normalizeFontLibrary,
   normalizeGoogleCalendarEmbedUrl,
   normalizeHexColor,
   normalizePlatformBranding,
@@ -54,7 +55,7 @@ function validateThemeColor(value: unknown, fallback: string): string | null {
 }
 
 const BRANDING_SELECT =
-  "app_name, logo_url, logo_light_url, font_url, font_heading_url, font_subheading_url, primary_color, sidebar_color, google_calendar_embed_url, intake_about_message, intake_donate_url, intake_donate_text, intake_help_funnel_rules, volunteer_signup_steps, adoption_entrance_about_message, adoption_entrance_button_text, adoption_entrance_button_url, adoption_entrance_links" as const;
+  "app_name, logo_url, logo_light_url, font_url, font_heading_url, font_subheading_url, font_library, primary_color, sidebar_color, google_calendar_embed_url, intake_about_message, intake_donate_url, intake_donate_text, intake_help_funnel_rules, volunteer_signup_steps, adoption_entrance_about_message, adoption_entrance_button_text, adoption_entrance_button_url, adoption_entrance_links" as const;
 
 export async function GET() {
   try {
@@ -239,6 +240,16 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: fontSubheading.error }, { status: 400 });
   }
 
+  const fontLibraryRaw = (body as { font_library?: unknown }).font_library;
+  const fontLibrary =
+    fontLibraryRaw === undefined
+      ? undefined
+      : normalizeFontLibrary(fontLibraryRaw, [
+          fontBody.value ?? null,
+          fontHeading.value ?? null,
+          fontSubheading.value ?? null,
+        ]);
+
   const primaryColor = validateThemeColor(
     (body as { primary_color?: unknown }).primary_color,
     DEFAULT_PRIMARY_COLOR
@@ -295,6 +306,7 @@ export async function POST(request: NextRequest) {
     ...(fontSubheading.value !== undefined
       ? { font_subheading_url: fontSubheading.value }
       : {}),
+    ...(fontLibrary !== undefined ? { font_library: fontLibrary } : {}),
     primary_color: primaryColor,
     sidebar_color: sidebarColor,
     google_calendar_embed_url: calendarEmbed,
