@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, ImagePlus, Plus, RotateCcw, Trash2, Type } from "lucide-react";
 import { BrandMark } from "@/components/branding/brand-mark";
@@ -193,6 +193,8 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
     branding.font_subheading_url
   );
   const [fontLibrary, setFontLibrary] = useState<BrandFontAsset[]>(branding.font_library);
+  const [manageFontId, setManageFontId] = useState<string>("");
+  const [renameFontName, setRenameFontName] = useState("");
   const [primaryColor, setPrimaryColor] = useState(branding.primary_color);
   const [sidebarColor, setSidebarColor] = useState(branding.sidebar_color);
   const [accentColor, setAccentColor] = useState(branding.accent_color ?? "");
@@ -241,6 +243,14 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
   const draftAccent = normalizeOptionalHexColor(accentColor);
   const draftSecondary = normalizeOptionalHexColor(secondaryColor);
   const draftBrandColors = normalizeBrandColors(brandColors);
+  const sortedFontLibrary = useMemo(
+    () =>
+      [...fontLibrary].sort((a, b) =>
+        a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
+      ),
+    [fontLibrary]
+  );
+  const managedFont = sortedFontLibrary.find((asset) => asset.id === manageFontId) ?? null;
   const previewStyle = brandingStyleProps({
     primary_color: draftPrimary,
     sidebar_color: draftSidebar,
@@ -261,6 +271,11 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
     if (role === "heading") setFontHeadingUrl(next);
     else if (role === "subheading") setFontSubheadingUrl(next);
     else setFontUrl(next);
+  }
+
+  function selectFontForManage(asset: BrandFontAsset | null) {
+    setManageFontId(asset?.id ?? "");
+    setRenameFontName(asset?.name ?? "");
   }
 
   async function saveBranding(next: BrandingPayload) {
@@ -289,6 +304,11 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
       setFontHeadingUrl(saved.font_heading_url);
       setFontSubheadingUrl(saved.font_subheading_url);
       setFontLibrary(saved.font_library);
+      if (manageFontId) {
+        const stillThere = saved.font_library.find((asset) => asset.id === manageFontId);
+        if (stillThere) setRenameFontName(stillThere.name);
+        else selectFontForManage(null);
+      }
       setPrimaryColor(saved.primary_color);
       setSidebarColor(saved.sidebar_color);
       setAccentColor(saved.accent_color ?? "");
@@ -454,6 +474,7 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
 
       const nextLibrary = upsertFontLibraryAsset(fontLibrary, asset);
       setFontLibrary(nextLibrary);
+      selectFontForManage(asset);
 
       const payload = currentPayload({
         app_name: appName.trim() || branding.app_name,
@@ -467,7 +488,9 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
       if (!ok) {
         setError("Font uploaded, but saving failed. Try Save again.");
       } else {
-        setSavedMessage(`Saved "${asset.name}" to your font library. Assign it to any role below.`);
+        setSavedMessage(
+          `Saved "${asset.name}" to your font library. Rename it below or assign it from a role dropdown.`
+        );
       }
     } catch (uploadError) {
       setError(uploadError instanceof Error ? uploadError.message : "Unable to upload font");
@@ -487,6 +510,31 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
     await saveBranding(payload);
   }
 
+  async function handleRenameLibraryFont() {
+    if (!managedFont) {
+      setError("Choose a font to rename.");
+      return;
+    }
+    const nextName = renameFontName.trim();
+    if (!nextName) {
+      setError("Enter a font name.");
+      return;
+    }
+    const nextLibrary = upsertFontLibraryAsset(fontLibrary, {
+      ...managedFont,
+      name: nextName.slice(0, 80),
+    });
+    setFontLibrary(nextLibrary);
+    setRenameFontName(nextName.slice(0, 80));
+    const payload = currentPayload({ font_library: nextLibrary });
+    if (!payload) {
+      setError("Fix theme colors before saving.");
+      return;
+    }
+    const ok = await saveBranding(payload);
+    if (ok) setSavedMessage(`Renamed font to "${nextName.trim()}".`);
+  }
+
   async function handleDeleteLibraryFont(asset: BrandFontAsset) {
     const nextLibrary = removeFontLibraryAsset(fontLibrary, asset.id);
     const nextBody = fontUrl === asset.url ? null : fontUrl;
@@ -496,6 +544,7 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
     setFontUrl(nextBody);
     setFontHeadingUrl(nextHeading);
     setFontSubheadingUrl(nextSubheading);
+    if (manageFontId === asset.id) selectFontForManage(null);
 
     const storagePath = brandingStoragePathFromUrl(asset.url);
     if (storagePath) {
@@ -667,7 +716,7 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
 
       <CollapsibleCard
         title="Custom fonts"
-        description="Upload fonts once to your library, then assign them to body text, headlines, or subheadings anytime."
+        description="Upload fonts once, rename them, then pick from an A–Z dropdown for body, headlines, or subheadings."
       >
           <div className="space-y-4">
             <div className="space-y-3 rounded-lg border p-4">
@@ -675,7 +724,8 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
                 <div>
                   <p className="text-sm font-medium">Font library</p>
                   <p className="text-xs text-muted-foreground">
-                    Uploaded fonts stay here so you can reuse them without uploading again.
+                    Upload once, then choose fonts from the dropdowns below. WOFF2 preferred
+                    (also WOFF, TTF, or OTF up to 5 MB).
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -700,35 +750,72 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
                   </Button>
                 </div>
               </div>
-              <p className="text-xs text-muted-foreground">
-                WOFF2 preferred. Also accepts WOFF, TTF, or OTF up to 5 MB.
-              </p>
-              {fontLibrary.length === 0 ? (
+
+              {sortedFontLibrary.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No saved fonts yet.</p>
               ) : (
-                <ul className="space-y-2">
-                  {fontLibrary.map((asset) => (
-                    <li
-                      key={asset.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-md border bg-muted/30 px-3 py-2"
+                <div className="space-y-3">
+                  <div className="space-y-2">
+                    <Label htmlFor="branding-manage-font">Saved font</Label>
+                    <Select
+                      value={manageFontId || undefined}
+                      onValueChange={(value) => {
+                        const asset = sortedFontLibrary.find((entry) => entry.id === value) ?? null;
+                        selectFontForManage(asset);
+                      }}
+                      disabled={busy}
                     >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium">{asset.name}</p>
-                        <p className="truncate text-xs text-muted-foreground">{asset.url}</p>
+                      <SelectTrigger id="branding-manage-font">
+                        <SelectValue placeholder="Choose a font to rename or delete" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {sortedFontLibrary.map((asset) => (
+                          <SelectItem key={`manage-${asset.id}`} value={asset.id}>
+                            {asset.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  {managedFont ? (
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <Label htmlFor="branding-rename-font">Font name</Label>
+                        <Input
+                          id="branding-rename-font"
+                          value={renameFontName}
+                          onChange={(event) => setRenameFontName(event.target.value)}
+                          maxLength={80}
+                          placeholder="Font name"
+                          disabled={busy}
+                        />
                       </div>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        disabled={busy}
-                        onClick={() => void handleDeleteLibraryFont(asset)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                        Delete
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={
+                            busy ||
+                            !renameFontName.trim() ||
+                            renameFontName.trim() === managedFont.name
+                          }
+                          onClick={() => void handleRenameLibraryFont()}
+                        >
+                          Save name
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          disabled={busy}
+                          onClick={() => void handleDeleteLibraryFont(managedFont)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                          Delete
+                        </Button>
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
               )}
             </div>
 
@@ -755,7 +842,7 @@ export function BrandingSettings({ branding }: BrandingSettingsProps) {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="default">Default (Inter)</SelectItem>
-                        {fontLibrary.map((asset) => (
+                        {sortedFontLibrary.map((asset) => (
                           <SelectItem key={`${role}-${asset.id}`} value={asset.url}>
                             {asset.name}
                           </SelectItem>
