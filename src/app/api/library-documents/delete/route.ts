@@ -12,10 +12,19 @@ export async function POST(request: NextRequest) {
   }
 
   const service = await createServiceClient();
-  const { error } = await service.from("library_documents").delete().eq("id", id);
+  // Soft-delete so seeded handbook ensure helpers do not recreate the row on next visit.
+  const { data, error } = await service
+    .from("library_documents")
+    .update({ is_active: false })
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 400 });
+  }
+  if (!data?.id) {
+    return NextResponse.json({ error: "Document not found" }, { status: 404 });
   }
 
   return NextResponse.json({ success: true });

@@ -1,11 +1,13 @@
-import { createServiceClient } from "@/lib/supabase/server";
 import {
   PLATFORM_USER_FLOWS_DOC_VERSION,
   PLATFORM_USER_FLOWS_MARKDOWN,
 } from "@/lib/resources/platform-user-flows";
+import { ensureSeededLibraryDocument } from "@/lib/resources/ensure-library-document";
 
 const TITLE = "Platform User Flows";
 const SECTION = "Handbook";
+const DESCRIPTION =
+  "Start-to-finish guide by platform role: Administrator, TNVR, and Volunteer.";
 
 function needsHandbookRefresh(body: string | null | undefined): boolean {
   if (!body?.trim()) return true;
@@ -25,40 +27,15 @@ function needsHandbookRefresh(body: string | null | undefined): boolean {
 
 /**
  * Ensures the Platform User Flows handbook exists and matches the current seed
- * when the stored version is behind (idempotent). Admins can still edit afterward.
+ * when the stored version is behind (idempotent). Soft-deleted copies stay deleted.
  */
 export async function ensurePlatformUserFlowsDocument(): Promise<void> {
-  const service = await createServiceClient();
-
-  const { data: existing } = await service
-    .from("library_documents")
-    .select("id, body_markdown")
-    .eq("title", TITLE)
-    .eq("section", SECTION)
-    .maybeSingle();
-
-  if (existing?.id) {
-    if (needsHandbookRefresh(existing.body_markdown)) {
-      await service
-        .from("library_documents")
-        .update({
-          body_markdown: PLATFORM_USER_FLOWS_MARKDOWN,
-          description:
-            "Start-to-finish guide by platform role: Administrator, TNVR, and Volunteer.",
-        })
-        .eq("id", existing.id);
-    }
-    return;
-  }
-
-  await service.from("library_documents").insert({
+  await ensureSeededLibraryDocument({
     title: TITLE,
-    description:
-      "Start-to-finish guide by platform role: Administrator, TNVR, and Volunteer.",
-    file_url: "",
     section: SECTION,
-    view_roles: ["admin", "tnvr_team", "volunteer"],
-    is_active: true,
+    description: DESCRIPTION,
     body_markdown: PLATFORM_USER_FLOWS_MARKDOWN,
+    refreshActive: true,
+    needsRefresh: ({ body_markdown }) => needsHandbookRefresh(body_markdown),
   });
 }

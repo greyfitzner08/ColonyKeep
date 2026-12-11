@@ -1,4 +1,4 @@
-import { createServiceClient } from "@/lib/supabase/server";
+import { ensureSeededLibraryDocument } from "@/lib/resources/ensure-library-document";
 import { TNVR_VOLUNTEER_SCRIPT_MARKDOWN } from "@/lib/resources/tnvr-volunteer-script";
 
 const TITLE = "TNVR Volunteer Script";
@@ -6,47 +6,15 @@ const SECTION = "Handbook";
 const DESCRIPTION =
   "Start-to-finish case work for TNVR Team volunteers: claim, trap, log clinic results, and close.";
 
-function needsScriptRefresh(
-  body: string | null | undefined,
-  description: string | null | undefined
-): boolean {
-  if (!body?.trim()) return true;
-  if (body.includes("tnvr-script-version:")) return true;
-  if ((description ?? "").trim() !== DESCRIPTION) return true;
-  return body.trim() !== TNVR_VOLUNTEER_SCRIPT_MARKDOWN.trim();
-}
-
-/** Ensures the printable TNVR volunteer script exists and matches the current seed. */
+/**
+ * Seeds the printable TNVR volunteer script once.
+ * Does not overwrite admin edits, and does not resurrect soft-deleted copies.
+ */
 export async function ensureTnvrVolunteerScriptDocument(): Promise<void> {
-  const service = await createServiceClient();
-
-  const { data: existing } = await service
-    .from("library_documents")
-    .select("id, body_markdown, description")
-    .eq("title", TITLE)
-    .eq("section", SECTION)
-    .maybeSingle();
-
-  if (existing?.id) {
-    if (needsScriptRefresh(existing.body_markdown, existing.description)) {
-      await service
-        .from("library_documents")
-        .update({
-          body_markdown: TNVR_VOLUNTEER_SCRIPT_MARKDOWN,
-          description: DESCRIPTION,
-        })
-        .eq("id", existing.id);
-    }
-    return;
-  }
-
-  await service.from("library_documents").insert({
+  await ensureSeededLibraryDocument({
     title: TITLE,
-    description: DESCRIPTION,
-    file_url: "",
     section: SECTION,
-    view_roles: ["admin", "tnvr_team", "volunteer"],
-    is_active: true,
+    description: DESCRIPTION,
     body_markdown: TNVR_VOLUNTEER_SCRIPT_MARKDOWN,
   });
 }

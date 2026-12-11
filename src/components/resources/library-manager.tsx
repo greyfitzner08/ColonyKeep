@@ -219,12 +219,18 @@ export function LibraryManager({ documents: initial, isAdmin }: LibraryManagerPr
 
   async function remove(id: string) {
     if (!confirm("Delete this document?")) return;
+    setError(null);
     const response = await fetch("/api/library-documents/delete", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id }),
     });
-    if (response.ok) router.refresh();
+    const result = await response.json().catch(() => null);
+    if (!response.ok) {
+      setError(result?.error ?? "Unable to delete document");
+      return;
+    }
+    router.refresh();
   }
 
   return (
