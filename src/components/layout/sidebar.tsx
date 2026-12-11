@@ -53,6 +53,10 @@ import type { TeamFeedActivity } from "@/lib/team-feed/activity";
 
 const NAV_COLLAPSED_STORAGE_PREFIX = "sidebar-nav-collapsed";
 
+/** High-contrast attention dot for dark sidebar chrome (WCAG 1.4.11). */
+const SIDEBAR_NAV_DOT =
+  "h-2 w-2 shrink-0 rounded-full bg-sidebar-indicator ring-1 ring-sidebar-foreground/40";
+
 function navCollapsedStorageKey(profileId: string | null | undefined) {
   return profileId
     ? `${NAV_COLLAPSED_STORAGE_PREFIX}-${profileId}`
@@ -335,10 +339,7 @@ export function Sidebar({
                 >
                   <span className="min-w-0 flex-1">{group.label}</span>
                   {collapsed && (hasActiveItem || hasUnreadIndicator) && (
-                    <span
-                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
-                      aria-hidden
-                    />
+                    <span className={SIDEBAR_NAV_DOT} aria-hidden />
                   )}
                   <ChevronDown
                     className={cn(
@@ -371,26 +372,26 @@ export function Sidebar({
                         <span className="min-w-0 flex-1">{item.label}</span>
                         {item.href === "/team-feed" && showTeamFeedIndicator && (
                           <span
-                            className="h-1.5 w-1.5 shrink-0 rounded-full bg-highlight/75"
+                            className={SIDEBAR_NAV_DOT}
                             aria-label="New team feed activity"
                           />
                         )}
                         {item.href === "/adoption/applications" &&
                           showAdoptionApplicationsIndicator && (
                             <span
-                              className="h-1.5 w-1.5 shrink-0 rounded-full bg-highlight/75"
+                              className={SIDEBAR_NAV_DOT}
                               aria-label="New adoption application"
                             />
                           )}
                         {item.href === "/volunteers" && showVolunteerApplicationsIndicator && (
                           <span
-                            className="h-1.5 w-1.5 shrink-0 rounded-full bg-highlight/75"
+                            className={SIDEBAR_NAV_DOT}
                             aria-label="New volunteer application"
                           />
                         )}
                         {item.href === "/trap-queue" && showIdleClaimFollowUpIndicator && (
                           <span
-                            className="h-1.5 w-1.5 shrink-0 rounded-full bg-highlight/75"
+                            className={SIDEBAR_NAV_DOT}
                             aria-label="Claimed case needs follow-up"
                           />
                         )}

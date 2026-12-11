@@ -643,6 +643,8 @@ export type BrandingThemeColors = Pick<PlatformBranding, "primary_color" | "side
 const WHITE: HslColor = { h: 0, s: 0, l: 100 };
 const NEAR_BLACK: HslColor = { h: 0, s: 0, l: 10 };
 const WCAG_AA_TEXT = 4.5;
+/** Non-text UI graphics (icons, notification dots) — WCAG 1.4.11 */
+const WCAG_AA_UI = 3;
 
 function srgbChannelToLinear(channel: number): number {
   const c = channel / 255;
@@ -706,6 +708,44 @@ function ensureContrastOnWhite(color: HslColor, minRatio = WCAG_AA_TEXT): HslCol
     next = { ...next, s: clamp(next.s + 8, 0, 100) };
   }
   return next;
+}
+
+function meetsAllContrasts(color: HslColor, backgrounds: HslColor[], minRatio: number): boolean {
+  return backgrounds.every((bg) => contrastRatio(color, bg) >= minRatio);
+}
+
+/**
+ * Adjust lightness so a UI indicator stays visible against dark chrome and active rows.
+ * Prefers lightening (attention dots on dark sidebars); falls back to white if needed.
+ */
+function ensureUiIndicatorContrast(
+  candidate: HslColor,
+  backgrounds: HslColor[],
+  minRatio = WCAG_AA_UI
+): HslColor {
+  let next: HslColor = {
+    ...candidate,
+    s: clamp(Math.max(candidate.s, 75), 0, 100),
+    l: clamp(Math.max(candidate.l, 52), 0, 100),
+  };
+  if (meetsAllContrasts(next, backgrounds, minRatio)) return next;
+
+  let guard = 0;
+  while (!meetsAllContrasts(next, backgrounds, minRatio) && next.l < 96 && guard < 50) {
+    next = { ...next, l: next.l + 2 };
+    guard += 1;
+  }
+  if (meetsAllContrasts(next, backgrounds, minRatio)) return next;
+
+  next = { ...candidate, s: clamp(Math.max(candidate.s, 75), 0, 100), l: clamp(candidate.l, 0, 48) };
+  guard = 0;
+  while (!meetsAllContrasts(next, backgrounds, minRatio) && next.l > 4 && guard < 50) {
+    next = { ...next, l: next.l - 2 };
+    guard += 1;
+  }
+  if (meetsAllContrasts(next, backgrounds, minRatio)) return next;
+
+  return WHITE;
 }
 
 function softSurface(base: HslColor, lightness = 95, saturationScale = 0.35): HslColor {
@@ -863,6 +903,13 @@ export function brandingThemeCssVars(
 
   const destructiveBase = { h: 0, s: 72, l: 42 } satisfies HslColor;
 
+  // Attention dots must read on the dark sidebar and on the active primary row.
+  const sidebarIndicator = ensureUiIndicatorContrast(warningBase, [
+    sidebarSolid.fill,
+    sidebarAccent,
+    primarySolid.fill,
+  ]);
+
   return {
     "--background": "0 0% 100%",
     "--foreground": hslChannels(foreground.h, foreground.s, foreground.l),
@@ -885,6 +932,11 @@ export function brandingThemeCssVars(
     "--sidebar-foreground": accessibleForeground(sidebarSolid.fill),
     "--sidebar-accent": hslChannels(sidebarAccent.h, sidebarAccent.s, sidebarAccent.l),
     "--sidebar-border": hslChannels(sidebarBorder.h, sidebarBorder.s, sidebarBorder.l),
+    "--sidebar-indicator": hslChannels(
+      sidebarIndicator.h,
+      sidebarIndicator.s,
+      sidebarIndicator.l
+    ),
     ...toneVars("success", successBase),
     ...toneVars("warning", warningBase),
     ...toneVars("info", infoBase),

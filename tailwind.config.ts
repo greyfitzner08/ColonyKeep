@@ -103,6 +103,7 @@ const config: Config = {
           foreground: "hsl(var(--sidebar-foreground))",
           accent: "hsl(var(--sidebar-accent))",
           border: "hsl(var(--sidebar-border))",
+          indicator: "hsl(var(--sidebar-indicator))",
         },
       },
       borderRadius: {

@@ -52,6 +52,7 @@
     --sidebar-foreground: 0 0% 100%;
     --sidebar-accent: 201 70% 20%;
     --sidebar-border: 201 45% 24%;
+    --sidebar-indicator: 32 95% 55%;
     --font-sans: var(--font-inter), Inter, system-ui, sans-serif;
     --font-heading: var(--font-sans);
     --font-subheading: var(--font-heading);
