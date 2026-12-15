@@ -572,10 +572,18 @@ export type BrandingFonts = Partial<
   Pick<PlatformBranding, "font_url" | "font_heading_url" | "font_subheading_url">
 >;
 
+/**
+ * Limit brand faces to letters/digits so punctuation (hyphens in CASE-00042, #, etc.)
+ * falls through to the next font in the stack. Display fonts like Sergio Trendy often
+ * map missing/special glyphs incorrectly instead of leaving them unset.
+ */
+const BRAND_FONT_UNICODE_RANGE =
+  "U+0030-0039,U+0041-005A,U+0061-007A,U+00C0-00D6,U+00D8-00F6,U+00F8-00FF,U+0100-024F";
+
 function fontFaceRule(family: string, fontUrl: string): string {
   const format = brandFontFormat(fontUrl);
   const formatHint = format ? ` format('${format}')` : "";
-  return `@font-face{font-family:'${family}';src:url(${JSON.stringify(fontUrl)})${formatHint};font-display:swap;font-weight:100 900;font-style:normal;}`;
+  return `@font-face{font-family:'${family}';src:url(${JSON.stringify(fontUrl)})${formatHint};font-display:swap;font-weight:100 900;font-style:normal;unicode-range:${BRAND_FONT_UNICODE_RANGE};}`;
 }
 
 function quotedFamily(family: string): string {
