@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { formatPhoneHref, formatPhoneNumber } from "@/lib/phone";
+import { formatPhoneNumber } from "@/lib/phone";
+import { PreferredContactMethodIcon } from "@/components/volunteers/preferred-contact-method-icon";
 import { Plus, Pencil, Trash2, QrCode, Loader2, ArrowDown, ArrowUp, ArrowUpDown, ChevronDown } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -41,7 +42,7 @@ import {
   scannedCodeSummary,
 } from "@/lib/equipment/qr-parse";
 import { sortTrapTeams } from "@/lib/trap-teams/sort-teams";
-import { volunteerDisplayName } from "@/lib/equipment/volunteers";
+import { volunteerDisplayName, volunteerPrimaryContact } from "@/lib/equipment/volunteers";
 import {
   EQUIPMENT_STATUS_COLORS,
   TRAP_EQUIPMENT_STATUSES,
@@ -757,7 +758,7 @@ export function TrapEquipmentManager({
           const volunteer = item.assigned_to_profile_id
             ? volunteerById.get(item.assigned_to_profile_id)
             : null;
-          const contact = volunteer?.phone || volunteer?.email || null;
+          const primaryContact = volunteerPrimaryContact(volunteer);
 
           return (
             <div className="min-w-0 space-y-0.5">
@@ -765,18 +766,20 @@ export function TrapEquipmentManager({
                 {custodian}
               </p>
               {meta && <p className="truncate text-xs text-muted-foreground">{meta}</p>}
-              {contact && (
+              {primaryContact && (
                 <p className="truncate text-xs text-muted-foreground">
-                  {volunteer?.phone ? (
-                    <a
-                      href={formatPhoneHref(volunteer.phone)}
-                      className="text-primary hover:underline"
-                    >
-                      {formatPhoneNumber(volunteer.phone)}
-                    </a>
-                  ) : (
-                    contact
-                  )}
+                  <a
+                    href={primaryContact.href}
+                    title={`Primary contact: ${primaryContact.label}`}
+                    className="inline-flex max-w-full items-center gap-1.5 text-primary hover:underline"
+                  >
+                    <PreferredContactMethodIcon
+                      method={primaryContact.method}
+                      className="h-3.5 w-3.5 shrink-0"
+                    />
+                    <span className="sr-only">{primaryContact.label}:</span>
+                    <span className="truncate">{primaryContact.displayValue}</span>
+                  </a>
                 </p>
               )}
             </div>
@@ -1116,12 +1119,15 @@ export function TrapEquipmentManager({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value={UNASSIGNED}>Unassigned</SelectItem>
-                    {volunteers.map((volunteer) => (
-                      <SelectItem key={volunteer.id} value={volunteer.id}>
-                        {volunteerDisplayName(volunteer)}
-                        {volunteer.phone ? ` · ${formatPhoneNumber(volunteer.phone)}` : ""}
-                      </SelectItem>
-                    ))}
+                    {volunteers.map((volunteer) => {
+                      const primaryContact = volunteerPrimaryContact(volunteer);
+                      return (
+                        <SelectItem key={volunteer.id} value={volunteer.id}>
+                          {volunteerDisplayName(volunteer)}
+                          {primaryContact ? ` · ${primaryContact.displayValue}` : ""}
+                        </SelectItem>
+                      );
+                    })}
                   </SelectContent>
                 </Select>
                 <p className="text-sm text-muted-foreground">

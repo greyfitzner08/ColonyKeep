@@ -121,6 +121,7 @@ export interface EquipmentVolunteerOption {
   email: string;
   full_name: string | null;
   phone: string | null;
+  preferred_contact_method?: PreferredContactMethod | null;
   volunteer_roles: VolunteerRole[];
   team_id: string | null;
 }

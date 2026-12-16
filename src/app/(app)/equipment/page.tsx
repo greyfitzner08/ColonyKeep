@@ -25,7 +25,9 @@ export default async function EquipmentPage() {
       supabase.from("trap_teams").select("id, name").eq("is_active", true).order("name"),
       service
         .from("profiles")
-        .select("id, email, full_name, volunteer_roles, team_id, role, phone")
+        .select(
+          "id, email, full_name, volunteer_roles, team_id, role, phone, preferred_contact_method, preferred_contact_methods"
+        )
         .not("role", "is", null),
       service.from("volunteer_applications").select("email, phone"),
     ]);
