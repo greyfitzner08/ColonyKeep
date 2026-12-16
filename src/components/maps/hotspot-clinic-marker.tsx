@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import dynamic from "next/dynamic";
 import { divIcon } from "leaflet";
 import { HOTSPOT_CLINIC_COLOR } from "@/lib/cases/status-marker-colors";
+import { formatPhoneHref, formatPhoneNumber } from "@/lib/phone";
 import type { MapClinic } from "@/lib/hotspots/load-hotspot-clinics";
 
 const Marker = dynamic(() => import("react-leaflet").then((mod) => mod.Marker), {
@@ -48,8 +49,11 @@ export function HotspotClinicMarker({ clinic, onViewDetails }: HotspotClinicMark
           {clinic.phone ? (
             <p>
               <span className="text-muted-foreground">Phone:</span>{" "}
-              <a href={`tel:${clinic.phone}`} className="text-primary hover:underline">
-                {clinic.phone}
+              <a
+                href={formatPhoneHref(clinic.phone)}
+                className="text-primary hover:underline"
+              >
+                {formatPhoneNumber(clinic.phone)}
               </a>
             </p>
           ) : null}

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { formatPhoneHref, formatPhoneNumber } from "@/lib/phone";
 import { Check, ChevronDown, Copy, Trash2, X } from "lucide-react";
 import { AdoptableCatAvatar } from "@/components/adoption/adoptable-cat-avatar";
 import { Badge } from "@/components/ui/badge";
@@ -253,7 +254,11 @@ function ApplicationDetails({
           />
           <Answer
             label="Landlord"
-            value={[answers.landlord_name, answers.landlord_email, answers.landlord_phone]
+            value={[
+              answers.landlord_name,
+              answers.landlord_email,
+              formatPhoneNumber(answers.landlord_phone),
+            ]
               .filter(Boolean)
               .join(" · ")}
           />
@@ -334,7 +339,11 @@ function ApplicationDetails({
             />
             <Answer
               label="Veterinarian"
-              value={[answers.vet_practice_name, answers.vet_name, answers.vet_phone]
+              value={[
+                answers.vet_practice_name,
+                answers.vet_name,
+                formatPhoneNumber(answers.vet_phone),
+              ]
                 .filter(Boolean)
                 .join(" · ")}
             />
@@ -345,7 +354,7 @@ function ApplicationDetails({
                 answers.reference_1_name,
                 answers.reference_1_relationship,
                 answers.reference_1_email,
-                answers.reference_1_phone,
+                formatPhoneNumber(answers.reference_1_phone),
               ]
                 .filter(Boolean)
                 .join(" · ")}
@@ -356,7 +365,7 @@ function ApplicationDetails({
                 answers.reference_2_name,
                 answers.reference_2_relationship,
                 answers.reference_2_email,
-                answers.reference_2_phone,
+                formatPhoneNumber(answers.reference_2_phone),
               ]
                 .filter(Boolean)
                 .join(" · ")}
@@ -591,11 +600,11 @@ function ApplicationCard({
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                 {application.applicant_phone ? (
                   <a
-                    href={`tel:${application.applicant_phone}`}
+                    href={formatPhoneHref(application.applicant_phone)}
                     className="text-foreground hover:underline"
                     onClick={(event) => event.stopPropagation()}
                   >
-                    {application.applicant_phone}
+                    {formatPhoneNumber(application.applicant_phone)}
                   </a>
                 ) : null}
                 {application.applicant_phone && application.applicant_email ? (
@@ -892,7 +901,11 @@ export function AdoptionApplicationsManager({
         id: "phone",
         label: "Phone",
         sortValue: (row) => row.applicant_phone,
-        render: (row) => <span className="text-sm">{row.applicant_phone || "—"}</span>,
+        render: (row) => (
+          <span className="whitespace-nowrap text-sm">
+            {formatPhoneNumber(row.applicant_phone) || "—"}
+          </span>
+        ),
       },
       {
         id: "email",

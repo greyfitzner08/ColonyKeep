@@ -15,6 +15,7 @@ import {
   phoneInputLabelForMethods,
   resolvePreferredContactSelection,
 } from "@/lib/volunteers/preferred-contact";
+import { formatPhoneNumber } from "@/lib/phone";
 import type { PreferredContactMethod, Profile } from "@/lib/types";
 
 interface VolunteerContactPrivacyPanelProps {
@@ -30,7 +31,7 @@ export function VolunteerContactPrivacyPanel({ profile }: VolunteerContactPrivac
   const [primaryMethod, setPrimaryMethod] = useState<PreferredContactMethod | null>(
     initialSelection.primary ?? "text"
   );
-  const [phone, setPhone] = useState(profile.phone ?? "");
+  const [phone, setPhone] = useState(formatPhoneNumber(profile.phone));
   const [email, setEmail] = useState(profile.email ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +41,7 @@ export function VolunteerContactPrivacyPanel({ profile }: VolunteerContactPrivac
     const resolved = resolvePreferredContactSelection(profile);
     setSelectedMethods(resolved.methods.length > 0 ? resolved.methods : ["text"]);
     setPrimaryMethod(resolved.primary ?? "text");
-    setPhone(profile.phone ?? "");
+    setPhone(formatPhoneNumber(profile.phone));
     setEmail(profile.email ?? "");
   }, [profile]);
 
@@ -136,6 +137,7 @@ export function VolunteerContactPrivacyPanel({ profile }: VolunteerContactPrivac
                   setError(null);
                   setSuccess(null);
                 }}
+                onBlur={() => setPhone((prev) => formatPhoneNumber(prev))}
                 placeholder="(919) 555-0148"
                 required
               />
@@ -174,7 +176,8 @@ export function VolunteerContactPrivacyPanel({ profile }: VolunteerContactPrivac
               ) : (
                 <div className="space-y-1">
                   {orderedMethods.map((method) => {
-                    const val = method === "email" ? email.trim() : phone.trim();
+                    const val =
+                      method === "email" ? email.trim() : formatPhoneNumber(phone);
                     const isPrimary = method === primaryMethod;
                     return (
                       <div

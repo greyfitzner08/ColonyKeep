@@ -6,6 +6,7 @@ import { useAppName } from "@/components/branding/branding-provider";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { volunteerRoleLabel, resolveVolunteerRoleCatalog } from "@/lib/volunteers/role-catalog";
+import { formatPhoneNumber } from "@/lib/phone";
 import type { VolunteerApplication } from "@/lib/types";
 
 interface VolunteerGateProps {
@@ -64,7 +65,8 @@ export function VolunteerGate({ application = null }: VolunteerGateProps) {
               </p>
               {application.phone && (
                 <p>
-                  <span className="text-muted-foreground">Phone:</span> {application.phone}
+                  <span className="text-muted-foreground">Phone:</span>{" "}
+                  {formatPhoneNumber(application.phone)}
                 </p>
               )}
               <p>

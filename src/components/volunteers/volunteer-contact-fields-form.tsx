@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { AddressAutocomplete } from "@/components/forms/address-autocomplete";
 import { CountySelect } from "@/components/forms/county-select";
 import { resolveCountyFromAutocomplete } from "@/lib/counties";
+import { formatPhoneNumber } from "@/lib/phone";
 
 export interface VolunteerContactFormValues {
   full_name: string;
@@ -80,6 +81,7 @@ export function VolunteerContactFieldsForm({
             type="tel"
             value={values.phone}
             onChange={(event) => update("phone", event.target.value)}
+            onBlur={() => update("phone", formatPhoneNumber(values.phone))}
             required={requirePhone}
           />
         </div>

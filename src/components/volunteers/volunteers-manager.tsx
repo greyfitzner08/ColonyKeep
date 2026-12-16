@@ -12,6 +12,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
+import { formatPhoneNumber } from "@/lib/phone";
 import { Z_INDEX } from "@/lib/z-index";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -397,7 +398,7 @@ function uniqueVolunteerContacts(
     contacts.push({
       name: (linked?.full_name ?? application.full_name).trim() || email,
       email,
-      phone: (linked?.phone ?? application.phone ?? "").trim(),
+      phone: formatPhoneNumber(linked?.phone ?? application.phone),
     });
   }
 
@@ -732,7 +733,7 @@ export function VolunteersManager({
     return {
       full_name: fromApp.full_name ?? "",
       email: fromApp.email ?? "",
-      phone: fromApp.phone ?? linkedProfile?.phone ?? "",
+      phone: formatPhoneNumber(fromApp.phone ?? linkedProfile?.phone),
       birthday: fromApp.birthday ?? linkedProfile?.birthday ?? "",
       home_street: fromApp.home_street ?? linkedProfile?.home_street ?? "",
       home_city: fromApp.home_city ?? linkedProfile?.home_city ?? "",

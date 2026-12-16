@@ -10,6 +10,7 @@ import {
   type VolunteerContactFormValues,
 } from "@/components/volunteers/volunteer-contact-fields-form";
 import { isHomeAddressComplete } from "@/lib/volunteers/contact-fields";
+import { formatPhoneNumber } from "@/lib/phone";
 import type { Profile } from "@/lib/types";
 
 interface VolunteerProfileContactPanelProps {
@@ -27,7 +28,7 @@ export function VolunteerProfileContactPanel({ profile }: VolunteerProfileContac
     setValues({
       full_name: profile.full_name ?? "",
       email: profile.email,
-      phone: profile.phone ?? "",
+      phone: formatPhoneNumber(profile.phone),
       birthday: profile.birthday ?? "",
       home_street: profile.home_street ?? "",
       home_city: profile.home_city ?? "",

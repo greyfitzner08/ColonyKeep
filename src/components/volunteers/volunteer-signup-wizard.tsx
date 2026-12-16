@@ -32,6 +32,7 @@ import {
   volunteerRoleLabel,
 } from "@/lib/volunteers/role-catalog";
 import { isHomeAddressComplete, formatHomeAddress } from "@/lib/volunteers/contact-fields";
+import { formatPhoneNumber } from "@/lib/phone";
 import {
   VolunteerContactFieldsForm,
   type VolunteerContactFormValues,
@@ -201,7 +202,7 @@ export function VolunteerSignupWizard({
     return {
       full_name: profile?.full_name ?? "",
       email: profile?.email ?? "",
-      phone: profile?.phone ?? "",
+      phone: formatPhoneNumber(profile?.phone),
       birthday,
       home_street: profile?.home_street ?? "",
       home_city: profile?.home_city ?? "",
@@ -629,7 +630,7 @@ export function VolunteerSignupWizard({
                 </p>
                 <p>
                   {form.full_name} — {variant === "gate" && profile ? profile.email : form.email} —{" "}
-                  {form.phone}
+                  {formatPhoneNumber(form.phone)}
                 </p>
                 <p>
                   <span className="text-muted-foreground">Preferred contact:</span>{" "}

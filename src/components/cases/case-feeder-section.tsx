@@ -6,6 +6,7 @@ import { CaseCollapsibleSection } from "@/components/cases/case-collapsible-sect
 import { CaseFeederFields } from "@/components/cases/case-feeder-fields";
 import { InfoRow } from "@/components/cases/case-detail-fields";
 import { formatSingleLineAddress } from "@/lib/cases/colony-notes";
+import { formatPhoneNumber } from "@/lib/phone";
 import type { HelpRequest } from "@/lib/types";
 import { Check, Pencil, X } from "lucide-react";
 
@@ -108,7 +109,7 @@ export function CaseFeederSection({
         ) : hasFeederDetails(helpRequest) ? (
           <dl>
             <InfoRow label="Name" value={helpRequest.feeder_name} alwaysShow />
-            <InfoRow label="Phone" value={helpRequest.feeder_phone} alwaysShow />
+            <InfoRow label="Phone" value={formatPhoneNumber(helpRequest.feeder_phone)} alwaysShow />
             <InfoRow label="Email" value={helpRequest.feeder_email} alwaysShow />
             <InfoRow label="Address" value={address} alwaysShow />
           </dl>

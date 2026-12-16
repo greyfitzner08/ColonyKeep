@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { formatPhoneNumber } from "@/lib/phone";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NumberInput } from "@/components/ui/number-input";
@@ -89,7 +90,7 @@ export function ClinicsManager({ clinics: initial, canManage = false }: ClinicsM
     setForm({
       name: clinic.name,
       address: clinic.address,
-      phone: clinic.phone,
+      phone: formatPhoneNumber(clinic.phone),
       emails: (() => {
         const emails = normalizeClinicEmails(clinic.emails);
         return emails.length > 0 ? emails : [""];
@@ -203,7 +204,7 @@ export function ClinicsManager({ clinics: initial, canManage = false }: ClinicsM
               title="Clinic details"
               summary={
                 [
-                  form.phone.trim(),
+                  formatPhoneNumber(form.phone),
                   normalizeClinicEmails(form.emails)[0],
                   form.website.trim(),
                   form.address.trim(),

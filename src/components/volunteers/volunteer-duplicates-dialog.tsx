@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, GitMerge, Loader2 } from "lucide-react";
+import { formatPhoneNumber } from "@/lib/phone";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -105,7 +106,11 @@ function buildCompareRows(
   const rows: Array<{ label: string; left: string; right: string }> = [
     { label: "Name", left: displayValue(left.full_name), right: displayValue(right.full_name) },
     { label: "Email / login", left: displayValue(left.email), right: displayValue(right.email) },
-    { label: "Phone", left: displayValue(left.phone), right: displayValue(right.phone) },
+    {
+      label: "Phone",
+      left: displayValue(formatPhoneNumber(left.phone)),
+      right: displayValue(formatPhoneNumber(right.phone)),
+    },
     {
       label: "Birthday",
       left: left.birthday ? formatDate(left.birthday) : "—",

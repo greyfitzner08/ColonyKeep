@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { GitMerge, Loader2 } from "lucide-react";
+import { formatPhoneNumber } from "@/lib/phone";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -68,7 +69,11 @@ function buildProfileCompareRows(
   const rows = [
     { label: "Name", keep: displayValue(keep.full_name), merge: displayValue(merge.full_name) },
     { label: "Email / login", keep: displayValue(keep.email), merge: displayValue(merge.email) },
-    { label: "Phone", keep: displayValue(keep.phone), merge: displayValue(merge.phone) },
+    {
+      label: "Phone",
+      keep: displayValue(formatPhoneNumber(keep.phone)),
+      merge: displayValue(formatPhoneNumber(merge.phone)),
+    },
     {
       label: "Birthday",
       keep: keep.birthday ? formatDate(keep.birthday) : "—",
@@ -317,7 +322,9 @@ export function AdminDuplicateAccountsDialog({
                             <div className="flex flex-wrap gap-1.5 pt-1">
                               <Badge variant="outline">{roleLabel(profile.role)}</Badge>
                               {profile.phone && (
-                                <Badge variant="secondary">{profile.phone}</Badge>
+                                <Badge variant="secondary">
+                                  {formatPhoneNumber(profile.phone)}
+                                </Badge>
                               )}
                               {profile.birthday && (
                                 <Badge variant="secondary">

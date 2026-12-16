@@ -12,6 +12,7 @@ import { TrapTeamsManager } from "@/components/admin/trap-teams-manager";
 import { PageHeader } from "@/components/layout/page-header";
 import { VolunteerImporter } from "@/components/volunteers/volunteer-importer";
 import { VolunteersAdminMenu } from "@/components/volunteers/volunteers-admin-menu";
+import { formatPhoneNumber } from "@/lib/phone";
 import type { PlatformBranding } from "@/lib/branding";
 import type { Profile, TrapTeam, RoleDescription, VolunteerApplication, VolunteerRole } from "@/lib/types";
 
@@ -48,7 +49,7 @@ export function AdminPanel({
       contacts.push({
         name: user.full_name?.trim() || email,
         email,
-        phone: user.phone?.trim() || "",
+        phone: formatPhoneNumber(user.phone),
       });
     }
     return contacts;

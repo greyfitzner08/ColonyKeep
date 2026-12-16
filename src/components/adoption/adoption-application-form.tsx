@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { formatPhoneNumber } from "@/lib/phone";
 import { CheckCircle, ChevronLeft, ChevronRight } from "lucide-react";
 import { BrandMark } from "@/components/branding/brand-mark";
 import { Button } from "@/components/ui/button";
@@ -1376,7 +1377,8 @@ export function AdoptionApplicationForm({
                 <span className="text-muted-foreground">Email:</span> {email}
               </p>
               <p>
-                <span className="text-muted-foreground">Phone:</span> {phone}
+                <span className="text-muted-foreground">Phone:</span>{" "}
+                {formatPhoneNumber(phone)}
               </p>
               <p>
                 <span className="text-muted-foreground">Address:</span>{" "}

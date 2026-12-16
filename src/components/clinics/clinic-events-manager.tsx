@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { formatPhoneHref, formatPhoneNumber } from "@/lib/phone";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -471,8 +472,11 @@ export function ClinicEventsManager({ events, clinics, bookings }: ClinicEventsM
       sortValue: (booking) => booking.contact_phone,
       render: (booking) =>
         booking.contact_phone ? (
-          <a href={`tel:${booking.contact_phone}`} className="whitespace-nowrap text-primary hover:underline">
-            {booking.contact_phone}
+          <a
+            href={formatPhoneHref(booking.contact_phone)}
+            className="whitespace-nowrap text-primary hover:underline"
+          >
+            {formatPhoneNumber(booking.contact_phone)}
           </a>
         ) : (
           "—"

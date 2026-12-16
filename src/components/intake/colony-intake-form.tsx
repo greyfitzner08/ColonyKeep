@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
+import { formatPhoneNumber } from "@/lib/phone";
 import { Cat, ChevronLeft, ChevronRight, CheckCircle, User, ExternalLink } from "lucide-react";
 import { BrandMark } from "@/components/branding/brand-mark";
 import { Button } from "@/components/ui/button";
@@ -1257,7 +1258,7 @@ export function ColonyIntakeForm({
                     </p>
                     <p>{feederPreview.feeder_name}</p>
                     <p>
-                      {[feederPreview.feeder_phone, feederPreview.feeder_email]
+                      {[formatPhoneNumber(feederPreview.feeder_phone), feederPreview.feeder_email]
                         .filter(Boolean)
                         .join(" · ")}
                     </p>
@@ -1427,7 +1428,7 @@ export function ColonyIntakeForm({
                   </p>
                   <p>
                     {form.contact_first_name} {form.contact_last_name} — {form.contact_email} —{" "}
-                    {form.contact_phone}
+                    {formatPhoneNumber(form.contact_phone)}
                   </p>
                   {form.relationship_to_cats && (
                     <p>

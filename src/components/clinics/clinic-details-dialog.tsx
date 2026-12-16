@@ -11,6 +11,7 @@ import {
 import { ClinicPackagesDisplay } from "@/components/clinics/clinic-packages-display";
 import { ServiceCatalogDisplay } from "@/components/clinics/service-catalog-display";
 import { clinicWebsiteHref, normalizeClinicEmails } from "@/lib/clinics/contact";
+import { formatPhoneHref, formatPhoneNumber } from "@/lib/phone";
 import {
   formatClinicHoursSummary,
   normalizeClinicHours,
@@ -70,8 +71,11 @@ export function ClinicDetailsDialog({
               <div className="space-y-1">
                 <p className="text-muted-foreground">{clinic.address || "No address on file"}</p>
                 {clinic.phone ? (
-                  <a href={`tel:${clinic.phone}`} className="block text-primary hover:underline">
-                    {clinic.phone}
+                  <a
+                    href={formatPhoneHref(clinic.phone)}
+                    className="block text-primary hover:underline"
+                  >
+                    {formatPhoneNumber(clinic.phone)}
                   </a>
                 ) : null}
                 {normalizeClinicEmails(clinic.emails).map((email) => (

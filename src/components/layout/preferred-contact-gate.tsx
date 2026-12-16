@@ -14,6 +14,7 @@ import {
   methodsRequirePhone,
   phoneInputLabelForMethods,
 } from "@/lib/volunteers/preferred-contact";
+import { formatPhoneNumber } from "@/lib/phone";
 import type { PreferredContactMethod, Profile } from "@/lib/types";
 
 interface PreferredContactGateProps {
@@ -25,7 +26,7 @@ export function PreferredContactGate({ profile, teamName }: PreferredContactGate
   const router = useRouter();
   const [selectedMethods, setSelectedMethods] = useState<PreferredContactMethod[]>(["text"]);
   const [primaryMethod, setPrimaryMethod] = useState<PreferredContactMethod | null>("text");
-  const [phone, setPhone] = useState(profile.phone ?? "");
+  const [phone, setPhone] = useState(formatPhoneNumber(profile.phone));
   const [email, setEmail] = useState(profile.email ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -125,6 +126,7 @@ export function PreferredContactGate({ profile, teamName }: PreferredContactGate
                     setPhone(e.target.value);
                     if (error) setError(null);
                   }}
+                  onBlur={() => setPhone((prev) => formatPhoneNumber(prev))}
                   placeholder="(919) 555-0148"
                   required
                 />
@@ -167,7 +169,8 @@ export function PreferredContactGate({ profile, teamName }: PreferredContactGate
                 ) : (
                   <div className="space-y-1">
                     {orderedMethods.map((method) => {
-                      const val = method === "email" ? email.trim() : phone.trim();
+                      const val =
+                        method === "email" ? email.trim() : formatPhoneNumber(phone);
                       const isPrimary = method === primaryMethod;
                       return (
                         <div

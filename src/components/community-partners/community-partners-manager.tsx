@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { formatPhoneHref, formatPhoneNumber } from "@/lib/phone";
 import { Eye, Pencil, Plus, Trash2 } from "lucide-react";
 import { CommunityPartnerImporter } from "@/components/community-partners/partner-importer";
 import { PartnerContactsEditor } from "@/components/community-partners/partner-contacts-editor";
@@ -351,8 +352,12 @@ function PartnerDetailView({
             <div>
               <p className="font-medium">Phone numbers</p>
               {phones.map((phone) => (
-                <a key={phone} href={`tel:${phone}`} className="block text-primary hover:underline">
-                  {phone}
+                <a
+                  key={phone}
+                  href={formatPhoneHref(phone)}
+                  className="block text-primary hover:underline"
+                >
+                  {formatPhoneNumber(phone)}
                 </a>
               ))}
             </div>
@@ -379,10 +384,10 @@ function PartnerDetailView({
                   {phones.map((phone) => (
                     <a
                       key={phone}
-                      href={`tel:${phone}`}
+                      href={formatPhoneHref(phone)}
                       className="block text-primary hover:underline"
                     >
-                      {phone}
+                      {formatPhoneNumber(phone)}
                     </a>
                   ))}
                   {emails.map((email) => (
@@ -421,8 +426,11 @@ function PartnerDetailView({
                     </a>
                   )}
                   {contact.phone?.trim() && (
-                    <a href={`tel:${contact.phone}`} className="block text-primary hover:underline">
-                      {contact.phone.trim()}
+                    <a
+                      href={formatPhoneHref(contact.phone)}
+                      className="block text-primary hover:underline"
+                    >
+                      {formatPhoneNumber(contact.phone)}
                     </a>
                   )}
                   {contact.birthday?.trim() ? (
@@ -681,10 +689,10 @@ export function CommunityPartnersManager({ partners: initial }: CommunityPartner
               {values.map((phone) => (
                 <a
                   key={phone}
-                  href={`tel:${phone}`}
+                  href={formatPhoneHref(phone)}
                   className="block whitespace-nowrap text-primary hover:underline"
                 >
-                  {phone}
+                  {formatPhoneNumber(phone)}
                 </a>
               ))}
             </div>

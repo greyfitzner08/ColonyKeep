@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { formatPhoneNumber } from "@/lib/phone";
 import {
   Dialog,
   DialogContent,
@@ -86,7 +87,7 @@ export function AdminUserEditDialog({
     setContact({
       full_name: user.full_name ?? "",
       email: user.email,
-      phone: user.phone ?? "",
+      phone: formatPhoneNumber(user.phone),
       birthday: user.birthday ?? "",
       home_street: user.home_street ?? "",
       home_city: user.home_city ?? "",

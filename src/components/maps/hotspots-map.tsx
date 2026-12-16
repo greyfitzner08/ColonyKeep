@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Checkbox } from "@/components/ui/checkbox";
 import { formatSingleLineAddress } from "@/lib/cases/colony-notes";
+import { formatPhoneNumber } from "@/lib/phone";
 import {
   HOTSPOT_CLINIC_COLOR,
   HOTSPOT_COLONY_LEGEND,
@@ -455,7 +456,8 @@ export function HotspotsMap({
                     </p>
                     {feeder.detailsVisible !== false && feeder.feeder_phone && (
                       <p>
-                        <span className="text-muted-foreground">Phone:</span> {feeder.feeder_phone}
+                        <span className="text-muted-foreground">Phone:</span>{" "}
+                        {formatPhoneNumber(feeder.feeder_phone)}
                       </p>
                     )}
                     {feeder.detailsVisible !== false && feeder.feeder_email && (

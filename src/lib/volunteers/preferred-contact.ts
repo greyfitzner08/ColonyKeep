@@ -1,3 +1,4 @@
+import { formatPhoneHref } from "@/lib/phone";
 import type { PreferredContactMethod } from "@/lib/types";
 
 export interface PreferredContactOption {
@@ -112,6 +113,6 @@ export function preferredContactLabel(method: PreferredContactMethod): string {
 export function preferredContactHref(method: PreferredContactMethod, value: string): string {
   const trimmed = value.trim();
   if (method === "email") return `mailto:${trimmed}`;
-  if (method === "text") return `sms:${trimmed}`;
-  return `tel:${trimmed}`;
+  if (method === "text") return formatPhoneHref(trimmed, "sms");
+  return formatPhoneHref(trimmed, "tel");
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { formatPhoneNumber } from "@/lib/phone";
 import {
   Dialog,
   DialogContent,
@@ -64,7 +65,7 @@ function summarizeRecord(record: {
   status: string;
   roles_requested: string[];
 }) {
-  return `${record.full_name} · ${record.phone} · ${record.status} · ${roleLabels(record.roles_requested)}`;
+  return `${record.full_name} · ${formatPhoneNumber(record.phone)} · ${record.status} · ${roleLabels(record.roles_requested)}`;
 }
 
 interface VolunteerImportDuplicateDialogProps {

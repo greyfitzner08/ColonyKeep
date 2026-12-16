@@ -7,6 +7,7 @@ import {
   formatSingleLineAddress,
 } from "@/lib/cases/colony-notes";
 import { formatDateTime } from "@/lib/utils";
+import { formatPhoneNumber } from "@/lib/phone";
 import type { HelpRequest } from "@/lib/types";
 
 export function CaseReporterSection({ helpRequest: hr }: { helpRequest: HelpRequest }) {
@@ -23,7 +24,7 @@ export function CaseReporterSection({ helpRequest: hr }: { helpRequest: HelpRequ
     <div className="space-y-4">
       <InfoCard title="Contact" defaultOpen>
         <InfoRow label="Name" value={displayContactName(hr)} alwaysShow />
-        <InfoRow label="Phone" value={hr.contact_phone} alwaysShow />
+        <InfoRow label="Phone" value={formatPhoneNumber(hr.contact_phone)} alwaysShow />
         <InfoRow label="Email" value={hr.contact_email} alwaysShow />
         <InfoRow label="Address" value={reporterAddress} alwaysShow />
       </InfoCard>

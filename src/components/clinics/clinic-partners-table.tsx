@@ -13,6 +13,7 @@ import {
   normalizeServiceCatalog,
 } from "@/lib/clinics/service-catalog";
 import { normalizeClinicEmails } from "@/lib/clinics/contact";
+import { formatPhoneHref, formatPhoneNumber } from "@/lib/phone";
 import {
   formatClinicHoursSummary,
   normalizeClinicHours,
@@ -142,8 +143,11 @@ export function ClinicPartnersTable({ clinics, onEdit }: ClinicPartnersTableProp
         sortValue: (clinic) => clinic.phone ?? "",
         render: (clinic) =>
           clinic.phone ? (
-            <a href={`tel:${clinic.phone}`} className="whitespace-nowrap text-primary hover:underline">
-              {clinic.phone}
+            <a
+              href={formatPhoneHref(clinic.phone)}
+              className="whitespace-nowrap text-primary hover:underline"
+            >
+              {formatPhoneNumber(clinic.phone)}
             </a>
           ) : (
             "—"

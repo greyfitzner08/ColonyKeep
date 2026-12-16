@@ -13,6 +13,7 @@ import { APPOINTMENT_STATUS_COLORS } from "@/lib/constants";
 import { canUnreserveAppointment, shouldShowAppointmentStatusBadge } from "@/lib/appointments/clinic-result";
 import { isAppointmentDatePast } from "@/lib/appointments/slot-date";
 import { formatDate, cn } from "@/lib/utils";
+import { formatPhoneNumber } from "@/lib/phone";
 import type { Appointment } from "@/lib/types";
 
 interface AppointmentDetailDialogProps {
@@ -71,7 +72,9 @@ export function AppointmentDetailDialog({
                     <p className="text-muted-foreground">{appointment.contact_email}</p>
                   )}
                   {appointment.contact_phone && (
-                    <p className="text-muted-foreground">{appointment.contact_phone}</p>
+                    <p className="text-muted-foreground">
+                      {formatPhoneNumber(appointment.contact_phone)}
+                    </p>
                   )}
                 </div>
               )}

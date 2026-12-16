@@ -19,6 +19,7 @@ import {
   preferredContactHref,
   preferredContactLabel,
 } from "@/lib/volunteers/preferred-contact";
+import { formatPhoneNumber } from "@/lib/phone";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import type { VolunteerRole } from "@/lib/types";
 import type { VolunteerDirectoryEntry } from "@/lib/team-directory/load-directory";
@@ -34,6 +35,7 @@ function matchesSearch(entry: VolunteerDirectoryEntry, query: string): boolean {
     entry.full_name,
     ...entry.contacts.flatMap((contact) => [
       contact.value,
+      contact.method === "email" ? null : formatPhoneNumber(contact.value),
       preferredContactLabel(contact.method),
     ]),
     entry.team_name,
@@ -137,6 +139,10 @@ export function VolunteerDirectoryTable({
                       ? "Call"
                       : "Email";
                 const href = preferredContactHref(contact.method, contact.value);
+                const displayValue =
+                  contact.method === "email"
+                    ? contact.value
+                    : formatPhoneNumber(contact.value);
 
                 return (
                   <div
@@ -162,9 +168,9 @@ export function VolunteerDirectoryTable({
                           ? "break-all text-primary hover:underline select-text"
                           : "whitespace-nowrap text-primary hover:underline select-text"
                       }
-                      title={`${methodLabel} ${contact.value}`}
+                      title={`${methodLabel} ${displayValue}`}
                     >
-                      {contact.value}
+                      {displayValue}
                     </a>
                     {showPrimaryBadge && contact.isPrimary && (
                       <Badge variant="secondary" className="px-1.5 py-0 text-[10px] font-medium">

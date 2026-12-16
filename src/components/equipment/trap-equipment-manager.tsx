@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
+import { formatPhoneHref, formatPhoneNumber } from "@/lib/phone";
 import { Plus, Pencil, Trash2, QrCode, Loader2, ArrowDown, ArrowUp, ArrowUpDown, ChevronDown } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -333,7 +334,7 @@ export function TrapEquipmentManager({
       assigned_to_profile_id: item.assigned_to_profile_id ?? "",
       borrower_name: item.borrower_name ?? "",
       borrower_email: item.borrower_email ?? "",
-      borrower_phone: item.borrower_phone ?? "",
+      borrower_phone: formatPhoneNumber(item.borrower_phone),
     });
   }
 
@@ -647,8 +648,7 @@ export function TrapEquipmentManager({
 
   function borrowerSummary(item: TrapEquipmentItem) {
     if (item.status !== "loaned") return null;
-    const contact = [item.borrower_phone, item.borrower_email]
-      .map((value) => value?.trim())
+    const contact = [formatPhoneNumber(item.borrower_phone), item.borrower_email?.trim()]
       .filter(Boolean)
       .join(" · ");
     return {
@@ -768,8 +768,11 @@ export function TrapEquipmentManager({
               {contact && (
                 <p className="truncate text-xs text-muted-foreground">
                   {volunteer?.phone ? (
-                    <a href={`tel:${volunteer.phone}`} className="text-primary hover:underline">
-                      {volunteer.phone}
+                    <a
+                      href={formatPhoneHref(volunteer.phone)}
+                      className="text-primary hover:underline"
+                    >
+                      {formatPhoneNumber(volunteer.phone)}
                     </a>
                   ) : (
                     contact
@@ -1116,7 +1119,7 @@ export function TrapEquipmentManager({
                     {volunteers.map((volunteer) => (
                       <SelectItem key={volunteer.id} value={volunteer.id}>
                         {volunteerDisplayName(volunteer)}
-                        {volunteer.phone ? ` · ${volunteer.phone}` : ""}
+                        {volunteer.phone ? ` · ${formatPhoneNumber(volunteer.phone)}` : ""}
                       </SelectItem>
                     ))}
                   </SelectContent>
