@@ -13,4 +13,6 @@ export const Z_INDEX = {
   tutorialPanel: 1060,
   gate: 1100,
   dialog: 1200,
+  /** Portaled dropdown menus (Select) must sit above the mobile header and dialogs. */
+  select: 1250,
 } as const;

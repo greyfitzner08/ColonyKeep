@@ -97,6 +97,22 @@
   border: none !important;
 }
 
+/* Keep a visible scroll cue on touch devices where Radix hides Select scrollbars. */
+@media (pointer: coarse) {
+  [data-radix-select-viewport].select-viewport-scrollable {
+    scrollbar-width: thin;
+    -ms-overflow-style: auto;
+  }
+  [data-radix-select-viewport].select-viewport-scrollable::-webkit-scrollbar {
+    display: block;
+    width: 6px;
+  }
+  [data-radix-select-viewport].select-viewport-scrollable::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--muted-foreground) / 0.35);
+    border-radius: 9999px;
+  }
+}
+
 @media print {
   body {
     background: white !important;

@@ -4,6 +4,7 @@ import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Z_INDEX } from "@/lib/z-index";
 
 const Select = SelectPrimitive.Root;
 const SelectGroup = SelectPrimitive.Group;
@@ -29,30 +30,67 @@ const SelectTrigger = React.forwardRef<
 ));
 SelectTrigger.displayName = SelectPrimitive.Trigger.displayName;
 
+const DEFAULT_SELECT_COLLISION_PADDING = { top: 64, bottom: 16, left: 12, right: 12 };
+
+function SelectScrollableViewport({
+  position,
+  children,
+}: {
+  position: "item-aligned" | "popper";
+  children: React.ReactNode;
+}) {
+  const viewportRef = React.useRef<HTMLDivElement | null>(null);
+
+  React.useEffect(() => {
+    const node = viewportRef.current;
+    if (!node) return;
+
+    // Prevent Radix RemoveScroll's document touchmove listener from canceling
+    // vertical swipe scrolling inside overflowing select menus on mobile.
+    const handleTouchMove = (event: TouchEvent) => {
+      if (node.scrollHeight > node.clientHeight) {
+        event.stopPropagation();
+      }
+    };
+
+    node.addEventListener("touchmove", handleTouchMove, { passive: true });
+    return () => {
+      node.removeEventListener("touchmove", handleTouchMove);
+    };
+  }, []);
+
+  return (
+    <SelectPrimitive.Viewport
+      ref={viewportRef}
+      className={cn(
+        "select-viewport-scrollable min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y p-1",
+        position === "popper" && "w-full min-w-[var(--radix-select-trigger-width)]"
+      )}
+    >
+      {children}
+    </SelectPrimitive.Viewport>
+  );
+}
+
 const SelectContent = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
->(({ className, children, position = "popper", ...props }, ref) => (
+>(({ className, children, position = "popper", collisionPadding, style, ...props }, ref) => (
   <SelectPrimitive.Portal>
     <SelectPrimitive.Content
       ref={ref}
       className={cn(
-        "relative z-50 max-h-[min(24rem,var(--radix-select-content-available-height))] min-w-[8rem] overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2",
-        position === "popper" && "data-[side=bottom]:translate-y-1",
+        "relative max-h-[min(24rem,var(--radix-select-content-available-height))] min-w-[8rem] overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2",
+        position === "popper" && "data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
         className
       )}
       position={position}
+      collisionPadding={collisionPadding ?? DEFAULT_SELECT_COLLISION_PADDING}
+      style={{ zIndex: Z_INDEX.select, ...style }}
       {...props}
     >
       <SelectScrollUpButton />
-      <SelectPrimitive.Viewport
-        className={cn(
-          "max-h-[min(22rem,var(--radix-select-content-available-height))] overflow-y-auto p-1",
-          position === "popper" && "w-full min-w-[var(--radix-select-trigger-width)]"
-        )}
-      >
-        {children}
-      </SelectPrimitive.Viewport>
+      <SelectScrollableViewport position={position}>{children}</SelectScrollableViewport>
       <SelectScrollDownButton />
     </SelectPrimitive.Content>
   </SelectPrimitive.Portal>
@@ -87,7 +125,7 @@ const SelectScrollUpButton = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SelectPrimitive.ScrollUpButton
     ref={ref}
-    className={cn("flex cursor-default items-center justify-center py-1", className)}
+    className={cn("hidden sm:flex cursor-default items-center justify-center py-1", className)}
     {...props}
   >
     <ChevronUp className="h-4 w-4" />
@@ -101,7 +139,7 @@ const SelectScrollDownButton = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SelectPrimitive.ScrollDownButton
     ref={ref}
-    className={cn("flex cursor-default items-center justify-center py-1", className)}
+    className={cn("hidden sm:flex cursor-default items-center justify-center py-1", className)}
     {...props}
   >
     <ChevronDown className="h-4 w-4" />

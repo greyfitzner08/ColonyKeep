@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutGrid, Table2 } from "lucide-react";
+import { ChevronDown, LayoutGrid, Table2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { INTAKE_SORT_OPTIONS, type IntakeSortKey } from "@/lib/cases/sort-intake-cases";
@@ -51,18 +51,40 @@ export function CaseQueueControls({
         </Button>
       </div>
 
-      <Select value={sort} onValueChange={(value) => onSortChange(value as IntakeSortKey)}>
-        <SelectTrigger className="h-9 w-full sm:w-[200px]">
-          <SelectValue placeholder="Sort by" />
-        </SelectTrigger>
-        <SelectContent>
+      {/* Native picker on mobile ensures smooth OS scrolling across all sort options. */}
+      <div className="relative w-full sm:hidden">
+        <select
+          aria-label="Sort cases by"
+          value={sort}
+          onChange={(event) => onSortChange(event.target.value as IntakeSortKey)}
+          className="flex h-9 w-full appearance-none rounded-md border border-input bg-background px-3 py-1.5 pr-9 text-base ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring"
+        >
           {INTAKE_SORT_OPTIONS.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
+            <option key={option.value} value={option.value}>
               {option.label}
-            </SelectItem>
+            </option>
           ))}
-        </SelectContent>
-      </Select>
+        </select>
+        <ChevronDown
+          className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-50"
+          aria-hidden
+        />
+      </div>
+
+      <div className="hidden sm:block">
+        <Select value={sort} onValueChange={(value) => onSortChange(value as IntakeSortKey)}>
+          <SelectTrigger className="h-9 w-[200px]">
+            <SelectValue placeholder="Sort by" />
+          </SelectTrigger>
+          <SelectContent>
+            {INTAKE_SORT_OPTIONS.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
     </div>
   );
 }
