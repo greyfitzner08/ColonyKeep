@@ -3,7 +3,7 @@ import { requireTrapEquipmentAccess } from "@/lib/api/auth";
 import { createServiceClient } from "@/lib/supabase/server";
 
 export async function POST(request: NextRequest) {
-  const { profile, response } = await requireTrapEquipmentAccess();
+  const { response } = await requireTrapEquipmentAccess();
   if (response) return response;
 
   const body = await request.json();
@@ -13,14 +13,7 @@ export async function POST(request: NextRequest) {
   }
 
   const service = await createServiceClient();
-  const isAdmin = profile!.role === "admin";
-
-  let query = service.from("trap_equipment_items").delete().eq("id", id);
-  if (!isAdmin && profile!.team_id) {
-    query = query.eq("team_id", profile!.team_id);
-  }
-
-  const { error } = await query;
+  const { error } = await service.from("trap_equipment_items").delete().eq("id", id);
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 400 });

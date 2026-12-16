@@ -74,7 +74,6 @@ interface TrapEquipmentManagerProps {
   defaultTeamId: string | null;
   currentProfileId: string;
   currentUserName: string;
-  isAdmin: boolean;
 }
 
 const emptyForm = {
@@ -181,7 +180,6 @@ export function TrapEquipmentManager({
   defaultTeamId,
   currentProfileId,
   currentUserName,
-  isAdmin,
 }: TrapEquipmentManagerProps) {
   const router = useRouter();
   const [rows, setRows] = useState(initialItems);
@@ -238,7 +236,7 @@ export function TrapEquipmentManager({
     options?: { refresh?: boolean }
   ): Promise<boolean> {
     const teamId = item.team_id || null;
-    const teamName = teamId ? teamNameById.get(teamId) ?? item.team_name : item.team_name;
+    const teamName = teamId ? teamNameById.get(teamId) ?? item.team_name : null;
 
     const response = await fetch("/api/equipment/save", {
       method: "POST",
@@ -567,7 +565,10 @@ export function TrapEquipmentManager({
     const query = searchQuery.trim().toLowerCase();
 
     return rows.filter((item) => {
-      if (filterTeamId !== "all" && item.team_id !== filterTeamId) return false;
+      if (filterTeamId === UNASSIGNED && item.team_id) return false;
+      if (filterTeamId !== "all" && filterTeamId !== UNASSIGNED && item.team_id !== filterTeamId) {
+        return false;
+      }
       if (filterType !== "all" && item.equipment_type !== filterType) return false;
       if (filterStatus !== "all" && item.status !== filterStatus) return false;
 
@@ -908,16 +909,17 @@ export function TrapEquipmentManager({
                 }
                 filters={
                   <>
-                    {isAdmin && teams.length > 0 ? (
+                    {teams.length > 0 ? (
                       <Select value={filterTeamId} onValueChange={setFilterTeamId}>
-                        <SelectTrigger className="h-9 w-full sm:w-[150px]">
+                        <SelectTrigger className="h-9 w-full sm:w-[170px]">
                           <SelectValue placeholder="All teams" />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="all">All teams</SelectItem>
+                          <SelectItem value={UNASSIGNED}>No team (shared)</SelectItem>
                           {sortTrapTeams(teams).map((team) => (
                             <SelectItem key={team.id} value={team.id}>
-                              {team.name}
+                              {team.id === defaultTeamId ? `${team.name} (my team)` : team.name}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -1124,20 +1126,23 @@ export function TrapEquipmentManager({
                 </p>
               </div>
 
-              {isAdmin && teams.length > 0 && (
+              {teams.length > 0 && (
                 <div className="space-y-2">
                   <Label>Trap team</Label>
                   <Select
-                    value={form.team_id ?? ""}
-                    onValueChange={(value) => setForm({ ...form, team_id: value || null })}
+                    value={form.team_id || UNASSIGNED}
+                    onValueChange={(value) =>
+                      setForm({ ...form, team_id: value === UNASSIGNED ? null : value })
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Select team" />
                     </SelectTrigger>
                     <SelectContent>
+                      <SelectItem value={UNASSIGNED}>No team (shared)</SelectItem>
                       {sortTrapTeams(teams).map((team) => (
                         <SelectItem key={team.id} value={team.id}>
-                          {team.name}
+                          {team.id === defaultTeamId ? `${team.name} (my team)` : team.name}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -1401,12 +1406,6 @@ export function TrapEquipmentManager({
               />
             </EquipmentDialogSection>
             </>
-            ) : null}
-
-            {dialogMode === "full" && !isAdmin && defaultTeamId ? (
-              <p className="text-sm text-muted-foreground">
-                This entry will be assigned to your trap team.
-              </p>
             ) : null}
 
             {saveError && <p className="text-sm text-destructive">{saveError}</p>}

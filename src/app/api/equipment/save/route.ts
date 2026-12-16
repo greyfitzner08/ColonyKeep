@@ -50,18 +50,12 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const isAdmin = profile!.role === "admin";
-  let teamId = body.team_id ?? null;
-  let teamName = body.team_name ?? null;
+  const isEditing = typeof body.id === "string" && body.id.length > 0;
+  let teamId = trimOrNull(body.team_id);
+  let teamName = teamId ? trimOrNull(body.team_name) : null;
 
-  if (!isAdmin) {
-    teamId = profile!.team_id;
-    if (!teamId) {
-      return NextResponse.json(
-        { error: "You must be assigned to a trap team to log equipment" },
-        { status: 400 }
-      );
-    }
+  if (!isEditing && body.team_id === undefined && !teamId) {
+    teamId = profile!.team_id ?? null;
   }
 
   const service = await createServiceClient();
@@ -74,7 +68,7 @@ export async function POST(request: NextRequest) {
     qr_code_data: string | null;
   } | null = null;
 
-  if (typeof body.id === "string" && body.id) {
+  if (isEditing) {
     const { data: existing, error: existingError } = await service
       .from("trap_equipment_items")
       .select("id, team_id, equipment_type, description, is_labeled, equipment_label, qr_code_data")
@@ -86,9 +80,6 @@ export async function POST(request: NextRequest) {
     }
     if (!existing) {
       return NextResponse.json({ error: "Equipment not found" }, { status: 404 });
-    }
-    if (!isAdmin && existing.team_id !== profile!.team_id) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     lockedIdentity = {
@@ -121,18 +112,6 @@ export async function POST(request: NextRequest) {
     if (!assignee || !isTnvrVolunteerProfile(assignee)) {
       return NextResponse.json(
         { error: "Only a TNVR Team member or administrator can keep this equipment." },
-        { status: 400 }
-      );
-    }
-
-    if (
-      !isAdmin &&
-      teamId &&
-      assignee.role !== "admin" &&
-      assignee.team_id !== teamId
-    ) {
-      return NextResponse.json(
-        { error: "Volunteer must be on your trap team" },
         { status: 400 }
       );
     }
