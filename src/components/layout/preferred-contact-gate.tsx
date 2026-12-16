@@ -13,8 +13,10 @@ import {
   methodsRequireEmail,
   methodsRequirePhone,
   phoneInputLabelForMethods,
+  validatePreferredContactDetails,
 } from "@/lib/volunteers/preferred-contact";
-import { formatPhoneNumber } from "@/lib/phone";
+import { isValidEmail } from "@/lib/email-utils";
+import { formatPhoneNumber, isValidPhoneNumber } from "@/lib/phone";
 import type { PreferredContactMethod, Profile } from "@/lib/types";
 
 interface PreferredContactGateProps {
@@ -36,29 +38,27 @@ export function PreferredContactGate({ profile, teamName }: PreferredContactGate
   const orderedMethods = primaryMethod
     ? [primaryMethod, ...selectedMethods.filter((method) => method !== primaryMethod)]
     : selectedMethods;
+  const phoneInvalid = needsPhone && !isValidPhoneNumber(phone);
+  const emailInvalid = needsEmail && !isValidEmail(email);
+  const validationError = validatePreferredContactDetails({
+    methods: orderedMethods,
+    primary: primaryMethod,
+    phone,
+    email,
+  });
   const displayName = profile.full_name?.trim() || profile.email || "You";
   const metaParts = [teamName, profile.home_zip?.trim() || null].filter(Boolean);
 
   async function handleSave(event: React.FormEvent) {
     event.preventDefault();
 
-    if (selectedMethods.length === 0 || !primaryMethod) {
-      setError("Select at least one preferred contact method and choose a primary method.");
+    if (validationError) {
+      setError(validationError);
       return;
     }
 
-    const trimmedPhone = phone.trim();
+    const formattedPhone = formatPhoneNumber(phone);
     const trimmedEmail = email.trim();
-
-    if (needsPhone && !trimmedPhone) {
-      setError("Enter a phone number to continue.");
-      return;
-    }
-
-    if (needsEmail && (!trimmedEmail || !trimmedEmail.includes("@"))) {
-      setError("Enter a valid email address to continue.");
-      return;
-    }
 
     setSaving(true);
     setError(null);
@@ -69,7 +69,7 @@ export function PreferredContactGate({ profile, teamName }: PreferredContactGate
       body: JSON.stringify({
         preferred_contact_method: primaryMethod,
         preferred_contact_methods: orderedMethods,
-        ...(needsPhone ? { phone: trimmedPhone } : {}),
+        ...(needsPhone ? { phone: formattedPhone } : {}),
         ...(needsEmail ? { email: trimmedEmail } : {}),
       }),
     });
@@ -117,6 +117,7 @@ export function PreferredContactGate({ profile, teamName }: PreferredContactGate
               <div className="space-y-2">
                 <Label htmlFor="preferred-contact-gate-phone">
                   {phoneInputLabelForMethods(selectedMethods)}
+                  <span className="ml-0.5 text-destructive" aria-hidden="true">*</span>
                 </Label>
                 <Input
                   id="preferred-contact-gate-phone"
@@ -128,14 +129,23 @@ export function PreferredContactGate({ profile, teamName }: PreferredContactGate
                   }}
                   onBlur={() => setPhone((prev) => formatPhoneNumber(prev))}
                   placeholder="(919) 555-0148"
+                  aria-invalid={phoneInvalid}
                   required
                 />
+                {phoneInvalid && (
+                  <p className="text-xs text-destructive">
+                    Enter a valid 10-digit phone number (including area code).
+                  </p>
+                )}
               </div>
             )}
 
             {needsEmail && (
               <div className="space-y-2">
-                <Label htmlFor="preferred-contact-gate-email">Email address</Label>
+                <Label htmlFor="preferred-contact-gate-email">
+                  Email address
+                  <span className="ml-0.5 text-destructive" aria-hidden="true">*</span>
+                </Label>
                 <Input
                   id="preferred-contact-gate-email"
                   type="email"
@@ -145,8 +155,14 @@ export function PreferredContactGate({ profile, teamName }: PreferredContactGate
                     if (error) setError(null);
                   }}
                   placeholder="name@example.org"
+                  aria-invalid={emailInvalid}
                   required
                 />
+                {emailInvalid && (
+                  <p className="text-xs text-destructive">
+                    Enter a valid email address.
+                  </p>
+                )}
               </div>
             )}
 
@@ -194,7 +210,7 @@ export function PreferredContactGate({ profile, teamName }: PreferredContactGate
 
             {error && <p className="text-sm text-destructive">{error}</p>}
 
-            <Button type="submit" className="w-full" disabled={saving}>
+            <Button type="submit" className="w-full" disabled={saving || Boolean(validationError)}>
               {saving ? "Saving…" : "Save and continue"}
             </Button>
           </form>

@@ -10,7 +10,7 @@ import {
   type VolunteerContactFormValues,
 } from "@/components/volunteers/volunteer-contact-fields-form";
 import { isHomeAddressComplete } from "@/lib/volunteers/contact-fields";
-import { formatPhoneNumber } from "@/lib/phone";
+import { formatPhoneNumber, isValidPhoneNumber } from "@/lib/phone";
 import type { Profile } from "@/lib/types";
 
 interface VolunteerProfileContactPanelProps {
@@ -45,6 +45,11 @@ export function VolunteerProfileContactPanel({ profile }: VolunteerProfileContac
 
     if (!values.full_name.trim() || !values.phone.trim()) {
       setError("Name and phone are required.");
+      return;
+    }
+
+    if (!isValidPhoneNumber(values.phone)) {
+      setError("Enter a valid 10-digit phone number (including area code).");
       return;
     }
 

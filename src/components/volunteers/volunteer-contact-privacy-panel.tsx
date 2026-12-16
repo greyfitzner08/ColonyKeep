@@ -14,8 +14,10 @@ import {
   methodsRequirePhone,
   phoneInputLabelForMethods,
   resolvePreferredContactSelection,
+  validatePreferredContactDetails,
 } from "@/lib/volunteers/preferred-contact";
-import { formatPhoneNumber } from "@/lib/phone";
+import { isValidEmail } from "@/lib/email-utils";
+import { formatPhoneNumber, isValidPhoneNumber } from "@/lib/phone";
 import type { PreferredContactMethod, Profile } from "@/lib/types";
 
 interface VolunteerContactPrivacyPanelProps {
@@ -50,28 +52,26 @@ export function VolunteerContactPrivacyPanel({ profile }: VolunteerContactPrivac
   const orderedMethods = primaryMethod
     ? [primaryMethod, ...selectedMethods.filter((method) => method !== primaryMethod)]
     : selectedMethods;
+  const phoneInvalid = needsPhone && !isValidPhoneNumber(phone);
+  const emailInvalid = needsEmail && !isValidEmail(email);
+  const validationError = validatePreferredContactDetails({
+    methods: orderedMethods,
+    primary: primaryMethod,
+    phone,
+    email,
+  });
   const displayName = profile.full_name?.trim() || profile.email || "You";
 
   async function handleSave(event: React.FormEvent) {
     event.preventDefault();
 
-    if (selectedMethods.length === 0 || !primaryMethod) {
-      setError("Select at least one preferred contact method and choose a primary method.");
+    if (validationError) {
+      setError(validationError);
       return;
     }
 
-    const trimmedPhone = phone.trim();
+    const formattedPhone = formatPhoneNumber(phone);
     const trimmedEmail = email.trim();
-
-    if (needsPhone && !trimmedPhone) {
-      setError("Enter a phone number to save this preference.");
-      return;
-    }
-
-    if (needsEmail && (!trimmedEmail || !trimmedEmail.includes("@"))) {
-      setError("Enter a valid email address.");
-      return;
-    }
 
     setSaving(true);
     setError(null);
@@ -83,7 +83,7 @@ export function VolunteerContactPrivacyPanel({ profile }: VolunteerContactPrivac
       body: JSON.stringify({
         preferred_contact_method: primaryMethod,
         preferred_contact_methods: orderedMethods,
-        ...(needsPhone ? { phone: trimmedPhone } : {}),
+        ...(needsPhone ? { phone: formattedPhone } : {}),
         ...(needsEmail ? { email: trimmedEmail } : {}),
       }),
     });
@@ -127,6 +127,7 @@ export function VolunteerContactPrivacyPanel({ profile }: VolunteerContactPrivac
             <div className="space-y-2">
               <Label htmlFor="profile-preferred-contact-phone">
                 {phoneInputLabelForMethods(selectedMethods)}
+                <span className="ml-0.5 text-destructive" aria-hidden="true">*</span>
               </Label>
               <Input
                 id="profile-preferred-contact-phone"
@@ -139,14 +140,23 @@ export function VolunteerContactPrivacyPanel({ profile }: VolunteerContactPrivac
                 }}
                 onBlur={() => setPhone((prev) => formatPhoneNumber(prev))}
                 placeholder="(919) 555-0148"
+                aria-invalid={phoneInvalid}
                 required
               />
+              {phoneInvalid && (
+                <p className="text-xs text-destructive">
+                  Enter a valid 10-digit phone number (including area code).
+                </p>
+              )}
             </div>
           )}
 
           {needsEmail && (
             <div className="space-y-2">
-              <Label htmlFor="profile-preferred-contact-email">Email address</Label>
+              <Label htmlFor="profile-preferred-contact-email">
+                Email address
+                <span className="ml-0.5 text-destructive" aria-hidden="true">*</span>
+              </Label>
               <Input
                 id="profile-preferred-contact-email"
                 type="email"
@@ -157,8 +167,14 @@ export function VolunteerContactPrivacyPanel({ profile }: VolunteerContactPrivac
                   setSuccess(null);
                 }}
                 placeholder="name@example.org"
+                aria-invalid={emailInvalid}
                 required
               />
+              {emailInvalid && (
+                <p className="text-xs text-destructive">
+                  Enter a valid email address.
+                </p>
+              )}
             </div>
           )}
 
@@ -202,7 +218,7 @@ export function VolunteerContactPrivacyPanel({ profile }: VolunteerContactPrivac
           {error && <p className="text-sm text-destructive">{error}</p>}
           {success && <p className="text-sm text-primary">{success}</p>}
 
-          <Button type="submit" disabled={saving}>
+          <Button type="submit" disabled={saving || Boolean(validationError)}>
             {saving ? "Saving…" : "Save preferences"}
           </Button>
         </form>

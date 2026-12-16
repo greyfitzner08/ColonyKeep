@@ -3,6 +3,7 @@ import { requireApiRole } from "@/lib/api/auth";
 import { createServiceClient } from "@/lib/supabase/server";
 import { isHomeAddressComplete, parseVolunteerContactUpdate } from "@/lib/volunteers/contact-fields";
 import { syncVolunteerContactRecords } from "@/lib/volunteers/contact-sync";
+import { formatPhoneNumber, isValidPhoneNumber } from "@/lib/phone";
 
 export async function POST(request: NextRequest) {
   const { profile, response } = await requireApiRole([
@@ -18,8 +19,14 @@ export async function POST(request: NextRequest) {
   if (fields.full_name !== undefined && !fields.full_name) {
     return NextResponse.json({ error: "Name is required" }, { status: 400 });
   }
-  if (fields.phone !== undefined && !fields.phone) {
-    return NextResponse.json({ error: "Phone is required" }, { status: 400 });
+  if (fields.phone !== undefined) {
+    if (!isValidPhoneNumber(fields.phone)) {
+      return NextResponse.json(
+        { error: "Enter a valid 10-digit phone number (including area code)." },
+        { status: 400 }
+      );
+    }
+    fields.phone = formatPhoneNumber(fields.phone);
   }
 
   const mergedAddress = {

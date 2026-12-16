@@ -24,6 +24,19 @@ export function formatPhoneNumber(value: string | null | undefined): string {
 }
 
 /**
+ * Returns true when the value contains a valid phone number (at least 10 digits
+ * excluding any trailing extension, up to 15 E.164 digits).
+ */
+export function isValidPhoneNumber(value: string | null | undefined): boolean {
+  if (!value) return false;
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  const main = trimmed.replace(/\s*(?:ext\.?|extension|x|#)\s*\d+$/i, "");
+  const digits = main.replace(/\D/g, "");
+  return digits.length >= 10 && digits.length <= 15;
+}
+
+/**
  * Builds a clean `tel:` or `sms:` href using normalized digits when possible.
  */
 export function formatPhoneHref(

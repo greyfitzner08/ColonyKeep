@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireApiRole } from "@/lib/api/auth";
 import { createServiceClient } from "@/lib/supabase/server";
-import { getEmailValidationError, parsePrimaryEmail } from "@/lib/email-utils";
+import { isValidEmail, parsePrimaryEmail } from "@/lib/email-utils";
+import { formatPhoneNumber } from "@/lib/phone";
 import {
   methodsRequireEmail,
   methodsRequirePhone,
   parsePreferredContactMethod,
   parsePreferredContactMethods,
+  validatePreferredContactDetails,
 } from "@/lib/volunteers/preferred-contact";
 import { syncVolunteerContactRecords } from "@/lib/volunteers/contact-sync";
 import type { VolunteerContactUpdate } from "@/lib/volunteers/contact-fields";
@@ -23,13 +25,12 @@ export async function POST(request: NextRequest) {
   const primary = parsePreferredContactMethod(
     body.preferred_contact_method ?? body.preferredContactMethod
   );
-  const parsedMethods = parsePreferredContactMethods(
-    body.preferred_contact_methods ?? body.preferredContactMethods
-  );
+  const rawMethods = body.preferred_contact_methods ?? body.preferredContactMethods;
+  const parsedMethods = parsePreferredContactMethods(rawMethods);
 
-  if (!primary) {
+  if (!primary || (rawMethods !== undefined && parsedMethods.length === 0)) {
     return NextResponse.json(
-      { error: "Select a primary contact method (Text, Phone, or Email)." },
+      { error: "Select at least one preferred contact method (Text, Phone, or Email) and choose a primary method." },
       { status: 400 }
     );
   }
@@ -45,11 +46,15 @@ export async function POST(request: NextRequest) {
   const effectivePhone = submittedPhone !== undefined ? submittedPhone : (profile.phone ?? "").trim();
   const effectiveEmailRaw = submittedEmail !== undefined ? submittedEmail : profile.email;
 
-  if (methodsRequirePhone(methods) && !effectivePhone) {
-    return NextResponse.json(
-      { error: "Enter a phone number to include Text or Phone as a contact method." },
-      { status: 400 }
-    );
+  const validationError = validatePreferredContactDetails({
+    methods,
+    primary,
+    phone: effectivePhone,
+    email: effectiveEmailRaw,
+  });
+
+  if (validationError) {
+    return NextResponse.json({ error: validationError }, { status: 400 });
   }
 
   const contactUpdates: VolunteerContactUpdate = {};
@@ -59,10 +64,9 @@ export async function POST(request: NextRequest) {
 
   if (methodsRequireEmail(methods) && submittedEmail !== undefined) {
     const normalized = parsePrimaryEmail(effectiveEmailRaw);
-    const emailError = getEmailValidationError(effectiveEmailRaw);
-    if (!normalized || emailError) {
+    if (!normalized || !isValidEmail(effectiveEmailRaw)) {
       return NextResponse.json(
-        { error: emailError ?? "Enter a valid email address." },
+        { error: "Enter a valid email address." },
         { status: 400 }
       );
     }
@@ -73,13 +77,12 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  if (
-    methodsRequirePhone(methods) &&
-    submittedPhone !== undefined &&
-    submittedPhone !== (profile.phone ?? "").trim()
-  ) {
-    contactUpdates.phone = submittedPhone;
-    finalPhone = submittedPhone;
+  if (methodsRequirePhone(methods) && submittedPhone !== undefined) {
+    const formattedPhone = formatPhoneNumber(submittedPhone);
+    if (formattedPhone !== (profile.phone ?? "").trim()) {
+      contactUpdates.phone = formattedPhone;
+      finalPhone = formattedPhone;
+    }
   }
 
   const service = await createServiceClient();

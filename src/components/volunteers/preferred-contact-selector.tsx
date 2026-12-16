@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Check, Star } from "lucide-react";
 import { PreferredContactMethodIcon } from "@/components/volunteers/preferred-contact-method-icon";
 import { PREFERRED_CONTACT_OPTIONS } from "@/lib/volunteers/preferred-contact";
@@ -15,6 +16,7 @@ interface PreferredContactSelectorProps {
   }) => void;
   legend?: string;
   helperText?: string;
+  required?: boolean;
 }
 
 export function PreferredContactSelector({
@@ -23,11 +25,19 @@ export function PreferredContactSelector({
   onChange,
   legend = "Preferred contact methods",
   helperText = "Select one or more ways teammates can reach you, and choose one primary method.",
+  required = true,
 }: PreferredContactSelectorProps) {
+  const [minimumNotice, setMinimumNotice] = useState(false);
+
   function toggleMethod(method: PreferredContactMethod) {
     const isSelected = selectedMethods.includes(method);
 
     if (isSelected) {
+      if (selectedMethods.length <= 1) {
+        setMinimumNotice(true);
+        return;
+      }
+      setMinimumNotice(false);
       const remaining = selectedMethods.filter((item) => item !== method);
       const nextPrimary =
         primaryMethod === method ? (remaining[0] ?? null) : primaryMethod;
@@ -35,12 +45,14 @@ export function PreferredContactSelector({
       return;
     }
 
+    setMinimumNotice(false);
     const nextMethods = [...selectedMethods, method];
     const nextPrimary = primaryMethod ?? method;
     onChange({ methods: nextMethods, primary: nextPrimary });
   }
 
   function makePrimary(method: PreferredContactMethod) {
+    setMinimumNotice(false);
     const nextMethods = selectedMethods.includes(method)
       ? selectedMethods
       : [method, ...selectedMethods];
@@ -49,12 +61,16 @@ export function PreferredContactSelector({
 
   return (
     <fieldset className="space-y-2.5">
-      <legend className="text-sm font-medium">{legend}</legend>
+      <legend className="text-sm font-medium">
+        {legend}
+        {required && <span className="ml-0.5 text-destructive" aria-hidden="true">*</span>}
+      </legend>
       {helperText && <p className="text-xs text-muted-foreground">{helperText}</p>}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         {PREFERRED_CONTACT_OPTIONS.map((entry) => {
           const selected = selectedMethods.includes(entry.value);
           const isPrimary = selected && primaryMethod === entry.value;
+          const isOnlySelected = selected && selectedMethods.length === 1;
 
           return (
             <div
@@ -70,6 +86,11 @@ export function PreferredContactSelector({
                 type="button"
                 onClick={() => toggleMethod(entry.value)}
                 aria-pressed={selected}
+                title={
+                  isOnlySelected
+                    ? "At least one contact method must remain selected"
+                    : undefined
+                }
                 className="flex w-full flex-col items-start gap-1.5 rounded-t-lg p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <div className="flex w-full items-center justify-between gap-2">
@@ -121,6 +142,16 @@ export function PreferredContactSelector({
           );
         })}
       </div>
+      {minimumNotice && selectedMethods.length === 1 && (
+        <p className="text-xs text-muted-foreground" role="status">
+          At least one contact method must stay selected. Select another method first to switch.
+        </p>
+      )}
+      {selectedMethods.length === 0 && (
+        <p className="text-xs text-destructive" role="alert">
+          Select at least one preferred contact method.
+        </p>
+      )}
     </fieldset>
   );
 }

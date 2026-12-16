@@ -32,7 +32,8 @@ import {
   volunteerRoleLabel,
 } from "@/lib/volunteers/role-catalog";
 import { isHomeAddressComplete, formatHomeAddress } from "@/lib/volunteers/contact-fields";
-import { formatPhoneNumber } from "@/lib/phone";
+import { isValidEmail } from "@/lib/email-utils";
+import { formatPhoneNumber, isValidPhoneNumber } from "@/lib/phone";
 import {
   VolunteerContactFieldsForm,
   type VolunteerContactFormValues,
@@ -41,6 +42,7 @@ import { PreferredContactSelector } from "@/components/volunteers/preferred-cont
 import {
   preferredContactLabel,
   resolvePreferredContactSelection,
+  validatePreferredContactDetails,
 } from "@/lib/volunteers/preferred-contact";
 import { sanitizeIntakeAboutHtml } from "@/lib/intake-about-html";
 import {
@@ -300,15 +302,21 @@ export function VolunteerSignupWizard({
     }
   }
 
+  const signupContactValidationError = validatePreferredContactDetails({
+    methods: form.preferred_contact_methods,
+    primary: form.preferred_contact_method,
+    phone: form.phone,
+    email: variant === "gate" ? (profile?.email ?? form.email) : form.email,
+  });
+
   function canAdvanceFromStep(entry: WizardStep | undefined) {
     if (!entry || entry.id === "about") {
       return Boolean(
         form.full_name.trim() &&
-          (variant === "gate" ? true : form.email.trim()) &&
-          form.phone.trim() &&
+          (variant === "gate" ? true : isValidEmail(form.email)) &&
+          isValidPhoneNumber(form.phone) &&
           form.birthday &&
-          form.preferred_contact_method &&
-          form.preferred_contact_methods.length > 0 &&
+          !signupContactValidationError &&
           isHomeAddressComplete(form)
       );
     }
@@ -438,7 +446,7 @@ export function VolunteerSignupWizard({
                 idPrefix="signup-contact"
               />
 
-              <div className="rounded-lg border p-4">
+              <div className="rounded-lg border p-4 space-y-2">
                 <PreferredContactSelector
                   selectedMethods={form.preferred_contact_methods}
                   primaryMethod={form.preferred_contact_method}
@@ -452,6 +460,11 @@ export function VolunteerSignupWizard({
                   legend="Preferred contact methods for Team Directory"
                   helperText="Select one or more ways teammates can reach you and choose a primary method. Only your selected method(s) and ZIP code appear in the Team Directory — your street address stays private."
                 />
+                {form.preferred_contact_methods.length > 0 && signupContactValidationError && (
+                  <p className="text-xs text-destructive" role="alert">
+                    {signupContactValidationError}
+                  </p>
+                )}
               </div>
             </div>
           )}

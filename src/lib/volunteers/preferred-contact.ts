@@ -1,4 +1,5 @@
-import { formatPhoneHref } from "@/lib/phone";
+import { isValidEmail } from "@/lib/email-utils";
+import { formatPhoneHref, isValidPhoneNumber } from "@/lib/phone";
 import type { PreferredContactMethod } from "@/lib/types";
 
 export interface PreferredContactOption {
@@ -115,4 +116,32 @@ export function preferredContactHref(method: PreferredContactMethod, value: stri
   if (method === "email") return `mailto:${trimmed}`;
   if (method === "text") return formatPhoneHref(trimmed, "sms");
   return formatPhoneHref(trimmed, "tel");
+}
+
+/**
+ * Validates that at least one preferred contact method (plus a primary) is selected
+ * and that every required contact detail (phone for text/phone, email for email) is valid.
+ * Returns an error message string, or null when valid.
+ */
+export function validatePreferredContactDetails(input: {
+  methods: PreferredContactMethod[];
+  primary: PreferredContactMethod | null;
+  phone?: string | null;
+  email?: string | null;
+}): string | null {
+  const { methods, primary, phone, email } = input;
+
+  if (methods.length === 0 || !primary || !methods.includes(primary)) {
+    return "Select at least one preferred contact method and choose a primary method.";
+  }
+
+  if (methodsRequirePhone(methods) && !isValidPhoneNumber(phone)) {
+    return "Enter a valid 10-digit phone number (including area code).";
+  }
+
+  if (methodsRequireEmail(methods) && !isValidEmail(email ?? "")) {
+    return "Enter a valid email address.";
+  }
+
+  return null;
 }

@@ -9,9 +9,11 @@ import {
 } from "@/lib/volunteers/age-eligibility";
 import { isExemptFromVolunteerApplication } from "@/lib/volunteers/application-requirements";
 import { isHomeAddressComplete } from "@/lib/volunteers/contact-fields";
+import { formatPhoneNumber, isValidPhoneNumber } from "@/lib/phone";
 import {
   parsePreferredContactMethod,
   parsePreferredContactMethods,
+  validatePreferredContactDetails,
 } from "@/lib/volunteers/preferred-contact";
 import type { VolunteerRole } from "@/lib/types";
 
@@ -58,19 +60,24 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const phone = typeof body.phone === "string" ? body.phone.trim() : "";
-  if (!phone) {
-    return NextResponse.json({ error: "Phone is required" }, { status: 400 });
-  }
-
-  const preferredContactMethod = parsePreferredContactMethod(body.preferred_contact_method);
-  if (!preferredContactMethod) {
+  const rawPhone = typeof body.phone === "string" ? body.phone.trim() : "";
+  if (!isValidPhoneNumber(rawPhone)) {
     return NextResponse.json(
-      { error: "Select a primary preferred contact method (Text, Phone, or Email)." },
+      { error: "Enter a valid 10-digit phone number (including area code)." },
       { status: 400 }
     );
   }
-  const parsedMethods = parsePreferredContactMethods(body.preferred_contact_methods);
+  const phone = formatPhoneNumber(rawPhone);
+
+  const preferredContactMethod = parsePreferredContactMethod(body.preferred_contact_method);
+  const rawMethods = body.preferred_contact_methods;
+  const parsedMethods = parsePreferredContactMethods(rawMethods);
+  if (!preferredContactMethod || (rawMethods !== undefined && parsedMethods.length === 0)) {
+    return NextResponse.json(
+      { error: "Select at least one preferred contact method (Text, Phone, or Email) and choose a primary method." },
+      { status: 400 }
+    );
+  }
   const preferredContactMethods =
     parsedMethods.length > 0
       ? [
@@ -78,6 +85,16 @@ export async function POST(request: NextRequest) {
           ...parsedMethods.filter((method) => method !== preferredContactMethod),
         ]
       : [preferredContactMethod];
+
+  const contactDetailsError = validatePreferredContactDetails({
+    methods: preferredContactMethods,
+    primary: preferredContactMethod,
+    phone,
+    email: volunteerEmail,
+  });
+  if (contactDetailsError) {
+    return NextResponse.json({ error: contactDetailsError }, { status: 400 });
+  }
 
   const rolesRequested = (body.roles_requested ?? []) as VolunteerRole[];
   if (rolesRequested.length === 0) {
