@@ -114,12 +114,19 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
     !effectiveProfile.birthday &&
     (!application || !application.birthday);
 
+  const needsPreferredContact =
+    !previewKey &&
+    effectiveProfile != null &&
+    !effectiveProfile.preferred_contact_method;
+
   const showPlatformTutorial =
     profile != null &&
     !profile.platform_tutorial_completed_at &&
     !needsBirthday &&
+    !needsPreferredContact &&
     !previewKey;
 
+  let preferredContactTeamName: string | null = null;
   let teamFeedActivity: TeamFeedActivity | null = null;
   let adoptionApplicationsActivity: AdoptionApplicationsActivity | null = null;
   let volunteerApplicationsActivity: VolunteerApplicationsActivity | null = null;
@@ -128,6 +135,14 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
     try {
       const supabase = await createClient();
       const service = await createServiceClient();
+      if (needsPreferredContact && effectiveProfile.team_id) {
+        const { data: teamRow } = await service
+          .from("trap_teams")
+          .select("name")
+          .eq("id", effectiveProfile.team_id)
+          .maybeSingle();
+        preferredContactTeamName = teamRow?.name ?? null;
+      }
       const permissions = getProfilePermissions(effectiveProfile);
       teamFeedActivity = await fetchTeamFeedActivity(supabase, service, effectiveProfile);
       if (canAccessAdoptions(effectiveProfile)) {
@@ -158,6 +173,8 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
       isActualAdmin={isActualAdmin}
       roleDescriptions={roleDescriptions}
       needsBirthday={needsBirthday}
+      needsPreferredContact={needsPreferredContact}
+      preferredContactTeamName={preferredContactTeamName}
       showPlatformTutorial={showPlatformTutorial}
       teamFeedActivity={teamFeedActivity}
       adoptionApplicationsActivity={adoptionApplicationsActivity}

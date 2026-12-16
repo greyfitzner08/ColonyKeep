@@ -79,7 +79,7 @@ export const PLATFORM_TUTORIAL_STEPS: PlatformTutorialStep[] = [
     id: "hotspots",
     title: "Hotspots map",
     description:
-      "See colony locations and nearby volunteers who opted in from My Profile. Useful for planning routes and spotting activity.",
+      "See colony locations, colony feeders, partner clinics, and trap team ZIP areas. Useful for planning routes and spotting activity.",
     icon: Map,
     navHref: "/hotspots",
     visible: (p) => p.routes.includes("/hotspots"),
@@ -181,7 +181,7 @@ export const PLATFORM_TUTORIAL_STEPS: PlatformTutorialStep[] = [
     id: "profile",
     title: "My profile",
     description:
-      "Keep contact info current, review volunteer roles, and upload your TNVR certificate. Directory & map visibility starts hidden — turn on only what you want teammates to see.",
+      "Keep contact info current, choose your preferred contact method for the Team Directory, review volunteer roles, and upload your TNVR certificate.",
     icon: UserRound,
     navHref: "/profile",
   },

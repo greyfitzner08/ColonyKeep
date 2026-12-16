@@ -196,6 +196,8 @@ async function mergeProfileFields(
       secondary.tnvr_certificate_url
     ),
     show_on_hotspots_map: primary.show_on_hotspots_map || secondary.show_on_hotspots_map,
+    preferred_contact_method:
+      primary.preferred_contact_method ?? secondary.preferred_contact_method ?? null,
   };
 
   const { error } = await service.from("profiles").update(update).eq("id", primary.id);

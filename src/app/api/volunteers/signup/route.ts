@@ -9,6 +9,7 @@ import {
 } from "@/lib/volunteers/age-eligibility";
 import { isExemptFromVolunteerApplication } from "@/lib/volunteers/application-requirements";
 import { isHomeAddressComplete } from "@/lib/volunteers/contact-fields";
+import { parsePreferredContactMethod } from "@/lib/volunteers/preferred-contact";
 import type { VolunteerRole } from "@/lib/types";
 
 export async function POST(request: NextRequest) {
@@ -57,6 +58,14 @@ export async function POST(request: NextRequest) {
   const phone = typeof body.phone === "string" ? body.phone.trim() : "";
   if (!phone) {
     return NextResponse.json({ error: "Phone is required" }, { status: 400 });
+  }
+
+  const preferredContactMethod = parsePreferredContactMethod(body.preferred_contact_method);
+  if (!preferredContactMethod) {
+    return NextResponse.json(
+      { error: "Select a preferred contact method (Text, Phone, or Email)." },
+      { status: 400 }
+    );
   }
 
   const rolesRequested = (body.roles_requested ?? []) as VolunteerRole[];
@@ -140,6 +149,7 @@ export async function POST(request: NextRequest) {
     full_name: body.full_name?.trim(),
     email: volunteerEmail,
     phone,
+    preferred_contact_method: preferredContactMethod,
     birthday,
     home_street: homeAddress.home_street,
     home_city: homeAddress.home_city,
@@ -168,6 +178,7 @@ export async function POST(request: NextRequest) {
         full_name: body.full_name?.trim() || null,
         birthday,
         phone,
+        preferred_contact_method: preferredContactMethod,
         home_street: homeAddress.home_street,
         home_city: homeAddress.home_city,
         home_state: homeAddress.home_state || null,

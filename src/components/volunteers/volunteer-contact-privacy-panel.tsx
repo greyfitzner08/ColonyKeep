@@ -1,162 +1,196 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Check } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { contactPrivacyFromProfile } from "@/lib/volunteers/contact-privacy";
-import type { ContactPrivacySettings } from "@/lib/volunteers/contact-privacy";
-import type { Profile } from "@/lib/types";
+import { PreferredContactMethodIcon } from "@/components/volunteers/preferred-contact-method-icon";
+import {
+  PREFERRED_CONTACT_OPTIONS,
+  preferredContactOption,
+} from "@/lib/volunteers/preferred-contact";
+import { cn } from "@/lib/utils";
+import type { PreferredContactMethod, Profile } from "@/lib/types";
 
 interface VolunteerContactPrivacyPanelProps {
   profile: Profile;
 }
 
-function PrivacyToggle({
-  id,
-  label,
-  description,
-  checked,
-  disabled,
-  onCheckedChange,
-}: {
-  id: string;
-  label: string;
-  description: string;
-  checked: boolean;
-  disabled?: boolean;
-  onCheckedChange: (checked: boolean) => void;
-}) {
-  return (
-    <div className="flex items-start justify-between gap-4 rounded-lg border bg-muted/30 p-4">
-      <div className="space-y-1">
-        <Label htmlFor={id} className="text-base">
-          {label}
-        </Label>
-        <p className="text-sm text-muted-foreground">{description}</p>
-      </div>
-      <Switch
-        id={id}
-        checked={checked}
-        onCheckedChange={onCheckedChange}
-        disabled={disabled}
-        aria-label={label}
-      />
-    </div>
-  );
-}
-
 export function VolunteerContactPrivacyPanel({ profile }: VolunteerContactPrivacyPanelProps) {
   const router = useRouter();
-  const [settings, setSettings] = useState<ContactPrivacySettings>(() =>
-    contactPrivacyFromProfile(profile)
+  const [method, setMethod] = useState<PreferredContactMethod>(
+    profile.preferred_contact_method ?? "text"
   );
-  const [savingField, setSavingField] = useState<keyof ContactPrivacySettings | null>(null);
+  const [phone, setPhone] = useState(profile.phone ?? "");
+  const [email, setEmail] = useState(profile.email ?? "");
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
 
-  async function updateSetting(field: keyof ContactPrivacySettings, checked: boolean) {
-    const previous = settings;
-    const next = { ...settings, [field]: checked };
-    setSettings(next);
+  useEffect(() => {
+    setMethod(profile.preferred_contact_method ?? "text");
+    setPhone(profile.phone ?? "");
+    setEmail(profile.email ?? "");
+  }, [profile]);
+
+  const option = preferredContactOption(method);
+  const currentValue = method === "email" ? email : phone;
+  const displayName = profile.full_name?.trim() || profile.email || "You";
+
+  function handleContactChange(value: string) {
+    if (method === "email") {
+      setEmail(value);
+    } else {
+      setPhone(value);
+    }
     setError(null);
-    setSavingField(field);
+    setSuccess(null);
+  }
 
-    const body: Record<string, boolean> = {
-      showOnHotspotsMap: next.show_on_hotspots_map,
-      showPhoneInDirectory: next.show_phone_in_directory,
-      showEmailInDirectory: next.show_email_in_directory,
-      showAddressInDirectory: next.show_address_in_directory,
-      showPhoneOnHotspotsMap: next.show_phone_on_hotspots_map,
-      showAddressOnHotspotsMap: next.show_address_on_hotspots_map,
-    };
+  async function handleSave(event: React.FormEvent) {
+    event.preventDefault();
+    const trimmed = currentValue.trim();
 
-    const response = await fetch("/api/profile/contact-privacy", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const result = await response.json().catch(() => null);
-    setSavingField(null);
-
-    if (!response.ok) {
-      setSettings(previous);
-      setError(result?.error ?? "Unable to update privacy settings");
+    if (!trimmed) {
+      setError(
+        method === "email"
+          ? "Enter an email address to save this preference."
+          : "Enter a phone number to save this preference."
+      );
       return;
     }
 
+    if (method === "email" && !trimmed.includes("@")) {
+      setError("Enter a valid email address.");
+      return;
+    }
+
+    setSaving(true);
+    setError(null);
+    setSuccess(null);
+
+    const response = await fetch("/api/profile/preferred-contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        preferred_contact_method: method,
+        ...(method === "email" ? { email: trimmed } : { phone: trimmed }),
+      }),
+    });
+
+    const result = await response.json().catch(() => null);
+    setSaving(false);
+
+    if (!response.ok) {
+      setError(result?.error ?? "Unable to update preferred contact method");
+      return;
+    }
+
+    setSuccess("Your Team Directory contact preference has been updated.");
     router.refresh();
   }
-
-  const mapDisabled = !settings.show_on_hotspots_map;
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Directory &amp; map visibility</CardTitle>
+        <CardTitle>Team Directory contact preference</CardTitle>
         <CardDescription>
-          Everything below starts hidden. Turn on only the details you want other team members to
-          see in the team directory and on the hotspots map.
+          Choose the single way teammates should reach you in the Team Directory. Only your name,
+          volunteer roles, trap team, ZIP code, and chosen contact method are shown — your street
+          address stays private.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-6">
-        <div className="space-y-3">
-          <h3 className="text-sm font-medium">Team directory</h3>
-          <PrivacyToggle
-            id="show-phone-directory"
-            label="Show phone number"
-            description="When off, your phone is hidden from the team directory."
-            checked={settings.show_phone_in_directory}
-            disabled={savingField === "show_phone_in_directory"}
-            onCheckedChange={(checked) => updateSetting("show_phone_in_directory", checked)}
-          />
-          <PrivacyToggle
-            id="show-email-directory"
-            label="Show email"
-            description="When off, your email is hidden from the team directory. Your name stays visible."
-            checked={settings.show_email_in_directory}
-            disabled={savingField === "show_email_in_directory"}
-            onCheckedChange={(checked) => updateSetting("show_email_in_directory", checked)}
-          />
-          <PrivacyToggle
-            id="show-address-directory"
-            label="Show home address"
-            description="When off, your address is hidden from the team directory."
-            checked={settings.show_address_in_directory}
-            disabled={savingField === "show_address_in_directory"}
-            onCheckedChange={(checked) => updateSetting("show_address_in_directory", checked)}
-          />
-        </div>
+      <CardContent>
+        <form onSubmit={handleSave} className="space-y-5">
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium">Preferred contact method</legend>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {PREFERRED_CONTACT_OPTIONS.map((entry) => {
+                const selected = method === entry.value;
+                return (
+                  <button
+                    key={entry.value}
+                    type="button"
+                    onClick={() => {
+                      setMethod(entry.value);
+                      setError(null);
+                      setSuccess(null);
+                    }}
+                    aria-pressed={selected}
+                    className={cn(
+                      "flex flex-col items-start gap-1.5 rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                      selected
+                        ? "border-primary bg-primary/10"
+                        : "border-border bg-background hover:bg-muted/50"
+                    )}
+                  >
+                    <div className="flex w-full items-center justify-between gap-2">
+                      <span
+                        className={cn(
+                          "inline-flex h-8 w-8 items-center justify-center rounded-md",
+                          selected
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-muted text-foreground"
+                        )}
+                      >
+                        <PreferredContactMethodIcon method={entry.value} />
+                      </span>
+                      <span
+                        className={cn(
+                          "inline-flex h-4 w-4 items-center justify-center rounded-full border",
+                          selected
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-muted-foreground/40 text-transparent"
+                        )}
+                        aria-hidden="true"
+                      >
+                        <Check className="h-3 w-3" />
+                      </span>
+                    </div>
+                    <span className="text-sm font-semibold">{entry.label}</span>
+                    <span className="text-xs text-muted-foreground">{entry.subtitle}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
 
-        <div className="space-y-3">
-          <h3 className="text-sm font-medium">Hotspots map</h3>
-          <PrivacyToggle
-            id="hotspots-map-visible"
-            label="Show me on the map"
-            description="Places a marker near your home area so teammates can find nearby volunteers."
-            checked={settings.show_on_hotspots_map}
-            disabled={savingField === "show_on_hotspots_map"}
-            onCheckedChange={(checked) => updateSetting("show_on_hotspots_map", checked)}
-          />
-          <PrivacyToggle
-            id="show-phone-hotspots"
-            label="Show phone on map pop-up"
-            description="Adds your phone number to the marker pop-up when someone clicks your location."
-            checked={settings.show_phone_on_hotspots_map}
-            disabled={mapDisabled || savingField === "show_phone_on_hotspots_map"}
-            onCheckedChange={(checked) => updateSetting("show_phone_on_hotspots_map", checked)}
-          />
-          <PrivacyToggle
-            id="show-address-hotspots"
-            label="Show address on map pop-up"
-            description="Adds your home address to the marker pop-up when someone clicks your location."
-            checked={settings.show_address_on_hotspots_map}
-            disabled={mapDisabled || savingField === "show_address_on_hotspots_map"}
-            onCheckedChange={(checked) => updateSetting("show_address_on_hotspots_map", checked)}
-          />
-        </div>
+          <div className="space-y-2">
+            <Label htmlFor="profile-preferred-contact-input">{option.inputLabel}</Label>
+            <Input
+              id="profile-preferred-contact-input"
+              type={option.inputType}
+              value={currentValue}
+              onChange={(e) => handleContactChange(e.target.value)}
+              placeholder={option.placeholder}
+              required
+            />
+          </div>
 
-        {error && <p className="text-sm text-destructive">{error}</p>}
+          <div className="space-y-1.5 rounded-lg border bg-muted/40 p-3">
+            <p className="text-xs font-medium text-muted-foreground">Shown in Team Directory</p>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+              <span className="font-semibold">{displayName}</span>
+              <span className="inline-flex items-center gap-1.5 font-medium text-primary break-all">
+                <PreferredContactMethodIcon method={method} />
+                <span>{currentValue.trim() || "Enter contact details above"}</span>
+              </span>
+              {profile.home_zip?.trim() && (
+                <span className="text-xs text-muted-foreground">ZIP {profile.home_zip.trim()}</span>
+              )}
+            </div>
+          </div>
+
+          {error && <p className="text-sm text-destructive">{error}</p>}
+          {success && <p className="text-sm text-primary">{success}</p>}
+
+          <Button type="submit" disabled={saving}>
+            {saving ? "Saving…" : "Save preference"}
+          </Button>
+        </form>
       </CardContent>
     </Card>
   );

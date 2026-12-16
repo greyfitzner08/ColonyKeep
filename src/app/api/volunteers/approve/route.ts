@@ -96,7 +96,9 @@ export async function POST(request: NextRequest) {
 
     const { data: existingProfile } = await service
       .from("profiles")
-      .select("id, role, volunteer_roles, team_id, tnvr_certificate_uploaded, tnvr_certificate_url")
+      .select(
+        "id, role, volunteer_roles, team_id, tnvr_certificate_uploaded, tnvr_certificate_url, preferred_contact_method"
+      )
       .eq("email", volunteerEmail)
       .maybeSingle();
 
@@ -180,6 +182,10 @@ export async function POST(request: NextRequest) {
           full_name: application.full_name,
           birthday: application.birthday ?? null,
           phone: application.phone ?? null,
+          preferred_contact_method:
+            application.preferred_contact_method ??
+            existingProfile.preferred_contact_method ??
+            null,
           home_street: application.home_street ?? null,
           home_city: application.home_city ?? null,
           home_state: application.home_state ?? null,
@@ -206,6 +212,7 @@ export async function POST(request: NextRequest) {
         full_name: application.full_name,
         birthday: application.birthday ?? null,
         phone: application.phone ?? null,
+        preferred_contact_method: application.preferred_contact_method ?? null,
         home_street: application.home_street ?? null,
         home_city: application.home_city ?? null,
         home_state: application.home_state ?? null,

@@ -2,7 +2,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { MapFeeder } from "@/components/maps/hotspots-map";
 import { isDuplicateClosedCase } from "@/lib/cases/duplicate-closed";
 import { HOTSPOT_COLONY_STATUSES } from "@/lib/cases/statuses";
-import { loadHotspotVolunteers } from "@/lib/hotspots/geocode-profile-locations";
 import type { HelpRequest } from "@/lib/types";
 
 const COLONY_HOTSPOT_FIELDS =
@@ -68,8 +67,6 @@ export async function loadHotspotFeeders(
     error: null,
   };
 }
-
-export { loadHotspotVolunteers };
 
 export function mapFeedersFromHelpRequests(helpRequests: HelpRequest[]): MapFeeder[] {
   return helpRequests

@@ -85,10 +85,10 @@ const ADMIN_TRACK: AdvancedTutorialTrack = {
       id: "adv-admin-hotspots",
       title: "Map the same cases",
       description:
-        "Hotspots shows colony locations from help requests. Volunteer pins only appear when someone opted in under My Profile → Directory & map visibility.",
+        "Hotspots shows colony locations, colony feeders, partner clinics, and trap team ZIP code areas across the service area.",
       icon: Map,
       navHref: "/hotspots",
-      flowNote: "Map pins ↔ Trap Queue records · volunteer pins are opt-in.",
+      flowNote: "Map pins ↔ Trap Queue records · trap team ZIP areas show coverage.",
     }),
     step({
       id: "adv-admin-appointments",
@@ -459,10 +459,10 @@ const EVENT_VOLUNTEER_TRACK: AdvancedTutorialTrack = {
       id: "adv-event-profile",
       title: "Keep interests and contact info updated",
       description:
-        "My Profile holds volunteer interests, certificates, and Directory & map visibility. Sharing starts off — turn on only what you want teammates to see. Interests help staffing; they don’t change which pages you can open.",
+        "My Profile holds volunteer interests, certificates, and your preferred Team Directory contact method (text, phone, or email). Only your chosen contact method and ZIP code appear in the directory. Interests help staffing; they don’t change which pages you can open.",
       icon: UserRound,
       navHref: "/profile",
-      flowNote: "Interests → staffing fit; platform role → page access; visibility → opt-in sharing.",
+      flowNote: "Interests → staffing fit; platform role → page access; preferred method → Team Directory.",
     }),
     step({
       id: "adv-event-impact",

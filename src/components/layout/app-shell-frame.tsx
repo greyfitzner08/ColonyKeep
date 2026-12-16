@@ -3,6 +3,7 @@
 import { AdminRolePreviewBanner } from "@/components/admin/admin-role-preview";
 import { Sidebar } from "@/components/layout/sidebar";
 import { BirthdayGate } from "@/components/layout/birthday-gate";
+import { PreferredContactGate } from "@/components/layout/preferred-contact-gate";
 import { PlatformTutorialGate } from "@/components/platform-tutorial/platform-tutorial-gate";
 import { PlatformTutorialNavigationProvider } from "@/components/platform-tutorial/tutorial-navigation-context";
 import { cn } from "@/lib/utils";
@@ -20,6 +21,8 @@ interface AppShellFrameProps {
   isActualAdmin: boolean;
   roleDescriptions: RoleDescription[];
   needsBirthday: boolean;
+  needsPreferredContact: boolean;
+  preferredContactTeamName: string | null;
   showPlatformTutorial: boolean;
   teamFeedActivity: TeamFeedActivity | null;
   adoptionApplicationsActivity: AdoptionApplicationsActivity | null;
@@ -35,6 +38,8 @@ export function AppShellFrame({
   isActualAdmin,
   roleDescriptions,
   needsBirthday,
+  needsPreferredContact,
+  preferredContactTeamName,
   showPlatformTutorial,
   teamFeedActivity,
   adoptionApplicationsActivity,
@@ -51,6 +56,12 @@ export function AppShellFrame({
         )}
         {needsBirthday && (
           <BirthdayGate userName={effectiveProfile.full_name ?? effectiveProfile.email} />
+        )}
+        {!needsBirthday && needsPreferredContact && (
+          <PreferredContactGate
+            profile={effectiveProfile}
+            teamName={preferredContactTeamName}
+          />
         )}
         {showPlatformTutorial && (
           <PlatformTutorialGate

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  Check,
   CheckCircle,
   ChevronLeft,
   ChevronRight,
@@ -36,12 +37,18 @@ import {
   VolunteerContactFieldsForm,
   type VolunteerContactFormValues,
 } from "@/components/volunteers/volunteer-contact-fields-form";
+import { PreferredContactMethodIcon } from "@/components/volunteers/preferred-contact-method-icon";
+import {
+  PREFERRED_CONTACT_OPTIONS,
+  preferredContactLabel,
+} from "@/lib/volunteers/preferred-contact";
+import { cn } from "@/lib/utils";
 import { sanitizeIntakeAboutHtml } from "@/lib/intake-about-html";
 import {
   matchingVolunteerSignupSteps,
   type VolunteerSignupStep,
 } from "@/lib/volunteers/signup-steps";
-import type { Profile, RoleDescription, VolunteerRole } from "@/lib/types";
+import type { PreferredContactMethod, Profile, RoleDescription, VolunteerRole } from "@/lib/types";
 
 type StepCategory = "personal" | "roles" | "content" | "requirements" | "review";
 
@@ -163,6 +170,7 @@ export interface VolunteerSignupWizardProps {
     | "home_state"
     | "home_zip"
     | "home_county"
+    | "preferred_contact_method"
   >;
   onSubmitted?: () => void;
 }
@@ -198,6 +206,9 @@ export function VolunteerSignupWizard({
       home_state: profile?.home_state ?? "",
       home_zip: profile?.home_zip ?? "",
       home_county: profile?.home_county ?? "",
+      preferred_contact_method: (profile?.preferred_contact_method ?? "") as
+        | PreferredContactMethod
+        | "",
       roles_requested: initialRoles as VolunteerRole[],
       prior_experience: "",
       how_heard: "",
@@ -294,6 +305,7 @@ export function VolunteerSignupWizard({
           (variant === "gate" ? true : form.email.trim()) &&
           form.phone.trim() &&
           form.birthday &&
+          form.preferred_contact_method &&
           isHomeAddressComplete(form)
       );
     }
@@ -401,26 +413,85 @@ export function VolunteerSignupWizard({
           )}
 
           {currentStep.id === "about" && (
-            <VolunteerContactFieldsForm
-              values={form as VolunteerContactFormValues}
-              onChange={(values) =>
-                setForm((prev) => ({
-                  ...prev,
-                  ...values,
-                  ...(values.birthday !== prev.birthday
-                    ? {
-                        roles_requested: filterSignupRolesForAge(
-                          prev.roles_requested,
-                          values.birthday
-                        ),
-                      }
-                    : {}),
-                }))
-              }
-              emailReadOnly={variant === "gate"}
-              showBirthday
-              idPrefix="signup-contact"
-            />
+            <div className="space-y-6">
+              <VolunteerContactFieldsForm
+                values={form as VolunteerContactFormValues}
+                onChange={(values) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    ...values,
+                    ...(values.birthday !== prev.birthday
+                      ? {
+                          roles_requested: filterSignupRolesForAge(
+                            prev.roles_requested,
+                            values.birthday
+                          ),
+                        }
+                      : {}),
+                  }))
+                }
+                emailReadOnly={variant === "gate"}
+                showBirthday
+                idPrefix="signup-contact"
+              />
+
+              <fieldset className="space-y-2 rounded-lg border p-4">
+                <legend className="px-1 text-sm font-medium">
+                  Preferred contact method for Team Directory
+                </legend>
+                <p className="text-xs text-muted-foreground">
+                  Choose how teammates should reach you. Only your selected contact method and ZIP
+                  code will appear in the Team Directory — your street address stays private.
+                </p>
+                <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-3">
+                  {PREFERRED_CONTACT_OPTIONS.map((entry) => {
+                    const selected = form.preferred_contact_method === entry.value;
+                    return (
+                      <button
+                        key={entry.value}
+                        type="button"
+                        onClick={() =>
+                          setForm((prev) => ({ ...prev, preferred_contact_method: entry.value }))
+                        }
+                        aria-pressed={selected}
+                        className={cn(
+                          "flex flex-col items-start gap-1.5 rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                          selected
+                            ? "border-primary bg-primary/10"
+                            : "border-border bg-background hover:bg-muted/50"
+                        )}
+                      >
+                        <div className="flex w-full items-center justify-between gap-2">
+                          <span
+                            className={cn(
+                              "inline-flex h-8 w-8 items-center justify-center rounded-md",
+                              selected
+                                ? "bg-primary text-primary-foreground"
+                                : "bg-muted text-foreground"
+                            )}
+                          >
+                            <PreferredContactMethodIcon method={entry.value} />
+                          </span>
+                          <span
+                            className={cn(
+                              "inline-flex h-4 w-4 items-center justify-center rounded-full border",
+                              selected
+                                ? "border-primary bg-primary text-primary-foreground"
+                                : "border-muted-foreground/40 text-transparent"
+                            )}
+                            aria-hidden="true"
+                          >
+                            <Check className="h-3 w-3" />
+                          </span>
+                        </div>
+                        <span className="text-sm font-semibold">{entry.label}</span>
+                        <span className="text-xs text-muted-foreground">{entry.subtitle}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            </div>
           )}
 
           {currentStep.id === "roles" && (
@@ -598,6 +669,12 @@ export function VolunteerSignupWizard({
                 <p>
                   {form.full_name} — {variant === "gate" && profile ? profile.email : form.email} —{" "}
                   {form.phone}
+                </p>
+                <p>
+                  <span className="text-muted-foreground">Preferred contact method:</span>{" "}
+                  {form.preferred_contact_method
+                    ? preferredContactLabel(form.preferred_contact_method)
+                    : "Not selected"}
                 </p>
                 <p>
                   <span className="text-muted-foreground">Birthday:</span> {form.birthday}
