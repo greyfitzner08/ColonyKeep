@@ -9,7 +9,10 @@ import {
 } from "@/lib/volunteers/age-eligibility";
 import { isExemptFromVolunteerApplication } from "@/lib/volunteers/application-requirements";
 import { isHomeAddressComplete } from "@/lib/volunteers/contact-fields";
-import { parsePreferredContactMethod } from "@/lib/volunteers/preferred-contact";
+import {
+  parsePreferredContactMethod,
+  parsePreferredContactMethods,
+} from "@/lib/volunteers/preferred-contact";
 import type { VolunteerRole } from "@/lib/types";
 
 export async function POST(request: NextRequest) {
@@ -63,10 +66,18 @@ export async function POST(request: NextRequest) {
   const preferredContactMethod = parsePreferredContactMethod(body.preferred_contact_method);
   if (!preferredContactMethod) {
     return NextResponse.json(
-      { error: "Select a preferred contact method (Text, Phone, or Email)." },
+      { error: "Select a primary preferred contact method (Text, Phone, or Email)." },
       { status: 400 }
     );
   }
+  const parsedMethods = parsePreferredContactMethods(body.preferred_contact_methods);
+  const preferredContactMethods =
+    parsedMethods.length > 0
+      ? [
+          preferredContactMethod,
+          ...parsedMethods.filter((method) => method !== preferredContactMethod),
+        ]
+      : [preferredContactMethod];
 
   const rolesRequested = (body.roles_requested ?? []) as VolunteerRole[];
   if (rolesRequested.length === 0) {
@@ -150,6 +161,7 @@ export async function POST(request: NextRequest) {
     email: volunteerEmail,
     phone,
     preferred_contact_method: preferredContactMethod,
+    preferred_contact_methods: preferredContactMethods,
     birthday,
     home_street: homeAddress.home_street,
     home_city: homeAddress.home_city,
@@ -179,6 +191,7 @@ export async function POST(request: NextRequest) {
         birthday,
         phone,
         preferred_contact_method: preferredContactMethod,
+        preferred_contact_methods: preferredContactMethods,
         home_street: homeAddress.home_street,
         home_city: homeAddress.home_city,
         home_state: homeAddress.home_state || null,

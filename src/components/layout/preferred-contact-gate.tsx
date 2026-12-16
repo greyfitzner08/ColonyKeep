@@ -2,18 +2,18 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PreferredContactMethodIcon } from "@/components/volunteers/preferred-contact-method-icon";
+import { PreferredContactSelector } from "@/components/volunteers/preferred-contact-selector";
 import {
-  PREFERRED_CONTACT_OPTIONS,
-  preferredContactOption,
+  methodsRequireEmail,
+  methodsRequirePhone,
+  phoneInputLabelForMethods,
 } from "@/lib/volunteers/preferred-contact";
-import { cn } from "@/lib/utils";
 import type { PreferredContactMethod, Profile } from "@/lib/types";
 
 interface PreferredContactGateProps {
@@ -23,41 +23,39 @@ interface PreferredContactGateProps {
 
 export function PreferredContactGate({ profile, teamName }: PreferredContactGateProps) {
   const router = useRouter();
-  const [method, setMethod] = useState<PreferredContactMethod>("text");
+  const [selectedMethods, setSelectedMethods] = useState<PreferredContactMethod[]>(["text"]);
+  const [primaryMethod, setPrimaryMethod] = useState<PreferredContactMethod | null>("text");
   const [phone, setPhone] = useState(profile.phone ?? "");
   const [email, setEmail] = useState(profile.email ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const option = preferredContactOption(method);
-  const currentValue = method === "email" ? email : phone;
+  const needsPhone = methodsRequirePhone(selectedMethods);
+  const needsEmail = methodsRequireEmail(selectedMethods);
+  const orderedMethods = primaryMethod
+    ? [primaryMethod, ...selectedMethods.filter((method) => method !== primaryMethod)]
+    : selectedMethods;
   const displayName = profile.full_name?.trim() || profile.email || "You";
   const metaParts = [teamName, profile.home_zip?.trim() || null].filter(Boolean);
 
-  function handleContactChange(value: string) {
-    if (method === "email") {
-      setEmail(value);
-    } else {
-      setPhone(value);
-    }
-    if (error) setError(null);
-  }
-
   async function handleSave(event: React.FormEvent) {
     event.preventDefault();
-    const trimmed = currentValue.trim();
 
-    if (!trimmed) {
-      setError(
-        method === "email"
-          ? "Enter an email address to continue."
-          : "Enter a phone number to continue."
-      );
+    if (selectedMethods.length === 0 || !primaryMethod) {
+      setError("Select at least one preferred contact method and choose a primary method.");
       return;
     }
 
-    if (method === "email" && !trimmed.includes("@")) {
-      setError("Enter a valid email address.");
+    const trimmedPhone = phone.trim();
+    const trimmedEmail = email.trim();
+
+    if (needsPhone && !trimmedPhone) {
+      setError("Enter a phone number to continue.");
+      return;
+    }
+
+    if (needsEmail && (!trimmedEmail || !trimmedEmail.includes("@"))) {
+      setError("Enter a valid email address to continue.");
       return;
     }
 
@@ -68,8 +66,10 @@ export function PreferredContactGate({ profile, teamName }: PreferredContactGate
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        preferred_contact_method: method,
-        ...(method === "email" ? { email: trimmed } : { phone: trimmed }),
+        preferred_contact_method: primaryMethod,
+        preferred_contact_methods: orderedMethods,
+        ...(needsPhone ? { phone: trimmedPhone } : {}),
+        ...(needsEmail ? { email: trimmedEmail } : {}),
       }),
     });
 
@@ -86,7 +86,7 @@ export function PreferredContactGate({ profile, teamName }: PreferredContactGate
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-background/95 p-4">
-      <Card className="w-full max-w-lg">
+      <Card className="w-full max-w-lg my-auto">
         <CardHeader className="space-y-2">
           <div>
             <Badge variant="secondary" className="bg-primary/10 text-primary">
@@ -96,89 +96,95 @@ export function PreferredContactGate({ profile, teamName }: PreferredContactGate
           <CardTitle>Choose how teammates can reach you</CardTitle>
           <CardDescription>
             We removed volunteer home pins from the Hotspots Map and updated Team Directory privacy.
-            Select one preferred way for teammates to contact you and confirm your details below.
+            Select one or more ways teammates can contact you, pick a primary method, and confirm
+            your details below.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSave} className="space-y-5">
-            <fieldset className="space-y-2">
-              <legend className="text-sm font-medium">Preferred contact method</legend>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                {PREFERRED_CONTACT_OPTIONS.map((entry) => {
-                  const selected = method === entry.value;
-                  return (
-                    <button
-                      key={entry.value}
-                      type="button"
-                      onClick={() => {
-                        setMethod(entry.value);
-                        setError(null);
-                      }}
-                      aria-pressed={selected}
-                      className={cn(
-                        "flex flex-col items-start gap-1.5 rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                        selected
-                          ? "border-primary bg-primary/10"
-                          : "border-border bg-background hover:bg-muted/50"
-                      )}
-                    >
-                      <div className="flex w-full items-center justify-between gap-2">
-                        <span
-                          className={cn(
-                            "inline-flex h-8 w-8 items-center justify-center rounded-md",
-                            selected
-                              ? "bg-primary text-primary-foreground"
-                              : "bg-muted text-foreground"
-                          )}
-                        >
-                          <PreferredContactMethodIcon method={entry.value} />
-                        </span>
-                        <span
-                          className={cn(
-                            "inline-flex h-4 w-4 items-center justify-center rounded-full border",
-                            selected
-                              ? "border-primary bg-primary text-primary-foreground"
-                              : "border-muted-foreground/40 text-transparent"
-                          )}
-                          aria-hidden="true"
-                        >
-                          <Check className="h-3 w-3" />
-                        </span>
-                      </div>
-                      <span className="text-sm font-semibold">{entry.label}</span>
-                      <span className="text-xs text-muted-foreground">{entry.subtitle}</span>
-                    </button>
-                  );
-                })}
+            <PreferredContactSelector
+              selectedMethods={selectedMethods}
+              primaryMethod={primaryMethod}
+              onChange={({ methods, primary }) => {
+                setSelectedMethods(methods);
+                setPrimaryMethod(primary);
+                setError(null);
+              }}
+            />
+
+            {needsPhone && (
+              <div className="space-y-2">
+                <Label htmlFor="preferred-contact-gate-phone">
+                  {phoneInputLabelForMethods(selectedMethods)}
+                </Label>
+                <Input
+                  id="preferred-contact-gate-phone"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => {
+                    setPhone(e.target.value);
+                    if (error) setError(null);
+                  }}
+                  placeholder="(919) 555-0148"
+                  required
+                />
               </div>
-            </fieldset>
+            )}
 
-            <div className="space-y-2">
-              <Label htmlFor="preferred-contact-gate-input">{option.inputLabel}</Label>
-              <Input
-                id="preferred-contact-gate-input"
-                type={option.inputType}
-                value={currentValue}
-                onChange={(e) => handleContactChange(e.target.value)}
-                placeholder={option.placeholder}
-                required
-              />
-              <p className="text-xs text-muted-foreground">
-                Only your chosen contact method, trap team, and ZIP code appear in the Team
-                Directory. Your street address stays private.
-              </p>
-            </div>
+            {needsEmail && (
+              <div className="space-y-2">
+                <Label htmlFor="preferred-contact-gate-email">Email address</Label>
+                <Input
+                  id="preferred-contact-gate-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (error) setError(null);
+                  }}
+                  placeholder="name@example.org"
+                  required
+                />
+              </div>
+            )}
 
-            <div className="space-y-1.5 rounded-lg border bg-muted/40 p-3">
+            <p className="text-xs text-muted-foreground">
+              Only your selected contact method(s), trap team, and ZIP code appear in the Team
+              Directory. Your street address stays private.
+            </p>
+
+            <div className="space-y-2 rounded-lg border bg-muted/40 p-3">
               <p className="text-xs font-medium text-muted-foreground">Shown in Team Directory</p>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                <span className="font-semibold">{displayName}</span>
-                <span className="inline-flex items-center gap-1.5 font-medium text-primary break-all">
-                  <PreferredContactMethodIcon method={method} />
-                  <span>{currentValue.trim() || "Enter contact details above"}</span>
-                </span>
-                {metaParts.length > 0 && (
-                  <span className="text-xs text-muted-foreground">{metaParts.join(" · ")}</span>
+              <div className="space-y-1.5 text-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold">{displayName}</span>
+                  {metaParts.length > 0 && (
+                    <span className="text-xs text-muted-foreground">{metaParts.join(" · ")}</span>
+                  )}
+                </div>
+                {orderedMethods.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">Select at least one method above</p>
+                ) : (
+                  <div className="space-y-1">
+                    {orderedMethods.map((method) => {
+                      const val = method === "email" ? email.trim() : phone.trim();
+                      const isPrimary = method === primaryMethod;
+                      return (
+                        <div
+                          key={method}
+                          className="flex flex-wrap items-center gap-1.5 font-medium text-primary break-all"
+                        >
+                          <PreferredContactMethodIcon method={method} />
+                          <span>{val || "Enter contact details above"}</span>
+                          {orderedMethods.length > 1 && isPrimary && (
+                            <Badge variant="secondary" className="text-[10px] px-1.5 py-0 font-medium">
+                              Primary
+                            </Badge>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 )}
               </div>
             </div>

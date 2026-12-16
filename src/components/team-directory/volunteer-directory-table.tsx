@@ -32,8 +32,10 @@ interface VolunteerDirectoryTableProps {
 function matchesSearch(entry: VolunteerDirectoryEntry, query: string): boolean {
   const haystack = [
     entry.full_name,
-    entry.contact_value,
-    entry.preferred_contact_method ? preferredContactLabel(entry.preferred_contact_method) : null,
+    ...entry.contacts.flatMap((contact) => [
+      contact.value,
+      preferredContactLabel(contact.method),
+    ]),
     entry.team_name,
     entry.home_zip,
     ...entry.volunteer_roles.map((role) => volunteerRoleLabel(role)),
@@ -45,15 +47,16 @@ function matchesSearch(entry: VolunteerDirectoryEntry, query: string): boolean {
   return haystack.includes(query);
 }
 
-function uniquePreferredEmails(entries: VolunteerDirectoryEntry[]): string[] {
+function uniqueDirectoryEmails(entries: VolunteerDirectoryEntry[]): string[] {
   const seen = new Set<string>();
   const emails: string[] = [];
   for (const entry of entries) {
-    if (entry.preferred_contact_method !== "email" || !entry.contact_value?.trim()) continue;
-    const normalized = entry.contact_value.trim().toLowerCase();
+    const emailContact = entry.contacts.find((contact) => contact.method === "email");
+    if (!emailContact?.value.trim()) continue;
+    const normalized = emailContact.value.trim().toLowerCase();
     if (seen.has(normalized)) continue;
     seen.add(normalized);
-    emails.push(entry.contact_value.trim());
+    emails.push(emailContact.value.trim());
   }
   return emails;
 }
@@ -90,7 +93,7 @@ export function VolunteerDirectoryTable({
   }, [entries, roleFilter, search, teamFilter]);
 
   async function copyAllEmails() {
-    const emails = uniquePreferredEmails(filtered);
+    const emails = uniqueDirectoryEmails(filtered);
     if (!emails.length) return;
 
     await navigator.clipboard.writeText(emails.join("\n"));
@@ -104,73 +107,96 @@ export function VolunteerDirectoryTable({
         id: "name",
         label: "Name",
         defaultWidth: 180,
-        sortValue: (entry) => entry.full_name ?? entry.contact_value ?? "",
+        sortValue: (entry) => entry.full_name ?? entry.contacts[0]?.value ?? "",
         render: (entry) => <span className="font-medium">{entry.full_name ?? "—"}</span>,
       },
       {
         id: "preferred_contact",
         label: "Preferred contact",
-        defaultWidth: 300,
-        minWidth: 220,
+        defaultWidth: 320,
+        minWidth: 230,
         wrap: true,
         sortValue: (entry) =>
-          entry.preferred_contact_method
-            ? `${preferredContactLabel(entry.preferred_contact_method)} ${entry.contact_value ?? ""}`
-            : "",
+          entry.contacts
+            .map((contact) => `${preferredContactLabel(contact.method)} ${contact.value}`)
+            .join(" "),
         render: (entry) => {
-          const method = entry.preferred_contact_method;
-          const value = entry.contact_value;
-          if (!method || !value) {
+          if (entry.contacts.length === 0) {
             return <span className="text-muted-foreground">Not set</span>;
           }
 
-          const methodLabel =
-            method === "text" ? "Text" : method === "phone" ? "Call" : "Email";
-          const href = preferredContactHref(method, value);
+          const showPrimaryBadge = entry.contacts.length > 1;
 
           return (
-            <div className="flex w-max max-w-full items-center gap-2">
-              <span
-                className="inline-flex shrink-0 items-center text-muted-foreground"
-                title={methodLabel}
-              >
-                <PreferredContactMethodIcon method={method} className="h-4 w-4 text-primary" />
-                <span className="sr-only">{methodLabel}:</span>
-              </span>
-              <a
-                href={href}
-                className={
-                  method === "email"
-                    ? "break-all text-primary hover:underline select-text"
-                    : "whitespace-nowrap text-primary hover:underline select-text"
-                }
-                title={`${methodLabel} ${value}`}
-              >
-                {value}
-              </a>
-              {method === "email" && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="h-7 shrink-0 gap-1 px-2 text-xs"
-                  aria-label={`Copy ${value}`}
-                  title="Copy email"
-                  onClick={() => copyEmail(value)}
-                >
-                  {copiedEmail === value ? (
-                    <>
-                      <Check className="h-3.5 w-3.5 text-primary" />
-                      Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" />
-                      Copy
-                    </>
-                  )}
-                </Button>
-              )}
+            <div className="space-y-1.5">
+              {entry.contacts.map((contact) => {
+                const methodLabel =
+                  contact.method === "text"
+                    ? "Text"
+                    : contact.method === "phone"
+                      ? "Call"
+                      : "Email";
+                const href = preferredContactHref(contact.method, contact.value);
+
+                return (
+                  <div
+                    key={`${contact.method}-${contact.value}`}
+                    className="flex w-max max-w-full flex-wrap items-center gap-2"
+                  >
+                    <span
+                      className="inline-flex shrink-0 items-center"
+                      title={contact.isPrimary ? `${methodLabel} (primary)` : methodLabel}
+                    >
+                      <PreferredContactMethodIcon
+                        method={contact.method}
+                        className="h-4 w-4 text-primary"
+                      />
+                      <span className="sr-only">
+                        {contact.isPrimary ? `${methodLabel} (primary):` : `${methodLabel}:`}
+                      </span>
+                    </span>
+                    <a
+                      href={href}
+                      className={
+                        contact.method === "email"
+                          ? "break-all text-primary hover:underline select-text"
+                          : "whitespace-nowrap text-primary hover:underline select-text"
+                      }
+                      title={`${methodLabel} ${contact.value}`}
+                    >
+                      {contact.value}
+                    </a>
+                    {showPrimaryBadge && contact.isPrimary && (
+                      <Badge variant="secondary" className="px-1.5 py-0 text-[10px] font-medium">
+                        Primary
+                      </Badge>
+                    )}
+                    {contact.method === "email" && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-7 shrink-0 gap-1 px-2 text-xs"
+                        aria-label={`Copy ${contact.value}`}
+                        title="Copy email"
+                        onClick={() => copyEmail(contact.value)}
+                      >
+                        {copiedEmail === contact.value ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-primary" />
+                            Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" />
+                            Copy
+                          </>
+                        )}
+                      </Button>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           );
         },
@@ -216,7 +242,7 @@ export function VolunteerDirectoryTable({
     ];
   }, [copiedEmail]);
 
-  const filteredEmailCount = uniquePreferredEmails(filtered).length;
+  const filteredEmailCount = uniqueDirectoryEmails(filtered).length;
   const activeFilterCount =
     (teamFilter !== "all" ? 1 : 0) + (roleFilter !== "all" ? 1 : 0);
 
@@ -303,7 +329,7 @@ export function VolunteerDirectoryTable({
         rows={filtered}
         getRowKey={(entry) => entry.id}
         emptyMessage="No team members match your filters."
-        minTableWidth={900}
+        minTableWidth={920}
         enableSearch={false}
         columnSizing="content"
       />

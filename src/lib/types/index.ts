@@ -154,6 +154,7 @@ export interface Profile {
   show_phone_on_hotspots_map?: boolean;
   show_address_on_hotspots_map?: boolean;
   preferred_contact_method?: PreferredContactMethod | null;
+  preferred_contact_methods?: PreferredContactMethod[] | null;
   tnvr_certificate_uploaded: boolean;
   tnvr_certificate_url: string | null;
   created_at: string;
@@ -443,6 +444,7 @@ export interface VolunteerApplication {
   email: string;
   phone: string;
   preferred_contact_method?: PreferredContactMethod | null;
+  preferred_contact_methods?: PreferredContactMethod[] | null;
   birthday: string | null;
   home_street: string | null;
   home_city: string | null;

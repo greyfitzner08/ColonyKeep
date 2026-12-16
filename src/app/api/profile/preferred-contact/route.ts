@@ -2,8 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireApiRole } from "@/lib/api/auth";
 import { createServiceClient } from "@/lib/supabase/server";
 import { getEmailValidationError, parsePrimaryEmail } from "@/lib/email-utils";
-import { parsePreferredContactMethod } from "@/lib/volunteers/preferred-contact";
+import {
+  methodsRequireEmail,
+  methodsRequirePhone,
+  parsePreferredContactMethod,
+  parsePreferredContactMethods,
+} from "@/lib/volunteers/preferred-contact";
 import { syncVolunteerContactRecords } from "@/lib/volunteers/contact-sync";
+import type { VolunteerContactUpdate } from "@/lib/volunteers/contact-fields";
 
 export async function POST(request: NextRequest) {
   const { profile, response } = await requireApiRole([
@@ -14,16 +20,24 @@ export async function POST(request: NextRequest) {
   if (response || !profile) return response;
 
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
-  const method = parsePreferredContactMethod(
+  const primary = parsePreferredContactMethod(
     body.preferred_contact_method ?? body.preferredContactMethod
   );
+  const parsedMethods = parsePreferredContactMethods(
+    body.preferred_contact_methods ?? body.preferredContactMethods
+  );
 
-  if (!method) {
+  if (!primary) {
     return NextResponse.json(
-      { error: "Select Text, Phone, or Email as your preferred contact method." },
+      { error: "Select a primary contact method (Text, Phone, or Email)." },
       { status: 400 }
     );
   }
+
+  const methods =
+    parsedMethods.length > 0
+      ? [primary, ...parsedMethods.filter((method) => method !== primary)]
+      : [primary];
 
   const submittedPhone = typeof body.phone === "string" ? body.phone.trim() : undefined;
   const submittedEmail = typeof body.email === "string" ? body.email.trim() : undefined;
@@ -31,18 +45,19 @@ export async function POST(request: NextRequest) {
   const effectivePhone = submittedPhone !== undefined ? submittedPhone : (profile.phone ?? "").trim();
   const effectiveEmailRaw = submittedEmail !== undefined ? submittedEmail : profile.email;
 
-  if ((method === "text" || method === "phone") && !effectivePhone) {
+  if (methodsRequirePhone(methods) && !effectivePhone) {
     return NextResponse.json(
-      { error: "Enter a phone number to use Text or Phone as your preferred contact method." },
+      { error: "Enter a phone number to include Text or Phone as a contact method." },
       { status: 400 }
     );
   }
 
-  const service = await createServiceClient();
+  const contactUpdates: VolunteerContactUpdate = {};
+  let updateAuthEmail = false;
   let finalEmail = profile.email;
   let finalPhone = profile.phone ?? null;
 
-  if (method === "email" && submittedEmail !== undefined) {
+  if (methodsRequireEmail(methods) && submittedEmail !== undefined) {
     const normalized = parsePrimaryEmail(effectiveEmailRaw);
     const emailError = getEmailValidationError(effectiveEmailRaw);
     if (!normalized || emailError) {
@@ -53,37 +68,43 @@ export async function POST(request: NextRequest) {
     }
 
     if (normalized !== profile.email.trim().toLowerCase()) {
-      const syncResult = await syncVolunteerContactRecords(service, {
-        userId: profile.id,
-        previousEmail: profile.email,
-        fields: { email: normalized },
-        updateAuthEmail: true,
-      });
-      if (syncResult.error) {
-        return NextResponse.json({ error: syncResult.error }, { status: 400 });
-      }
-      finalEmail = syncResult.email ?? normalized;
+      contactUpdates.email = normalized;
+      updateAuthEmail = true;
     }
-  } else if (
-    (method === "text" || method === "phone") &&
+  }
+
+  if (
+    methodsRequirePhone(methods) &&
     submittedPhone !== undefined &&
     submittedPhone !== (profile.phone ?? "").trim()
   ) {
+    contactUpdates.phone = submittedPhone;
+    finalPhone = submittedPhone;
+  }
+
+  const service = await createServiceClient();
+
+  if (Object.keys(contactUpdates).length > 0) {
     const syncResult = await syncVolunteerContactRecords(service, {
       userId: profile.id,
       previousEmail: profile.email,
-      fields: { phone: submittedPhone },
-      updateAuthEmail: false,
+      fields: contactUpdates,
+      updateAuthEmail,
     });
     if (syncResult.error) {
       return NextResponse.json({ error: syncResult.error }, { status: 400 });
     }
-    finalPhone = submittedPhone;
+    if (syncResult.email) {
+      finalEmail = syncResult.email;
+    }
   }
 
   const { error: profileError } = await service
     .from("profiles")
-    .update({ preferred_contact_method: method })
+    .update({
+      preferred_contact_method: primary,
+      preferred_contact_methods: methods,
+    })
     .eq("id", profile.id);
 
   if (profileError) {
@@ -92,12 +113,16 @@ export async function POST(request: NextRequest) {
 
   await service
     .from("volunteer_applications")
-    .update({ preferred_contact_method: method })
+    .update({
+      preferred_contact_method: primary,
+      preferred_contact_methods: methods,
+    })
     .ilike("email", finalEmail);
 
   return NextResponse.json({
     success: true,
-    preferred_contact_method: method,
+    preferred_contact_method: primary,
+    preferred_contact_methods: methods,
     email: finalEmail,
     phone: finalPhone,
   });

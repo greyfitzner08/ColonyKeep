@@ -469,6 +469,7 @@ export const EXPORTABLE_TABLES: ExportableTable[] = [
       { id: "show_on_hotspots_map", label: "show on hotspots map" },
       { id: "show_email_in_directory", label: "show email in directory" },
       { id: "preferred_contact_method", label: "preferred contact method" },
+      { id: "preferred_contact_methods", label: "preferred contact methods" },
     ],
   },
   {

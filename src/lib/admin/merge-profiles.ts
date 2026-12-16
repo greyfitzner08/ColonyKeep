@@ -198,6 +198,14 @@ async function mergeProfileFields(
     show_on_hotspots_map: primary.show_on_hotspots_map || secondary.show_on_hotspots_map,
     preferred_contact_method:
       primary.preferred_contact_method ?? secondary.preferred_contact_method ?? null,
+    preferred_contact_methods: Array.from(
+      new Set([
+        ...(primary.preferred_contact_methods ?? []),
+        ...(secondary.preferred_contact_methods ?? []),
+        ...(primary.preferred_contact_method ? [primary.preferred_contact_method] : []),
+        ...(secondary.preferred_contact_method ? [secondary.preferred_contact_method] : []),
+      ])
+    ),
   };
 
   const { error } = await service.from("profiles").update(update).eq("id", primary.id);
