@@ -78,6 +78,7 @@ export function TrapQueueShell({
   const sort = (searchParams.get("sort") ?? "date_asc") as IntakeSortKey;
   const urlSearchQuery = searchParams.get("q") ?? "";
   const isClosedScope = searchParams.get("scope") === "closed";
+  const isInactiveScope = searchParams.get("scope") === "inactive";
 
   // Keep typing local so each keystroke doesn't hit the App Router / server page.
   const [searchQuery, setSearchQuery] = useState(urlSearchQuery);
@@ -228,6 +229,10 @@ export function TrapQueueShell({
     return sortIntakeCases(filtered, sort);
   }, [cases, deferredSearchQuery, sort, isClosedScope]);
 
+  const inactiveEmptyMessage = deferredSearchQuery.trim()
+    ? "No cases match your search."
+    : "No inactive cases in this view.";
+
   return (
     <div className="space-y-4">
       <TrapQueueToolbar
@@ -259,6 +264,19 @@ export function TrapQueueShell({
               : "No closed cases in this view."
           }
         />
+      ) : isInactiveScope ? (
+        visibleCases.length === 0 ? (
+          <p className="py-8 text-center text-muted-foreground">{inactiveEmptyMessage}</p>
+        ) : (
+          <IntakeCaseTable
+            cases={visibleCases}
+            canClaim={false}
+            userEmail={userEmail}
+            isAdmin={isAdmin}
+            statusLabelContext="trap"
+            assignees={[]}
+          />
+        )
       ) : visibleCases.length === 0 ? (
         <p className="py-8 text-center text-muted-foreground">
           {deferredSearchQuery.trim()

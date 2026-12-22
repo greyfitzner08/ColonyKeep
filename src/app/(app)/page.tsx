@@ -26,7 +26,7 @@ import {
 import { APPOINTMENTS_UI_ENABLED, SHIFT_SIGNUPS_UI_ENABLED } from "@/lib/features";
 import type { HelpRequest, Shift } from "@/lib/types";
 
-const CLOSED_STATUSES = '("completed","closed")';
+const CLOSED_STATUSES = '("completed","closed","inactive")';
 
 function todayIsoDate() {
   return new Date().toISOString().split("T")[0];

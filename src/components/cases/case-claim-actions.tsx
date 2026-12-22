@@ -9,7 +9,7 @@ import { canShowIntakeClaimActions } from "@/lib/cases/case-assignment";
 import { postCaseClaim } from "@/lib/cases/case-claim-api";
 import type { HelpRequestStatus, UserRole } from "@/lib/types";
 
-const CLOSED_STATUSES = new Set(["closed", "completed"]);
+const CLOSED_STATUSES = new Set(["closed", "completed", "inactive"]);
 
 interface CaseClaimActionsProps {
   helpRequestId: string;

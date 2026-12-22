@@ -72,7 +72,7 @@ export function trapQueueParamsToSavedView(options: {
     flag: flag && flag !== "all" ? flag : undefined,
     layout: layout === "table" ? "table" : undefined,
     sort: sort || "date_asc",
-    scope: scope === "closed" || scope === "history" ? scope : undefined,
+    scope: scope === "closed" || scope === "history" || scope === "inactive" ? scope : undefined,
   };
 }
 
@@ -81,7 +81,7 @@ export function trapQueueSavedViewToSearchParams(
 ): URLSearchParams {
   const params = new URLSearchParams();
 
-  if (view.scope === "closed" || view.scope === "history") {
+  if (view.scope === "closed" || view.scope === "history" || view.scope === "inactive") {
     params.set("scope", view.scope);
   }
   if (view.focus) params.set("focus", view.focus);

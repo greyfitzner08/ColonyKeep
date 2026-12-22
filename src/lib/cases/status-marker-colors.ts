@@ -14,6 +14,7 @@ export const STATUS_MARKER_COLORS: Record<HelpRequestStatus, string> = {
   checked_in: "#0891b2",
   completed: "#15803d",
   closed: "#64748b",
+  inactive: "#94a3b8",
 };
 
 export const DEFAULT_MARKER_COLOR = "#64748b";

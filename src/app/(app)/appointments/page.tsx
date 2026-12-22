@@ -35,7 +35,7 @@ export default async function AppointmentsPage({ searchParams }: AppointmentsPag
     supabase
       .from("help_requests")
       .select("id, case_number, contact_name")
-      .not("status", "in", '("completed","closed")'),
+      .not("status", "in", '("completed","closed","inactive")'),
     params.caseId
       ? supabase
           .from("help_requests")

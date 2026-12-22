@@ -5,7 +5,7 @@ import { isTnvrVolunteerProfile } from "@/lib/equipment/volunteers";
 import { createServiceClient } from "@/lib/supabase/server";
 import type { HelpRequestStatus, HistoryEntry } from "@/lib/types";
 
-const CLOSED_STATUSES = new Set(["closed", "completed"]);
+const CLOSED_STATUSES = new Set(["closed", "completed", "inactive"]);
 
 export async function POST(request: NextRequest) {
   const { profile, response } = await requireApiRole(["admin"]);
@@ -56,7 +56,15 @@ export async function POST(request: NextRequest) {
 
   const status = existing.status as HelpRequestStatus;
   if (CLOSED_STATUSES.has(status)) {
-    return NextResponse.json({ error: "Closed cases cannot be assigned" }, { status: 400 });
+    return NextResponse.json(
+      {
+        error:
+          status === "inactive"
+            ? "Inactive cases cannot be assigned"
+            : "Closed cases cannot be assigned",
+      },
+      { status: 400 }
+    );
   }
 
   const assigneeEmail = (assignee.email ?? "").trim();

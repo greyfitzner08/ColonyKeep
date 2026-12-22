@@ -1,10 +1,15 @@
 import type { HelpRequest } from "@/lib/types";
+import { getCaseLifecycleLabel, getStatusLabel } from "@/lib/cases/statuses";
 
 function matchesCaseSearch(hr: HelpRequest, q: string): boolean {
   // Case # is the most common search — check it first without building a haystack.
   if (hr.case_number.toLowerCase().includes(q)) return true;
 
   const fields = [
+    getStatusLabel(hr.status),
+    getStatusLabel(hr.status, "trap"),
+    getCaseLifecycleLabel(hr),
+    hr.status.replace(/_/g, " "),
     hr.contact_name,
     hr.contact_first_name,
     hr.contact_last_name,

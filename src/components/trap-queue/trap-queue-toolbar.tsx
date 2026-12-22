@@ -71,7 +71,14 @@ export function TrapQueueToolbar({
   const router = useRouter();
   const searchParams = useSearchParams();
   const scopeParam = searchParams.get("scope");
-  const scope = scopeParam === "history" ? "history" : scopeParam === "closed" ? "closed" : "queue";
+  const scope =
+    scopeParam === "history"
+      ? "history"
+      : scopeParam === "closed"
+        ? "closed"
+        : scopeParam === "inactive"
+          ? "inactive"
+          : "queue";
   const defaultFocus = defaultTrapQueueFocus({ hasMyClaims });
 
   const { focus, teamScope, showOthersClaimed } = resolveTrapQueueNavigation({
@@ -231,6 +238,9 @@ export function TrapQueueToolbar({
                     } else if (value === "closed") {
                       params.set("scope", "closed");
                       params.delete("focus");
+                    } else if (value === "inactive") {
+                      params.set("scope", "inactive");
+                      params.delete("focus");
                     } else {
                       params.delete("scope");
                     }
@@ -243,6 +253,7 @@ export function TrapQueueToolbar({
                 <SelectContent>
                   <SelectItem value="queue">Trap queue</SelectItem>
                   <SelectItem value="closed">Closed</SelectItem>
+                  <SelectItem value="inactive">Inactive</SelectItem>
                   <SelectItem value="history">My work history</SelectItem>
                 </SelectContent>
               </Select>
@@ -318,7 +329,7 @@ export function TrapQueueToolbar({
             </div>
           ) : null}
 
-          {scope === "queue" || scope === "closed" ? (
+          {scope === "queue" || scope === "closed" || scope === "inactive" ? (
             <div className="space-y-1.5 min-w-0">
               <Label
                 htmlFor="trap-queue-flag"

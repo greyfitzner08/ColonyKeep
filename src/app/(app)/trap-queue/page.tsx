@@ -4,6 +4,7 @@ import { getAppProfile } from "@/lib/auth";
 import { fetchUserCaseWorkHistory } from "@/lib/cases/user-work-history";
 import {
   buildClosedCasesQuery,
+  buildInactiveCasesQuery,
   buildMyClaimsQuery,
   buildTrapQueueQuery,
   defaultTrapQueueTeamScope,
@@ -53,6 +54,7 @@ export default async function TrapQueuePage({ searchParams }: TrapQueuePageProps
 
   const isHistoryScope = params.scope === "history";
   const isClosedScope = params.scope === "closed";
+  const isInactiveScope = params.scope === "inactive";
   const flagFilter = isHistoryScope
     ? "all"
     : resolveTrapQueueFlagFilter({
@@ -72,12 +74,12 @@ export default async function TrapQueuePage({ searchParams }: TrapQueuePageProps
       profile?.team_id
         ? supabase.from("trap_teams").select("name").eq("id", profile.team_id).maybeSingle()
         : Promise.resolve({ data: null }),
-      // Only needed for the active queue default; skip on history/closed.
-      !isHistoryScope && !isClosedScope
+      // Only needed for the active queue default; skip on history/closed/inactive.
+      !isHistoryScope && !isClosedScope && !isInactiveScope
         ? userHasActiveTrapClaims(supabase, actorEmail)
         : Promise.resolve(false),
       actorEmail ? fetchIdleClaimFollowUps(supabase, actorEmail) : Promise.resolve([]),
-      isAdmin && !isHistoryScope && !isClosedScope
+      isAdmin && !isHistoryScope && !isClosedScope && !isInactiveScope
         ? createServiceClient().then((service) => fetchCaseAssignees(service))
         : Promise.resolve([]),
     ]);
@@ -116,6 +118,25 @@ export default async function TrapQueuePage({ searchParams }: TrapQueuePageProps
       cases = (helpRequests ?? []) as HelpRequest[];
     }
     cases = filterCasesByTrapQueueFlag(cases, flagFilter);
+  } else if (isInactiveScope) {
+    if (assignedOnly) {
+      const { data: helpRequests } = await supabase
+        .from("help_requests")
+        .select("*")
+        .eq("status", "inactive")
+        .eq("claimed_by_email", actorEmail)
+        .order("updated_at", { ascending: false });
+      cases = (helpRequests ?? []) as HelpRequest[];
+    } else {
+      const query = buildInactiveCasesQuery(supabase, {
+        teamScope,
+        teamId: profile?.team_id ?? null,
+        userEmail: actorEmail,
+      });
+      const { data: helpRequests } = await query;
+      cases = (helpRequests ?? []) as HelpRequest[];
+    }
+    cases = filterCasesByTrapQueueFlag(cases, flagFilter);
   } else if (assignedOnly || (focus === "mine" && !isSearching)) {
     const { data: helpRequests } = await buildMyClaimsQuery(supabase, actorEmail);
     cases = filterCasesByTrapQueueFlag((helpRequests ?? []) as HelpRequest[], flagFilter);
@@ -145,6 +166,8 @@ export default async function TrapQueuePage({ searchParams }: TrapQueuePageProps
       ? "Only cases assigned to you. An admin assigns work — you cannot browse or claim other open cases."
       : isClosedScope
         ? `Closed and completed cases for ${teamLabel}.`
+        : isInactiveScope
+          ? `Inactive cases for ${teamLabel}.`
         : focus === "mine"
           ? "Cases you personally claimed and are working on."
           : showOthersClaimed
@@ -161,7 +184,7 @@ export default async function TrapQueuePage({ searchParams }: TrapQueuePageProps
         description={viewDescription}
         meta={
           <p className="text-sm font-medium text-foreground/80">
-            {!isHistoryScope && !isClosedScope ? (
+            {!isHistoryScope && !isClosedScope && !isInactiveScope ? (
               <>
                 {assignedOnly ? "Assigned to you" : trapQueueFocusLabel(focus)}
                 {!assignedOnly && focus === "needs_claim" ? ` · ${teamLabel}` : ""}
@@ -190,7 +213,9 @@ export default async function TrapQueuePage({ searchParams }: TrapQueuePageProps
       <Suspense fallback={<div className="h-40 animate-pulse rounded-lg bg-muted" />}>
         <TrapQueueShell
           cases={cases}
-          canClaim={!assignedOnly && !isHistoryScope && !isClosedScope && isTrapRole}
+          canClaim={
+            !assignedOnly && !isHistoryScope && !isClosedScope && !isInactiveScope && isTrapRole
+          }
           userEmail={actorEmail}
           isAdmin={isAdmin}
           teams={teams ?? []}

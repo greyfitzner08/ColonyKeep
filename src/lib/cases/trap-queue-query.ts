@@ -162,6 +162,26 @@ export function buildMyClaimsQuery(supabase: SupabaseClient, userEmail: string) 
     .order("created_at", { ascending: true });
 }
 
+/** Inactive cases kept off the active trap board. */
+export function buildInactiveCasesQuery(
+  supabase: SupabaseClient,
+  { teamScope, teamId }: TrapQueueQueryOptions
+) {
+  let query = supabase
+    .from("help_requests")
+    .select("*")
+    .eq("status", "inactive")
+    .order("updated_at", { ascending: false });
+
+  if (teamScope === "all") return query;
+  if (teamScope === "unassigned") return query.is("assigned_team_id", null);
+  if (teamScope === "mine") {
+    if (teamId) return query.eq("assigned_team_id", teamId);
+    return query;
+  }
+  return query.eq("assigned_team_id", teamScope);
+}
+
 const CLOSED_CASE_STATUSES = ["closed", "completed"] as const;
 
 /** Finished cases kept off the active trap board. */

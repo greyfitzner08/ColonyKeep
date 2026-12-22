@@ -63,7 +63,8 @@ export function CaseCard({
   const canAssign =
     Boolean(claim?.isAdmin && claim.assignees && claim.assignees.length > 0) &&
     hr.status !== "closed" &&
-    hr.status !== "completed";
+    hr.status !== "completed" &&
+    hr.status !== "inactive";
   const showAssignedToOther =
     claim && hr.claimed_by_email && !isMine && !canUnclaim && !canAssign;
   const lockOpenUntilClaim = claimBeforeReview && showClaimButton;

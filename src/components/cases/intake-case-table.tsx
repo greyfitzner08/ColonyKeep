@@ -283,7 +283,8 @@ export function IntakeCaseTable({
             isAdmin &&
             assignees.length > 0 &&
             helpRequest.status !== "closed" &&
-            helpRequest.status !== "completed";
+            helpRequest.status !== "completed" &&
+            helpRequest.status !== "inactive";
           const lockOpen = claimBeforeReview && isUnclaimed;
           return (
             <div className="flex flex-wrap gap-2">

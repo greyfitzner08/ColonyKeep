@@ -17,6 +17,7 @@ export const CASE_STATUSES: { value: HelpRequestStatus; label: string }[] = [
   { value: "appointment_reserved", label: "Appointment Reserved" },
   { value: "completed", label: "Completed" },
   { value: "closed", label: "Closed" },
+  { value: "inactive", label: "Inactive" },
 ];
 
 export const TNVR_ROLES: VolunteerRole[] = [
@@ -186,6 +187,7 @@ export const STATUS_COLORS: Record<HelpRequestStatus, string> = {
   checked_in: "bg-info-muted text-info-muted-foreground",
   completed: "bg-success-muted text-success-muted-foreground",
   closed: "bg-muted text-muted-foreground",
+  inactive: "bg-muted text-muted-foreground",
 };
 
 export const APPOINTMENT_STATUS_COLORS: Record<string, string> = {

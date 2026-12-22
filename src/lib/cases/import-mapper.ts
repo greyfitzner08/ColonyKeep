@@ -132,6 +132,7 @@ const VALID_STATUSES = new Set<HelpRequestStatus>([
   "appointment_reserved",
   "completed",
   "closed",
+  "inactive",
 ]);
 
 const LEGACY_STATUS_MAP: Record<string, HelpRequestStatus> = {
@@ -155,6 +156,7 @@ const LEGACY_STATUS_MAP: Record<string, HelpRequestStatus> = {
   completed: "completed",
   closed: "closed",
   resolved: "closed",
+  inactive: "inactive",
 };
 
 function normalizeHeader(header: string): string {

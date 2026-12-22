@@ -15,7 +15,8 @@ export type HelpRequestStatus =
   | "transported"
   | "checked_in"
   | "completed"
-  | "closed";
+  | "closed"
+  | "inactive";
 
 export type AppointmentStatus =
   | "available"

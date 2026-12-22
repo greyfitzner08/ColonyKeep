@@ -2,12 +2,13 @@ import { CASE_STATUSES } from "@/lib/constants";
 import type { HelpRequest, HelpRequestStatus, UserRole } from "@/lib/types";
 
 /** Case management lifecycle — separate from trap workflow stages. */
-export type CaseLifecycleStatus = "open" | "in_progress" | "on_hold" | "closed";
+export type CaseLifecycleStatus = "open" | "in_progress" | "on_hold" | "inactive" | "closed";
 
 export const CASE_LIFECYCLE_STATUSES: { value: CaseLifecycleStatus; label: string }[] = [
   { value: "open", label: "Open" },
   { value: "in_progress", label: "In progress" },
   { value: "on_hold", label: "On hold" },
+  { value: "inactive", label: "Inactive" },
   { value: "closed", label: "Closed" },
 ];
 
@@ -15,6 +16,7 @@ export const LIFECYCLE_STATUS_COLORS: Record<CaseLifecycleStatus, string> = {
   open: "bg-info-muted text-info-muted-foreground",
   in_progress: "bg-warning-muted text-warning-muted-foreground",
   on_hold: "bg-destructive-muted text-destructive-muted-foreground",
+  inactive: "bg-muted text-muted-foreground",
   closed: "bg-muted text-muted-foreground",
 };
 
@@ -36,6 +38,7 @@ export function toCaseLifecycleStatus(
   const claimedByEmail = typeof hr === "string" ? null : hr.claimed_by_email;
 
   if (status === "closed" || status === "completed") return "closed";
+  if (status === "inactive") return "inactive";
   if (status === "needs_more_info") return "on_hold";
   if (TRAP_WORKFLOW_STATUSES.has(status)) return "in_progress";
   if (claimedByEmail?.trim()) return "in_progress";
@@ -67,6 +70,8 @@ export function applyCaseLifecycleStatus(
       return "claimed";
     case "on_hold":
       return "needs_more_info";
+    case "inactive":
+      return "inactive";
     case "closed":
       return "closed";
   }
@@ -111,12 +116,20 @@ export function isOpenTrapQueueCase(
   return TRAP_QUEUE_STATUSES.includes(status);
 }
 
-/** Colony hotspots map — inquiry queue, active trap workflow, and closed cases. */
+/** Colony hotspots map — inquiry queue, active trap workflow, inactive, and closed cases. */
 export const HOTSPOT_COLONY_STATUSES: HelpRequestStatus[] = [
   ...INTAKE_QUEUE_STATUSES,
   ...TRAP_KANBAN_STATUSES,
+  "inactive",
   "closed",
 ];
+
+/** Cases that are no longer part of active work. */
+export const INACTIVE_CASE_STATUSES: HelpRequestStatus[] = ["inactive"];
+
+export function isInactiveCaseStatus(status: HelpRequestStatus) {
+  return status === "inactive";
+}
 
 export function isHotspotColonyStatus(status: HelpRequestStatus) {
   return HOTSPOT_COLONY_STATUSES.includes(status);
@@ -134,6 +147,7 @@ export const TRAP_EDITABLE_STATUSES: HelpRequestStatus[] = [
   ...TRAP_KANBAN_STATUSES,
   "completed",
   "closed",
+  "inactive",
 ];
 
 const TRAP_STATUS_LABEL_OVERRIDES: Partial<Record<HelpRequestStatus, string>> = {

@@ -76,7 +76,7 @@ export async function fetchTrapTeamDashboardData(
     .from("help_requests")
     .select(ASSIGNED_CASE_FIELDS)
     .eq("assigned_team_id", teamId)
-    .not("status", "in", '("completed","closed")')
+    .not("status", "in", '("completed","closed","inactive")')
     .order("updated_at", { ascending: false });
 
   const { data: claimedCases } =
@@ -85,7 +85,7 @@ export async function fetchTrapTeamDashboardData(
           .from("help_requests")
           .select(MEMBER_CASE_FIELDS)
           .in("claimed_by_email", members)
-          .not("status", "in", '("completed","closed")')
+          .not("status", "in", '("completed","closed","inactive")')
           .order("updated_at", { ascending: false })
       : { data: [] };
 
